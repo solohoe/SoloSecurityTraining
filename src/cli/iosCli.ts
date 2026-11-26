@@ -11,6 +11,9 @@ import { bridgePriority, channels, portCarries, stp, stpEnabled, vlansInUse } fr
 import { hsrpActive, hsrpGroup, ospfState, parseOspfNetwork } from '../engine/l3proto';
 import { broadcastDomain, getIface, ifaceStatus, operUp, ping, resolveIfaceName, routingTable, shortIfName, traceroute, linkFor, lookupRoute } from '../engine/network';
 import type { CliCtx, IosMode } from './types';
+import { L2SEC_PATTERNS, l2secRunGlobal, l2secRunIface } from './iosL2sec';
+import { operTrunk } from '../engine/l2sec';
+import { IOS6_PATTERNS, iosTrace6, run6Global, run6Iface } from './ios6';
 
 type Kind = 'router' | 'switch';
 interface Pat {
@@ -23,10 +26,10 @@ interface Pat {
 
 const EXEC: IosMode[] = ['exec', 'priv'];
 const PRIV: IosMode[] = ['priv'];
-const CONF: IosMode[] = ['config', 'if', 'vlan', 'acl', 'dhcp', 'router', 'isakmp', 'tset', 'cmap', 'ospf6'];
+const CONF: IosMode[] = ['config', 'if', 'vlan', 'acl', 'dhcp', 'router', 'isakmp', 'tset', 'cmap', 'ospf6', 'acl6', 'dhcp6'];
 
 export function iosPrompt(hostname: string, mode: IosMode) {
-  return { exec: `${hostname}>`, priv: `${hostname}#`, config: `${hostname}(config)#`, if: `${hostname}(config-if)#`, vlan: `${hostname}(config-vlan)#`, acl: `${hostname}(config-nacl)#`, dhcp: `${hostname}(dhcp-config)#`, router: `${hostname}(config-router)#`, isakmp: `${hostname}(config-isakmp)#`, tset: `${hostname}(cfg-crypto-trans)#`, cmap: `${hostname}(config-crypto-map)#`, ospf6: `${hostname}(config-rtr)#` }[mode];
+  return { exec: `${hostname}>`, priv: `${hostname}#`, config: `${hostname}(config)#`, if: `${hostname}(config-if)#`, vlan: `${hostname}(config-vlan)#`, acl: `${hostname}(config-nacl)#`, dhcp: `${hostname}(dhcp-config)#`, router: `${hostname}(config-router)#`, isakmp: `${hostname}(config-isakmp)#`, tset: `${hostname}(cfg-crypto-trans)#`, cmap: `${hostname}(config-crypto-map)#`, ospf6: `${hostname}(config-rtr)#`, acl6: `${hostname}(config-ipv6-acl)#`, dhcp6: `${hostname}(config-dhcpv6)#` }[mode];
 }
 
 function parseVlanList(s: string): number[] | null {
@@ -186,8 +189,10 @@ function showRun(ctx: CliCtx) {
         if (Array.isArray(i.allowedVlans)) out.push(` switchport trunk allowed vlan ${i.allowedVlans.join(',')}`);
       } else {
         if ((i.accessVlan ?? 1) !== 1) out.push(` switchport access vlan ${i.accessVlan}`);
-        out.push(' switchport mode access');
+        out.push(i.dtp ? ` switchport mode dynamic ${i.dtp}` : ' switchport mode access');
       }
+      if (i.nativeVlan && i.nativeVlan !== 1) out.push(` switchport trunk native vlan ${i.nativeVlan}`);
+      if (i.nonegotiate) out.push(' switchport nonegotiate');
     } else {
       if (i.vlan) out.push(` encapsulation dot1Q ${i.vlan}`);
       out.push(i.ip ? ` ip address ${i.ip} ${prefixToMask(i.prefix!)}` : ' no ip address');
@@ -200,10 +205,13 @@ function showRun(ctx: CliCtx) {
       if (i.v6ll) out.push(` ipv6 address ${i.v6ll.toUpperCase()} link-local`);
       for (const a of i.v6 ?? []) out.push(a.eui64 ? ` ipv6 address ${net6(a.addr, 64).toUpperCase()}/${a.prefix} eui-64` : ` ipv6 address ${a.addr.toUpperCase()}/${a.prefix}`);
       if (i.ospf6) out.push(` ipv6 ospf ${i.ospf6.pid} area ${i.ospf6.area}`);
+      out.push(...run6Iface(i));
     }
     if (i.channelGroup) out.push(` channel-group ${i.channelGroup.id} mode ${i.channelGroup.mode}`);
     if (i.portfast) out.push(' spanning-tree portfast');
     if (i.bpduguard) out.push(' spanning-tree bpduguard enable');
+    if (i.rootGuard) out.push(' spanning-tree guard root');
+    if (d.kind === 'switch') out.push(...l2secRunIface(i));
     if (i.ospfCost) out.push(` ip ospf cost ${i.ospfCost}`);
     if (i.ospfHello) out.push(` ip ospf hello-interval ${i.ospfHello}`);
     if (i.ospfDead) out.push(` ip ospf dead-interval ${i.ospfDead}`);
@@ -220,6 +228,7 @@ function showRun(ctx: CliCtx) {
   if (d.kind === 'switch') {
     for (const v of d.stp?.disabledVlans ?? []) out.push(`no spanning-tree vlan ${v}`);
     for (const [v, p] of Object.entries(d.stp?.priority ?? {})) out.push(`spanning-tree vlan ${v} priority ${p}`);
+    out.push(...l2secRunGlobal(d));
   }
   if (d.crypto) {
     for (const p of d.crypto.isakmp) out.push(`crypto isakmp policy ${p.seq}`, ` encryption ${p.enc}`, ` hash ${p.hash}`, ` authentication ${p.auth}`, ` group ${p.group}`, '!');
@@ -227,6 +236,7 @@ function showRun(ctx: CliCtx) {
     for (const t of d.crypto.tsets) out.push(`crypto ipsec transform-set ${t.name} ${t.enc} ${t.hash}`);
     for (const m of d.crypto.maps) out.push(`crypto map ${m.name} ${m.seq} ipsec-isakmp`, ...(m.peer ? [` set peer ${m.peer}`] : []), ...(m.tset ? [` set transform-set ${m.tset}`] : []), ...(m.acl ? [` match address ${m.acl}`] : []), '!');
   }
+  out.push(...run6Global(d));
   for (const r of d.v6routes ?? []) out.push(`ipv6 route ${r.net.toUpperCase()}/${r.prefix}${r.iface ? ' ' + r.iface : ''}${r.nextHop ? ' ' + r.nextHop.toUpperCase() : ''}`);
   if (d.ospf6) out.push(`ipv6 router ospf ${d.ospf6.pid}`, ...(d.ospf6.routerId ? [` router-id ${d.ospf6.routerId}`] : []), ...(d.ospf6.defaultOriginate ? [' default-information originate'] : []), '!');
   if (d.ospf) {
@@ -275,10 +285,17 @@ function showVlanBrief(ctx: CliCtx) {
 }
 
 function showTrunk(ctx: CliCtx) {
-  const trunks = ctx.dev.ifaces.filter((i) => i.mode === 'trunk');
+  const trunks = ctx.dev.ifaces.filter((i) => operTrunk(ctx.topo, ctx.dev, i));
   if (!trunks.length) return '';
   const lines = ['Port        Mode         Encapsulation  Status        Native vlan'];
-  for (const t of trunks) lines.push(`${shortIfName(t.name).padEnd(12)}on           802.1q         ${ifaceStatus(ctx.topo, ctx.dev.id, t.name).protocol === 'up' ? 'trunking' : 'not-trunking'}      1`);
+  for (const t of trunks) lines.push(`${shortIfName(t.name).padEnd(12)}${(t.mode === 'trunk' ? (t.nonegotiate ? 'on (nonegotiate)' : 'on') : t.dtp ?? 'on').padEnd(13)}802.1q         ${ifaceStatus(ctx.topo, ctx.dev.id, t.name).protocol === 'up' ? 'trunking' : 'not-trunking'}      ${t.nativeVlan ?? 1}`);
+  for (const t of trunks) {
+    const peer = linkFor(ctx.topo, ctx.dev.id, t.name);
+    const far = peer && (peer.a.dev === ctx.dev.id ? peer.b : peer.a);
+    const fd = far && ctx.topo.devices.find((d) => d.id === far.dev);
+    const fi = fd?.kind === 'switch' ? fd.ifaces.find((i) => i.name === far!.iface) : undefined;
+    if (fi?.mode === 'trunk' && (fi.nativeVlan ?? 1) !== (t.nativeVlan ?? 1)) lines.push(`%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on ${shortIfName(t.name)} (${t.nativeVlan ?? 1}), with ${fd!.hostname} ${shortIfName(fi.name)} (${fi.nativeVlan ?? 1}).`);
+  }
   lines.push('', 'Port        Vlans allowed on trunk');
   for (const t of trunks) lines.push(`${shortIfName(t.name).padEnd(12)}${t.allowedVlans === 'all' || !t.allowedVlans ? '1-4094' : t.allowedVlans.join(',')}`);
   return lines.join('\n');
@@ -315,7 +332,7 @@ function iosPing(ctx: CliCtx, dst: string) {
 }
 
 function iosTrace(ctx: CliCtx, dst: string) {
-  if (isV6(dst)) return '(simulator: IPv6 traceroute is planned – use ping and show ipv6 route)';
+  if (isV6(dst)) return iosTrace6(ctx, dst);
   if (!isValidIp(dst)) return '% Unrecognized host or address.';
   const r = traceroute(ctx.topo, ctx.dev.id, dst);
   ctx.event = { kind: 'traceroute', dst, ok: !!r.hops.at(-1)?.reached, reason: r.reason };
@@ -323,6 +340,8 @@ function iosTrace(ctx: CliCtx, dst: string) {
 }
 
 const PATTERNS: Pat[] = [
+  ...L2SEC_PATTERNS,
+  ...IOS6_PATTERNS,
   // ---- exec / priv ----
   { p: 'enable', modes: ['exec'], run: (c) => ((c.session.mode = 'priv'), '') },
   { p: 'disable', modes: ['priv'], run: (c) => ((c.session.mode = 'exec'), '') },
@@ -367,7 +386,7 @@ const PATTERNS: Pat[] = [
       return '';
     } },
   { p: 'exit', modes: ['config'], run: (c) => ((c.session.mode = 'priv'), '') },
-  { p: 'exit', modes: ['if', 'vlan', 'acl', 'dhcp', 'router', 'isakmp', 'tset', 'cmap', 'ospf6'], run: (c) => ((c.session.mode = 'config'), (c.session.iface = undefined), '') },
+  { p: 'exit', modes: ['if', 'vlan', 'acl', 'dhcp', 'router', 'isakmp', 'tset', 'cmap', 'ospf6', 'acl6', 'dhcp6'], run: (c) => ((c.session.mode = 'config'), (c.session.iface = undefined), '') },
   { p: 'end', modes: CONF, run: (c) => ((c.session.mode = 'priv'), (c.session.iface = undefined), '') },
   { p: 'do <rest>', modes: CONF, run: (c, [r]) => {
       const saved = c.session.mode;
@@ -400,8 +419,8 @@ const PATTERNS: Pat[] = [
       return up ? `%LINK-3-UPDOWN: Interface ${i.name}, changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface ${i.name}, changed state to up` : `%LINK-3-UPDOWN: Interface ${i.name}, changed state to down${linkFor(c.topo, c.dev.id, i.name) ? '' : '   (no cable connected)'}`;
     } },
   { p: 'description <rest>', modes: ['if'], changes: true, run: (c, [r]) => ((curIf(c).description = r), '') },
-  { p: 'switchport mode access', modes: ['if'], kinds: ['switch'], changes: true, run: (c) => ((curIf(c).mode = 'access'), '') },
-  { p: 'switchport mode trunk', modes: ['if'], kinds: ['switch'], changes: true, run: (c) => ((curIf(c).mode = 'trunk'), '') },
+  { p: 'switchport mode access', modes: ['if'], kinds: ['switch'], changes: true, run: (c) => ((curIf(c).mode = 'access'), delete curIf(c).dtp, '') },
+  { p: 'switchport mode trunk', modes: ['if'], kinds: ['switch'], changes: true, run: (c) => ((curIf(c).mode = 'trunk'), delete curIf(c).dtp, '') },
   { p: 'switchport access vlan <num>', modes: ['if'], kinds: ['switch'], changes: true, run: (c, [n]) => {
       const id = Number(n);
       if (!Number.isInteger(id) || id < 1 || id > 4094) return '% Invalid VLAN id';
@@ -743,7 +762,7 @@ const PATTERNS: Pat[] = [
       const ll = linkLocal(c.dev, i);
       if (!ll) return `${n} is ${st.status}, line protocol is ${st.protocol}\n  IPv6 is not enabled on this interface (no ipv6 address / ipv6 enable)`;
       const g = addrs6(c.topo, c.dev, i).filter((a) => a.scope === 'global');
-      return [`${n} is ${st.status}, line protocol is ${st.protocol}`, `  IPv6 is enabled, link-local address is ${ll.toUpperCase()}`, '  Global unicast address(es):', ...g.map((a) => `    ${a.addr.toUpperCase()}, subnet is ${net6(a.addr, a.prefix).toUpperCase()}/${a.prefix}${a.origin === 'eui-64' ? ' [EUI]' : ''}`), '  Joined group address(es):', '    FF02::1', ...(c.dev.v6routing ? ['    FF02::2'] : []), ...(i.ospf6 ? ['    FF02::5', '    FF02::6'] : []), `    FF02::1:FF${ll.slice(-7).replace(':', '').toUpperCase().slice(-6)}`, c.dev.v6routing && g.some((a) => a.prefix === 64) ? '  ND advertised reachable time is 0 (unspecified)\n  Hosts use stateless autoconfig for addresses.' : '  (no router advertisements sent – ipv6 unicast-routing is off or there is no /64 prefix)'].join('\n');
+      return [`${n} is ${st.status}, line protocol is ${st.protocol}`, `  IPv6 is enabled, link-local address is ${ll.toUpperCase()}`, '  Global unicast address(es):', ...g.map((a) => `    ${a.addr.toUpperCase()}, subnet is ${net6(a.addr, a.prefix).toUpperCase()}/${a.prefix}${a.origin === 'eui-64' ? ' [EUI]' : ''}`), '  Joined group address(es):', '    FF02::1', ...(c.dev.v6routing ? ['    FF02::2'] : []), ...(i.ospf6 ? ['    FF02::5', '    FF02::6'] : []), `    FF02::1:FF${ll.slice(-7).replace(':', '').toUpperCase().slice(-6)}`, c.dev.v6routing && g.some((a) => a.prefix === 64) ? `  ND advertised reachable time is 0 (unspecified)\n  ND RA flags: M=${i.ndManaged ? 1 : 0} (managed-config) O=${i.ndOther ? 1 : 0} (other-config)${i.ndNoAuto?.length ? ', A=0 for ' + i.ndNoAuto.join(', ') : ''}\n  ${i.ndManaged ? 'Hosts use DHCP to obtain routable addresses.' : 'Hosts use stateless autoconfig for addresses.'}${i.ndOther && !i.ndManaged ? '\n  Hosts use DHCP to obtain other configuration.' : ''}` : '  (no router advertisements sent – ipv6 unicast-routing is off or there is no /64 prefix)', ...(i.acl6In ? [`  Inbound access list ${i.acl6In}`] : []), ...(i.acl6Out ? [`  Outgoing access list ${i.acl6Out}`] : []), ...(i.dhcp6Server ? [`  DHCPv6 server: pool ${i.dhcp6Server}`] : []), ...(i.dhcp6Relay?.length ? [`  DHCPv6 relay destination(s): ${i.dhcp6Relay.join(', ').toUpperCase()}`] : [])].join('\n');
     } },
   { p: 'show ipv6 route', modes: EXEC, kinds: ['router'], run: (c) => {
       const rs = routes6(c.topo, c.dev);
@@ -923,7 +942,7 @@ function dispatch(ctx: CliCtx, line: string): string {
     if (top.length > 1 && new Set(top.map((r) => r.p.p)).size > 1) return `% Ambiguous command:  "${line.trim()}"`;
     ok = top;
   }
-  if (!ok.length && ['if', 'vlan', 'acl', 'dhcp', 'router', 'isakmp', 'tset', 'cmap', 'ospf6'].includes(ctx.session.mode)) {
+  if (!ok.length && ['if', 'vlan', 'acl', 'dhcp', 'router', 'isakmp', 'tset', 'cmap', 'ospf6', 'acl6', 'dhcp6'].includes(ctx.session.mode)) {
     // IOS accepts global configuration commands from sub-modes and drops back to (config)
     const glob = PATTERNS.filter((p) => p.modes.includes('config') && (!p.kinds || p.kinds.includes(kind)) && p.p !== 'exit' && matchPattern(p.p, tokens).ok);
     if (glob.length) {
@@ -1157,7 +1176,7 @@ function iosPing6(ctx: CliCtx, raw: string) {
   const dst = norm6(a);
   const out = zone ? resolveIfaceName(ctx.dev, zone) : undefined;
   if (isLinkLocal(dst) && !out) return `Output Interface: (simulator: specify it as ping ${dst}%g0/0)`;
-  const r = ping6(ctx.topo, ctx.dev.id, dst, out);
+  const r = ping6(ctx.topo, ctx.dev.id, dst, out, true);
   ctx.event = { kind: 'ping', dst, ok: r.ok, reason: r.reason, forward: r.forward, reply: r.reply };
   const q = r.ok ? pathQuality(ctx.topo, [...(r.forward.links ?? []), ...(r.reply?.links ?? [])]) : { loss: 1 };
   const lost = lostProbes(5, q.loss);

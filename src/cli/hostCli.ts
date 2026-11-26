@@ -8,7 +8,7 @@ import type { CliCtx } from './types';
 import { applyLease, linuxExtra, resolveName, windowsExtra } from './hostExtra';
 import { apipa } from '../engine/services';
 import { lostProbes, pathQuality } from '../engine/linkq';
-import { gateway6, inet6Lines, ipconfig6, linuxIp6, linuxPing6, looksV6, netsh6, windowsPing6 } from './host6';
+import { gateway6, inet6Lines, ipconfig6, linuxIp6, linuxPing6, linuxTrace6, looksV6, netsh6, windowsPing6, windowsTrace6 } from './host6';
 
 const PLANNED_LINUX = new Set(['iptables', 'nft', 'nmap', 'hydra', 'msfconsole', 'john', 'hashcat', 'wireshark', 'tshark', 'snort', 'suricata', 'zeek']);
 const PLANNED_WIN = new Set(['netstat', 'dir', 'cd', 'mkdir', 'type', 'findstr', 'whoami', 'net', 'gpupdate', 'gpresult', 'powershell', 'icacls', 'wevtutil', 'sc', 'tasklist']);
@@ -72,11 +72,13 @@ export function runLinux(ctx: CliCtx, line: string): string {
       const count = cIdx >= 0 ? Math.max(1, Math.min(10, Number(args[cIdx + 1]) || 4)) : 4;
       return linuxPing(ctx, target, count);
     }
+    case 'traceroute6':
     case 'traceroute':
     case 'tracepath': {
       let target = args.find((a) => !a.startsWith('-'));
       if (!target) return 'Usage: traceroute HOST';
-      if (looksV6(target)) return '(simulator: IPv6 traceroute is planned – use ping -6 and show ipv6 route on the routers)';
+      if (looksV6(target)) return linuxTrace6(ctx, target);
+      if (cmd === 'traceroute6' || args.includes('-6')) return `traceroute: ${target}: Address family for hostname not supported (use an IPv6 address)`;
       if (!isValidIp(target)) {
         const r = resolveName(ctx, target);
         if ('err' in r) return `${target}: Temporary failure in name resolution`;
@@ -122,7 +124,8 @@ function linuxHelp() {
   ifconfig [IFACE]                 sudo ifconfig IFACE A.B.C.D netmask M [up]
   ip neigh | arp -n                sudo arp -d IP     route -n
   ping [-c N] HOST                 traceroute HOST    hostname   clear
-  sudo dhclient [-r] eth0          sudo resolvectl dns eth0 SERVER   resolvectl status
+  sudo dhclient [-r] eth0          sudo dhclient -6 [-S] [-r] eth0   traceroute -6 ADDR
+  sudo resolvectl dns eth0 SERVER  resolvectl status                 nc -6 -zv ADDR PORT   curl -g http://[ADDR]/
   nslookup NAME [SERVER]           dig [@SERVER] NAME [+short]       cat /etc/resolv.conf
   curl http://HOST[:PORT]          nc -zv HOST PORT                  ss -tuln
   sudo apt install nginx|openssh-server|bind9                         sudo systemctl start|stop|status UNIT
@@ -404,7 +407,8 @@ export function runWindows(ctx: CliCtx, line: string): string {
         out.splice(out.length - (i.ip ? 2 : 1), 0, ...ipconfig6(ctx, dev, i.name));
         const g6 = gateway6(ctx, dev);
         out.push(`   Default Gateway . . . . . . . . . : ${g6 ? g6 + '\n                                       ' : ''}${dev.gateway ?? ''}`);
-        if (all && dev.dns) out.push(`   DNS Servers . . . . . . . . . . . : ${dev.dns}`);
+        if (all && (dev.dns || dev.dns6)) out.push(`   DNS Servers . . . . . . . . . . . : ${[dev.dns6, dev.dns].filter(Boolean).join('\n                                       ')}`);
+        if (all && i.dhcp6?.addr) out.push(`   DHCPv6 IAID . . . . . . . . . . . : ${parseInt(i.mac.slice(-5).replace(':', ''), 16)}`, `   DHCPv6 Client DUID. . . . . . . . : 00-03-00-01-${i.mac.replace(/:/g, '-').toUpperCase()}`);
         out.push('');
       }
       return out.join('\n');
@@ -454,7 +458,7 @@ export function runWindows(ctx: CliCtx, line: string): string {
     case 'tracert': {
       let target = args.find((a) => !a.startsWith('-'));
       if (!target) return 'Usage: tracert target_name';
-      if (looksV6(target)) return '(simulator: IPv6 tracert is planned – use ping -6)';
+      if (looksV6(target)) return windowsTrace6(ctx, target);
       if (!isValidIp(target)) {
         const r = resolveName(ctx, target);
         if ('err' in r) return `Unable to resolve target system name ${target}.`;

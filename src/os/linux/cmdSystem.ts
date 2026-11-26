@@ -16,8 +16,21 @@ export function syncAccountFiles(s: LinuxSys) {
   };
   f('/etc/passwd', s.users.map((u) => `${u.name}:x:${u.uid}:${u.gid}:${u.gecos ?? ''}:${u.home}:${u.shell}`).join('\n') + '\n', 0o644);
   f('/etc/group', s.groups.map((g) => `${g.name}:x:${g.gid}:${g.members.join(',')}`).join('\n') + '\n', 0o644);
-  f('/etc/shadow', s.users.map((u) => `${u.name}:${u.pw === 'set' ? '$y$j9T$simulated$hash' : u.pw === 'locked' ? (u.uid === 0 || u.uid < 1000 ? '*' : '!$y$j9T$simulated$hash') : ''}:20000:0:${u.maxDays ?? 99999}:7:::`).join('\n') + '\n', 0o640, 42);
+  f('/etc/shadow', s.users.map((u) => `${u.name}:${u.pw === 'set' ? '$y$j9T$simulated$hash' : u.pw === 'locked' ? (u.uid === 0 || u.uid < 1000 ? '*' : '!$y$j9T$simulated$hash') : ''}:20000:0:${u.maxDays ?? 99999}:7::${u.expires ? Math.floor(Date.parse(u.expires + 'T00:00:00Z') / 86400000) : ''}:`).join('\n') + '\n', 0o640, 42);
 }
+
+/** Parse an account expiry argument (YYYY-MM-DD, days since 1970, or ''/-1 for never). */
+export function parseExpiry(v: string): string | null | undefined {
+  if (v === '' || v === '-1') return null; // never
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + 'T00:00:00Z'))) return v;
+  if (/^\d+$/.test(v)) return new Date(Number(v) * 86400000).toISOString().slice(0, 10);
+  return undefined; // invalid
+}
+/** Has the account expired at the system's current date? (expiry date itself is the first day it no longer works) */
+export function accountExpired(s: LinuxSys, u: { expires?: string }): boolean {
+  return !!u.expires && Date.parse(u.expires + 'T00:00:00Z') <= s.clock;
+}
+const fmtDay = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' });
 
 // ---------------- identity ----------------
 C.whoami = (sh) => ok(sh.user + '\n');
@@ -94,6 +107,11 @@ C.useradd = (sh, a) => {
   if (typeof o['-g'] === 'string' && !groupByName(sh.sys, o['-g'] as string)) return fail(`useradd: group '${o['-g']}' does not exist`, 6);
   const u = addUser(sh.sys, name, { groups, shell: (o['-s'] as string) || '/bin/sh', gecos: o['-c'] as string, uid: o['-u'] ? Number(o['-u']) : undefined, home: !!o['-m'] || !!o['--create-home'], system: !!o['-r'], primary: o['-g'] as string });
   if (!o['-m'] && !o['--create-home']) delete sh.sys.fs[u.home];
+  if (typeof o['-e'] === 'string') {
+    const e = parseExpiry(o['-e'] as string);
+    if (e === undefined) return fail(`useradd: invalid date '${o['-e']}'`, 3);
+    if (e) u.expires = e;
+  }
   log(sh.sys, 'useradd', `new user: name=${name}, UID=${u.uid}, GID=${u.gid}, home=${u.home}, shell=${u.shell}`, 6, 'auth');
   sh.cli.changed = true;
   return ok();
@@ -125,6 +143,12 @@ C.usermod = (sh, a) => {
     const g = groupByName(sh.sys, o['-g'] as string);
     if (!g) return fail(`usermod: group '${o['-g']}' does not exist`, 6);
     u.gid = g.gid;
+  }
+  if (typeof o['-e'] === 'string') {
+    const e = parseExpiry(o['-e'] as string);
+    if (e === undefined) return fail(`usermod: invalid date '${o['-e']}'`, 3);
+    if (e) u.expires = e;
+    else delete u.expires;
   }
   if (typeof o['-s'] === 'string') u.shell = o['-s'] as string;
   if (typeof o['-c'] === 'string') u.gecos = o['-c'] as string;
@@ -223,15 +247,21 @@ C.chpasswd = (sh, _a, stdin) => {
   return ok();
 };
 C.chage = (sh, a) => {
-  const { o, rest } = parseOpts(a, ['-M', '-m', '-W']);
+  const { o, rest } = parseOpts(a, ['-M', '-m', '-W', '-E']);
   const u = userByName(sh.sys, rest[0] ?? '');
   if (!u) return fail(`chage: user '${rest[0] ?? ''}' does not exist in /etc/passwd`);
   if (o['-l']) {
     if (!isRoot(sh) && u.name !== sh.user) return fail('chage: Permission denied.');
-    return ok(`Last password change\t\t\t\t\t: Nov 02, 2026\nPassword expires\t\t\t\t\t: ${u.maxDays && u.maxDays < 99999 ? `${u.maxDays} days after last change` : 'never'}\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: ${u.maxDays ?? 99999}\nNumber of days of warning before password expires\t: 7\n`);
+    return ok(`Last password change\t\t\t\t\t: Nov 02, 2026\nPassword expires\t\t\t\t\t: ${u.maxDays && u.maxDays < 99999 ? `${u.maxDays} days after last change` : 'never'}\nAccount expires\t\t\t\t\t\t: ${u.expires ? fmtDay(u.expires) : 'never'}\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: ${u.maxDays ?? 99999}\nNumber of days of warning before password expires\t: 7\n`);
   }
   if (!isRoot(sh)) return fail('chage: Permission denied.');
   if (typeof o['-M'] === 'string') u.maxDays = Number(o['-M']);
+  if (typeof o['-E'] === 'string') {
+    const e = parseExpiry(o['-E'] as string);
+    if (e === undefined) return fail(`chage: invalid date '${o['-E']}'`);
+    if (e) u.expires = e;
+    else delete u.expires;
+  }
   sh.cli.changed = true;
   return ok();
 };
@@ -334,7 +364,7 @@ function unitCanStart(sh: Sh, u: SysUnit): string | null {
   }
   return null;
 }
-function sshdErrors(c: string): string | null {
+export function sshdErrors(c: string): string | null {
   const known = ['port', 'listenaddress', 'permitrootlogin', 'pubkeyauthentication', 'passwordauthentication', 'permitemptypasswords', 'maxauthtries', 'x11forwarding', 'allowusers', 'allowgroups', 'denyusers', 'usepam', 'kbdinteractiveauthentication', 'challengeresponseauthentication', 'logingracetime', 'clientaliveinterval', 'clientalivecountmax', 'protocol', 'authenticationmethods', 'maxstartups', 'usedns', 'gssapiauthentication', 'permituserenvironment', 'allowagentforwarding', 'authorizedkeysfile', 'banner', 'subsystem', 'acceptenv', 'printmotd', 'hostkey', 'loglevel', 'strictmodes', 'maxsessions', 'allowtcpforwarding', 'include'];
   const lines = c.split('\n');
   for (let i = 0; i < lines.length; i++) {
@@ -653,7 +683,11 @@ export function sshLogin(sh: Sh, ruser: string, host: string, port: number, iden
     return fail(`${ruser}@${host}: Permission denied (${cfg.passwordauthentication === 'no' ? 'publickey' : 'publickey,password'}).\n(simulator: ${why})`, 255);
   };
   if (!u || u.shell.endsWith('nologin')) return deny(u ? `${ruser} has a nologin shell` : `no user ${ruser} on ${host}`);
-  if (cfg.allowusers && !cfg.allowusers.split(/\s+/).includes(ruser)) return deny(`${ruser} is not listed in AllowUsers`);
+  if (cfg.allowusers && !allowUsersPermits(cfg.allowusers, ruser, from)) return deny(`${ruser}${cfg.allowusers.includes('@') ? ' from ' + from : ''} is not permitted by AllowUsers`);
+  if (accountExpired(ts, u)) {
+    authlog(`pam_unix(sshd:account): account ${ruser} has expired (account expired)`, 4);
+    return fail(`Your account has expired; please contact your system administrator.\nConnection closed by ${ip} port 22\n(simulator: ${ruser}'s account expired on ${u.expires} – an expired account cannot log in even with a valid SSH key)`, 255);
+  }
   if (ruser === 'root' && cfg.permitrootlogin === 'no') return deny('PermitRootLogin no');
   // public key?
   const myHome = userByName(sh.sys, sh.user)!.home;
@@ -665,16 +699,36 @@ export function sshLogin(sh: Sh, ruser: string, host: string, port: number, iden
   const strict = (cfg.strictmodes ?? 'yes') === 'yes';
   const badPerms = strict && (!sshDir || !ak || sshDir.uid !== u.uid || ak.uid !== u.uid || (sshDir.mode & 0o022) !== 0 || (ak.mode & 0o022) !== 0 || (homeDir && (homeDir.mode & 0o022) !== 0));
   const keyOk = cfg.pubkeyauthentication !== 'no' && !!ak && myKeys.some((k) => (ak.c ?? '').split('\n').map((x) => x.trim()).includes(k));
+  // MFA: AuthenticationMethods publickey,keyboard-interactive + pam_google_authenticator → the user must be enrolled
+  const methods = (cfg.authenticationmethods ?? '').split(/[\s,]+/).filter(Boolean);
+  const pamTotp = /^\s*auth\s+(required|requisite)\s+pam_google_authenticator\.so/m.test(ts.fs['/etc/pam.d/sshd']?.c ?? '');
+  const needTotp = methods.includes('keyboard-interactive') && pamTotp && (cfg.usepam ?? 'yes') === 'yes';
+  const enrolled = (ts.fs[`${u.home}/.google_authenticator`]?.c ?? '').includes('TOTP_AUTH');
+  if (keyOk && !badPerms && !(ruser === 'root' && cfg.permitrootlogin === 'no') && needTotp && !enrolled) {
+    authlog(`sshd(pam_google_authenticator)[1]: Failed to read "${u.home}/.google_authenticator" for "${ruser}"`, 4);
+    return deny(`the key was accepted, but MFA (TOTP) is required and ${ruser} is not enrolled (no ~/.google_authenticator)`);
+  }
   if (keyOk && !badPerms && !(ruser === 'root' && cfg.permitrootlogin === 'no')) {
-    authlog(`Accepted publickey for ${ruser} from ${from} port 51234 ssh2: ED25519 SHA256:simulated`);
+    authlog(`Accepted publickey for ${ruser} from ${from} port 51234 ssh2: ED25519 SHA256:simulated${needTotp ? ' + keyboard-interactive/pam (TOTP)' : ''}`);
+    if (needTotp) return ok(`Verification code: (simulated – the user entered the current TOTP code from their authenticator)\nWelcome to Ubuntu 24.04 LTS (simulated) on ${target.hostname}\n${ruser}@${target.hostname}: logged in with a public key + TOTP.\n(simulator: the remote session is not opened here – open ${target.hostname}'s console to work on it)\n`);
     return ok(`Welcome to Ubuntu 24.04 LTS (simulated) on ${target.hostname}\n${ruser}@${target.hostname}: logged in with a public key.\n(simulator: the remote session is not opened here – open ${target.hostname}'s console to work on it)\n`);
   }
   if (keyOk && badPerms) authlog(`Authentication refused: bad ownership or modes for ${sshDir && (sshDir.mode & 0o022) ? 'directory ' + u.home + '/.ssh' : 'file ' + u.home + '/.ssh/authorized_keys'}`, 4);
+  if (methods.length && methods.every((m) => m.startsWith('publickey'))) return deny('AuthenticationMethods requires a public key – password logins are not accepted');
+  if (methods.includes('publickey')) return deny('AuthenticationMethods requires a public key (plus a second factor) – a password alone is not enough');
   if (cfg.passwordauthentication === 'no') return deny(keyOk ? 'StrictModes rejected the key: ~/.ssh must be 700 and authorized_keys 600, owned by the user' : 'password logins are disabled and no matching public key is in ~/.ssh/authorized_keys');
   if (ruser === 'root' && cfg.permitrootlogin !== 'yes') return deny(`PermitRootLogin ${cfg.permitrootlogin} does not allow password logins for root`);
   if (u.pw !== 'set') return deny(u.pw === 'locked' ? 'the account password is locked' : 'the account has no password (PermitEmptyPasswords no)');
   authlog(`Accepted password for ${ruser} from ${from} port 51234 ssh2`);
   return ok(`${ruser}@${host}'s password: (simulated – the account password was accepted)\n${ruser}@${target.hostname}: logged in with a password.\n(simulator: open ${target.hostname}'s console to work on it)\n`);
+}
+/** sshd AllowUsers: entries are USER or USER@HOST (HOST may use * and ? wildcards). */
+export function allowUsersPermits(list: string, ruser: string, from: string): boolean {
+  const glob = (pat: string, v: string) => new RegExp('^' + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$').test(v);
+  return list.split(/\s+/).filter(Boolean).some((e) => {
+    const [u, h] = e.split('@');
+    return glob(u, ruser) && (h === undefined || glob(h, from));
+  });
 }
 const normalize = (p: string, cwd: string) => (p.startsWith('/') ? p : `${cwd}/${p}`).replace(/\/+/g, '/');
 C['ssh-copy-id'] = (sh, a) => {

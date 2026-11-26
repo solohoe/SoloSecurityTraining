@@ -1,5 +1,9 @@
 // Practical exams: a timed set of sections, each a real lab scenario in exam mode with its own seed.
 // Sections are drawn at random from per-area pools, so every sitting is different.
+import { CERT_MAPS, domainLabs } from '../data/objectives';
+import { CATALOG, CERTS } from './catalog';
+import type { CertId } from './types';
+
 export interface ExamDef {
   id: string;
   title: string;
@@ -7,9 +11,37 @@ export interface ExamDef {
   phase: number;
   passPct: number;
   minSectionPct: number;
-  sections: { area: string; pool: string[] }[];
+  /** weight: optional relative section weight (e.g. official domain %); default equal weighting. */
+  sections: { area: string; pool: string[]; weight?: number }[];
   blurb: string;
+  /** Certification-aligned exam: sections are that cert's domains, pools come from the objective map. */
+  cert?: CertId;
 }
+
+/** Labs that make good exam sections: functional, not a 2-hour capstone, and not beginner (unless nothing else). */
+function examPool(ids: string[]): string[] {
+  const metas = ids.map((id) => CATALOG.find((l) => l.id === id)!).filter((l) => l && l.status === 'functional' && l.module !== 'CAP');
+  const harder = metas.filter((l) => l.difficulty !== 'Beginner');
+  return (harder.length ? harder : metas).map((l) => l.id);
+}
+
+/** One practical exam per certification, built from the objective map (one section per exam domain). */
+export const CERT_EXAMS: ExamDef[] = CERT_MAPS.map((m) => {
+  const c = CERTS.find((x) => x.id === m.cert)!;
+  const domains = m.domains.filter((d) => !d.foundation && examPool(domainLabs(d)).length);
+  const weighted = domains.every((d) => d.weight);
+  return {
+    id: `PXC-${m.cert}`,
+    title: `${c.name} (${m.version}) aligned practical`,
+    status: 'functional',
+    phase: 8,
+    passPct: 80,
+    minSectionPct: 50,
+    cert: m.cert,
+    blurb: `One randomized hands-on section per ${m.kind === 'academy' ? 'topic area' : 'exam domain'}, each drawn from the labs mapped to that ${m.kind === 'academy' ? 'area' : 'domain'}'s objectives.${weighted ? ' The overall score is weighted by the official domain weights.' : ' Sections are weighted equally.'} Your results are also shown per objective. This measures practical skill in the simulator only. It does not predict a certification result.`,
+    sections: domains.map((d) => ({ area: `${d.id} ${d.title}`, pool: examPool(domainLabs(d)), weight: weighted ? d.weight : undefined })),
+  };
+});
 
 export const EXAMS: ExamDef[] = [
   {
@@ -21,10 +53,10 @@ export const EXAMS: ExamDef[] = [
     minSectionPct: 50,
     blurb: 'Five randomized hands-on sections across switching, routing, IPv6, services/security and troubleshooting. Each section is a full lab scenario in exam mode (no hints, auto-graded).',
     sections: [
-      { area: 'Switching', pool: ['NET-013', 'ADV-007', 'ADV-008', 'ADV-006'] },
+      { area: 'Switching', pool: ['NET-013', 'ADV-007', 'ADV-008', 'ADV-006', 'NET-022'] },
       { area: 'Routing', pool: ['ADV-002', 'NET-010', 'ADV-003'] },
-      { area: 'IPv6', pool: ['ADV-004', 'ADV-005'] },
-      { area: 'Services & security', pool: ['ADV-011', 'ADV-009', 'ADV-013', 'NET-017'] },
+      { area: 'IPv6', pool: ['ADV-004', 'ADV-005', 'ADV-016', 'ADV-017', 'ADV-018'] },
+      { area: 'Services & security', pool: ['ADV-011', 'ADV-009', 'ADV-013', 'NET-017', 'NET-021', 'NET-023'] },
       { area: 'Troubleshooting', pool: ['ADV-012', 'NET-020', 'ADV-010'] },
     ],
   },
@@ -69,7 +101,7 @@ export const EXAMS: ExamDef[] = [
     minSectionPct: 50,
     blurb: 'Five randomized hands-on sections across the security fundamentals module: access control, network defense, cryptography and PKI, vulnerability management and hardening, and resilience.',
     sections: [
-      { area: 'Access control', pool: ['SEC-003', 'SEC-004', 'SEC-009', 'SEC-013'] },
+      { area: 'Access control', pool: ['SEC-003', 'SEC-004', 'SEC-009', 'SEC-013', 'SEC-021'] },
       { area: 'Network defense', pool: ['SEC-005', 'SEC-006', 'SEC-007', 'SEC-008'] },
       { area: 'Cryptography & PKI', pool: ['SEC-010', 'SEC-011', 'SEC-012'] },
       { area: 'Vulnerability management & hardening', pool: ['SEC-014', 'SEC-015', 'SEC-016', 'SEC-017'] },
@@ -102,10 +134,10 @@ export const EXAMS: ExamDef[] = [
     blurb: 'Five randomized hands-on sections on a simulated plant: identify components and architecture, observe and analyse industrial protocols, harden protocol servers, segment IT/OT and build an IDMZ, and enforce a Modbus DPI policy and passive inventory. Read-only and safety-first rules apply throughout.',
     sections: [
       { area: 'Components & architecture', pool: ['ICS-001', 'ICS-002', 'ICS-005'] },
-      { area: 'Industrial communications', pool: ['ICS-003', 'ICS-004', 'ICS-006'] },
+      { area: 'Industrial communications', pool: ['ICS-003', 'ICS-004', 'ICS-006', 'ICS-017'] },
       { area: 'Secure protocols', pool: ['ICS-007'] },
-      { area: 'Segmentation & IDMZ', pool: ['ICS-008', 'ICS-009'] },
-      { area: 'Policy & inventory', pool: ['ICS-010', 'ICS-011'] },
+      { area: 'Segmentation & IDMZ', pool: ['ICS-008', 'ICS-009', 'ICS-018', 'ICS-020'] },
+      { area: 'Policy & inventory', pool: ['ICS-010', 'ICS-011', 'ICS-019'] },
     ],
   },
   {
@@ -133,7 +165,7 @@ export const EXAMS: ExamDef[] = [
     minSectionPct: 50,
     blurb: 'Five randomized hands-on sections on industrial defence: passive OT monitoring and inventory, OT incident investigation with IT/OT correlation, the industrial IR plan with tested isolation and golden-image recovery, plant defence under attack, and IT-side containment. Safety-first rules apply throughout: operators restore the process through the HMI and nothing scans or writes to controllers.',
     sections: [
-      { area: 'OT monitoring & inventory', pool: ['ICS-012', 'ICS-011', 'ICS-006'] },
+      { area: 'OT monitoring & inventory', pool: ['ICS-012', 'ICS-011', 'ICS-006', 'ICS-016', 'ICS-017'] },
       { area: 'OT incident investigation', pool: ['ICS-013'] },
       { area: 'IR planning & recovery', pool: ['ICS-014'] },
       { area: 'Plant defence', pool: ['ICS-015', 'ICS-010'] },
@@ -158,4 +190,5 @@ export const EXAMS: ExamDef[] = [
     ],
   },
 ];
+EXAMS.push(...CERT_EXAMS);
 export const examById = (id: string) => EXAMS.find((e) => e.id === id);

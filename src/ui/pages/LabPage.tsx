@@ -1,3 +1,4 @@
+import { objectivesForLab } from '../../data/objectives';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATALOG, CERTS, ENV_LABEL, FUNCTIONAL, MODULES, labById } from '../../labs';
 import type { LearningMode } from '../../labs/types';
@@ -85,6 +86,7 @@ function LabOverview({ labId }: { labId: string }) {
         <div className="card col">
           <h2>Learning objectives</h2>
           <ul style={{ margin: 0, paddingLeft: 18 }}>{meta.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
+          {objectivesForLab(meta.id).length > 0 && <div className="small"><b>Exam objectives:</b> {objectivesForLab(meta.id).map((ob) => <span key={ob.cert + ob.id} className="badge" title={ob.title} style={{ marginRight: 4 }}>{CERTS.find((x) => x.id === ob.cert)?.name.replace(/^(CompTIA|GIAC) /, '')} {ob.id}</span>)}</div>}
           <div className="small"><b>Completion requirement:</b> {meta.completion}</div>
           <div className="small"><b>Prerequisites:</b> {meta.prereqs.length ? meta.prereqs.map((p) => <a key={p} href={`#lab-${p}`} style={{ marginRight: 8 }}>{p}</a>) : 'none'}</div>
           {lab && <details><summary className="small">Concept explanation</summary><div className="md small" style={{ marginTop: 6 }}>{lab.concept}</div></details>}

@@ -1168,6 +1168,282 @@ Capstone|Recover controller logic after an intrusion|Verify every project agains
 Capstone|IT-side kill of a beacon process|EDR kill of the process holding the C2 connection, after isolation and evidence capture
 Capstone|Which hosts must never be isolated in an OT response?|HMI, historian collector and anything in the control loop or safety function
 Capstone|Why test conduits with single connections?|Proves allowed and blocked paths without scanning fragile OT devices
+Exam Blueprints|Network+ N10-009: the five domains and their weights|1.0 Networking Concepts 23% · 2.0 Network Implementation 20% · 3.0 Network Operations 19% · 4.0 Network Security 14% · 5.0 Network Troubleshooting 24%
+Exam Blueprints|Network+ N10-009: the most heavily weighted domain|5.0 Network Troubleshooting (24%), then 1.0 Networking Concepts (23%)
+Exam Blueprints|Network+ objective 5.1 – the CompTIA troubleshooting methodology (7 steps)|1 Identify the problem · 2 Establish a theory of probable cause · 3 Test the theory · 4 Establish a plan of action · 5 Implement the solution or escalate · 6 Verify full system functionality (and preventive measures) · 7 Document findings, actions, outcomes and lessons learned
+Exam Blueprints|Network+ 5.1 – sub-steps of "Identify the problem"|Gather information, question users, identify symptoms, determine what has changed, duplicate the problem, approach multiple problems individually
+Exam Blueprints|Network+ 5.1 – three ways to "establish a theory"|Question the obvious; consider multiple approaches: top-to-bottom / bottom-to-top OSI, divide and conquer
+Exam Blueprints|Network+ objective 1.7 covers…|Using appropriate IPv4 addressing: public/private (RFC 1918), APIPA, loopback, subnetting/VLSM/CIDR, address classes
+Exam Blueprints|Network+ objective 2.1 covers…|Routing technologies: static, dynamic (OSPF, BGP, EIGRP), route selection (AD, prefix length, metric), NAT/PAT, FHRP, VIPs, subinterfaces
+Exam Blueprints|Network+ objective 2.2 covers…|Switching: VLANs/VLAN database/SVIs, 802.1Q tagging, native VLAN, voice VLAN, link aggregation, speed/duplex, STP, MTU/jumbo frames
+Exam Blueprints|Network+ objective 3.3 covers…|Disaster recovery: RPO, RTO, MTTR, MTBF, DR sites (cold/warm/hot), active-active vs active-passive, testing (tabletop, validation)
+Exam Blueprints|Network+ objective 3.4 covers…|IPv4 and IPv6 network services: DHCP (scope, reservation, relay, lease), SLAAC, DNS (records, DNSSEC, DoH/DoT), NTP/PTP/NTS
+Exam Blueprints|Network+ objective 4.3 covers…|Applying security features: device hardening, NAC (port security, 802.1X, MAC filtering), key management, ACLs, URL/content filtering, zones (trusted/untrusted, screened subnet)
+Exam Blueprints|Network+ objectives with no simulator lab in this academy|1.3 cloud concepts (out of scope), 2.3 wireless, 2.4 physical installations, 4.2 attack types – study them with theory and flashcards
+Exam Blueprints|Security+ SY0-701: the five domains and their weights|1.0 General Security Concepts 12% · 2.0 Threats, Vulnerabilities and Mitigations 22% · 3.0 Security Architecture 18% · 4.0 Security Operations 28% · 5.0 Security Program Management and Oversight 20%
+Exam Blueprints|Security+ SY0-701: the most heavily weighted domain|4.0 Security Operations (28%)
+Exam Blueprints|Security+ 1.1 – the four control categories|Technical, managerial, operational, physical
+Exam Blueprints|Security+ 1.1 – the six control types|Preventive, deterrent, detective, corrective, compensating, directive
+Exam Blueprints|Security+ 1.2 – what does AAA stand for?|Authentication, authorization, accounting
+Exam Blueprints|Security+ 1.2 – zero trust: control plane vs data plane|Control plane: adaptive identity, threat scope reduction, policy-driven access control, policy administrator and policy engine. Data plane: implicit trust zones, subject/system, policy enforcement point
+Exam Blueprints|Security+ 1.3 – key parts of change management|Approval process, ownership, stakeholders, impact analysis, test results, backout plan, maintenance window, standard operating procedure; plus allow/deny lists, restarts, dependencies, documentation and version control
+Exam Blueprints|Security+ 2.5 – mitigation techniques listed|Segmentation, access control (ACLs, permissions), application allow list, isolation, patching, encryption, monitoring, least privilege, configuration enforcement, decommissioning, hardening techniques
+Exam Blueprints|Security+ 3.4 – resilience and recovery topics|High availability, site considerations (hot/cold/warm, geographic dispersion), platform diversity, multi-cloud, continuity of operations, capacity planning, testing, backups, power
+Exam Blueprints|Security+ 4.3 – the vulnerability management activities|Identification (scans, app security, threat feeds, pen testing, bug bounty), analysis (confirm, prioritise, CVSS, CVE, classification, exposure factor, environment, risk tolerance), response and remediation, validation (rescan, audit, verification), reporting
+Exam Blueprints|Security+ 4.8 – incident response process order|Preparation → detection → analysis → containment → eradication → recovery → lessons learned
+Exam Blueprints|Security+ 5.5 – types of penetration test environments|Known (white box), partially known (grey box), unknown (black box)
+Exam Blueprints|Security+ 5.5 – what must exist before an assessment starts?|Written authorization and agreed rules of engagement (scope, timing, contacts, permitted techniques)
+Exam Blueprints|Security+ objectives with no simulator lab in this academy|5.3 third-party risk management and 5.4 security compliance – study them with theory and flashcards
+Exam Blueprints|CySA+ CS0-004 (V4): the four domains and their weights|Security Operations 34% · Vulnerability Management 26% · Incident Response and Management 24% · Reporting and Communication 16% (16% taken from the draft objectives – verify)
+Exam Blueprints|CySA+: when does the V3 (CS0-003) English exam retire?|22 December 2026 – plan for CS0-004 (V4)
+Exam Blueprints|CySA+ V4: the most heavily weighted domain|Security Operations (34%)
+Exam Blueprints|CySA+ vulnerability management: what is the difference between CVSS and EPSS?|CVSS scores severity (impact and exploitability characteristics); EPSS estimates the probability of exploitation in the next 30 days. Combine both with asset criticality to prioritise
+Exam Blueprints|CySA+ incident response: which frameworks describe attacker methodology?|MITRE ATT&CK, the Cyber Kill Chain, the Diamond Model of Intrusion Analysis, OSSTMM and the OWASP Testing Guide
+Exam Blueprints|CySA+ reporting: what belongs in an incident report?|Executive summary, who/what/when/where/why, timeline, impact, scope, evidence, recommendations, root cause and lessons learned, metrics (MTTD, MTTR, alert volume)
+Exam Blueprints|GIAC GICSP: does GIAC publish numbered objectives?|No – GIAC publishes certification objectives as outcome statements. The academy groups them into topic areas; check giac.org for the current list
+Exam Blueprints|GICSP is aimed at…|Practitioners who bridge IT, engineering and cybersecurity to secure industrial control systems across the lifecycle
+Exam Blueprints|GRID (Response and Industrial Defense) focuses on…|ICS network security monitoring, OT threat detection and hunting, and incident response in industrial environments (SANS ICS515 aligned)
+Exam Blueprints|GIAC exam format (typical)|Proctored, open-book (printed notes allowed, no electronic resources), time-limited; GICSP and GRID include questions on ICS scenarios – check giac.org for current length and passing score
+Exam Blueprints|Key OT standards to know for GICSP|ISA/IEC 62443 (zones, conduits, security levels), NIST SP 800-82 (Guide to OT Security), NERC CIP (North American bulk electric system)
+Exam Blueprints|ISA/IEC 62443: what is a zone?|A grouping of assets with common security requirements
+Exam Blueprints|ISA/IEC 62443: what is a conduit?|The logical grouping of communication channels between zones that share security requirements; where controls such as firewalls are applied
+Exam Blueprints|ISA/IEC 62443: security levels SL 1–4|SL1 casual/coincidental violation · SL2 intentional, simple means · SL3 sophisticated means, moderate resources · SL4 sophisticated means, extended resources
+Exam Blueprints|ISA/IEC 62443 part 3-3 vs 4-2|3-3: system security requirements and security levels; 4-2: technical security requirements for components
+Exam Blueprints|What is a safety instrumented system (SIS)?|An independent control system that takes the process to a safe state when limits are exceeded – it must be kept separate from and protected more strictly than the basic process control system
+Exam Blueprints|GRID: the SANS ICS Cyber Kill Chain has how many stages?|Two: Stage 1 intrusion into the IT/OT environment (reconnaissance, access, C2), Stage 2 development and execution of the ICS attack (develop, test, deliver, install/modify, execute)
+Exam Blueprints|GRID: why is passive monitoring preferred in OT?|Active scans can crash fragile controllers and disrupt the process; passive capture (SPAN/TAP) observes without touching devices
+Exam Blueprints|What does the academy's "gap · theory only" badge mean?|The objective has no simulator lab (for example wireless or cloud). Cover it with theory and flashcards – lab completion does not cover it
+Exam Blueprints|How is a PXC (cert-aligned) practical exam scored?|One randomized lab per domain in exam mode; overall score weighted by official domain weights (CompTIA) or equal (GIAC areas); pass = 80% overall and ≥50% in every section
+Exam Blueprints|Does a PXC exam score predict a certification result?|No – it measures hands-on skill in the simulator only. Certification exams also test theory, wording and question formats the simulator does not cover
+Layer 2 Security|What does a rogue DHCP server do?|Answers DHCP requests faster than the real server and hands out its own gateway/DNS – an on-path (MITM) attack or simply an outage
+Layer 2 Security|Which switch feature stops rogue DHCP servers?|DHCP snooping – server messages (OFFER/ACK) are only accepted on trusted ports
+Layer 2 Security|DHCP snooping: which ports are trusted?|Only ports toward the legitimate DHCP server or relay (usually the uplink); every access port stays untrusted
+Layer 2 Security|Enable DHCP snooping for VLAN 10 (IOS)|ip dhcp snooping  +  ip dhcp snooping vlan 10  +  on the uplink: ip dhcp snooping trust
+Layer 2 Security|Classic DHCP snooping mistake|Forgetting to trust the uplink – the real server's offers are dropped and nobody gets a lease
+Layer 2 Security|What is the DHCP snooping binding table?|A list of MAC, IP, VLAN and port learned from DHCP leases seen by the switch – used by DAI and IP Source Guard
+Layer 2 Security|Show DHCP snooping bindings|show ip dhcp snooping binding
+Layer 2 Security|What is ARP spoofing / ARP cache poisoning?|Sending unsolicited ARP replies that map someone else's IP (often the gateway) to the attacker's MAC so victims send traffic to the attacker
+Layer 2 Security|Symptom of ARP poisoning on a client|arp -n shows the gateway IP with a MAC that is not the router's (often the same MAC as another host's IP)
+Layer 2 Security|Which feature stops ARP spoofing?|Dynamic ARP Inspection (DAI) – validates ARP on untrusted ports against the DHCP snooping bindings
+Layer 2 Security|Enable DAI for VLAN 10|ip arp inspection vlan 10  +  on the uplink: ip arp inspection trust
+Layer 2 Security|Why trust the router uplink for DAI?|The router has a static address and no DHCP binding – its ARP would be dropped
+Layer 2 Security|DAI and statically addressed hosts (printers, servers)|They have no DHCP binding: add a static binding (ip source binding MAC vlan V IP interface X) or an ARP ACL, or trust that port
+Layer 2 Security|DAI enabled before clients renewed – what happens?|Their ARP is dropped (no bindings yet) until they renew their DHCP lease
+Layer 2 Security|What is MAC flooding?|Sending frames from thousands of random source MACs to fill the switch CAM table so it floods unknown unicast out of every port like a hub
+Layer 2 Security|What does a switch do when its CAM table is full?|Floods unknown-unicast frames to all ports in the VLAN – an attacker can then capture other people's traffic
+Layer 2 Security|Which feature stops MAC flooding?|Port security – limits the number of MAC addresses per access port
+Layer 2 Security|Port security: default maximum and violation mode|Maximum 1 MAC; violation shutdown (port goes err-disabled)
+Layer 2 Security|Port security violation modes|shutdown – err-disable the port; restrict – drop extra MACs, log and count; protect – drop silently
+Layer 2 Security|What does "sticky" mean in port security?|The switch learns the connected MAC dynamically and writes it into the running config as a secure address
+Layer 2 Security|Recover an err-disabled port|Remove the cause, then shutdown / no shutdown on the interface (or configure errdisable recovery)
+Layer 2 Security|Find which port a MAC address is on|show mac address-table [address MAC | interface X]
+Layer 2 Security|Which ports support port security?|Static access ports (and static trunks); IOS rejects it on dynamic (DTP) ports – configure switchport mode access first
+Layer 2 Security|Other Layer 2 attacks to know for Network+|VLAN hopping (switch spoofing, double tagging), STP manipulation (rogue root – BPDU guard), DHCP starvation (rate limiting), MAC spoofing
+Layer 2 Security|Defence against VLAN hopping|Disable DTP (switchport mode access / nonegotiate), unused native VLAN on trunks, shut unused ports
+Compliance|What is compliance?|Showing, with evidence, that systems meet the requirements of a law, regulation, contract or standard
+Compliance|Internal vs external audit|Internal: done by the organization's own auditors; external: an independent third party (e.g. a QSA for PCI DSS)
+Compliance|What is a finding in an audit?|The observed state that does not meet a control – recorded as found, before remediation
+Compliance|Attestation|A formal statement (often signed) that controls are in place, e.g. a PCI DSS Attestation of Compliance
+Compliance|Consequences of non-compliance (Security+ 5.4)|Fines, sanctions, reputational damage, loss of licence, contractual impacts
+Compliance|PCI DSS v4.0 requirement 8.2.7|Third-party remote-access accounts are enabled only for the time needed, disabled when not in use, and monitored for unexpected activity
+Compliance|ISO/IEC 27001:2022 Annex A 5.19|Information security in supplier relationships
+Compliance|ISO/IEC 27001:2022 Annex A 5.20|Addressing information security within supplier agreements
+Compliance|ISO/IEC 27001:2022 Annex A 5.22|Monitoring, review and change management of supplier services
+Compliance|Why is passwd -l not enough to offboard a vendor?|It only locks the password; SSH key logins still work. Expire the account, give it a nologin shell or delete it
+Compliance|Linux: expire an account on a date|sudo usermod -e 2027-03-31 USER  (or sudo chage -E 2027-03-31 USER); check with chage -l USER
+Compliance|Linux: disable an account immediately|sudo usermod -e 1 USER (expired), and/or usermod -s /usr/sbin/nologin USER, or userdel -r USER
+Compliance|sshd: restrict a user to one source host|AllowUsers vendor@203.0.113.5 (and list every admin – once AllowUsers exists everyone else is refused)
+Compliance|Audit another user's sudo rights|sudo -l -U USER (plus id USER and the files in /etc/sudoers.d)
+Third Parties|What is third-party risk management?|Managing the security risk of vendors and suppliers: assessment before, security terms in, monitoring during, offboarding after the contract
+Third Parties|Vendor assessment methods (Security+ 5.3)|Due diligence, questionnaires, penetration testing, right-to-audit clause, independent assessments (e.g. SOC 2 reports), supply chain analysis
+Third Parties|MSA|Master Service Agreement – the overall terms between two parties for future work
+Third Parties|SOW / WO|Statement of Work / Work Order – the specific deliverables, timelines and scope for one engagement
+Third Parties|SLA|Service-Level Agreement – measurable service targets (uptime, response time) and penalties
+Third Parties|MOU / MOA|Memorandum of Understanding / Agreement – statement of intent between parties, usually not legally binding (MOA more specific)
+Third Parties|BPA|Business Partners Agreement – roles, responsibilities and profit sharing between partners
+Third Parties|NDA|Non-Disclosure Agreement – protects confidential information shared with the vendor
+Third Parties|Rules of engagement (vendor context)|Agreed scope, timing, methods, contacts and limits for what a third party may do on your systems
+Third Parties|Right-to-audit clause|Contract term that lets you audit (or have audited) the vendor's security controls
+Third Parties|Least privilege for vendor support accounts|Named account, no general admin rights, sudo only for the exact approved commands, restricted source, time-limited
+ICS Threat Intel|What is an IOC?|Indicator of compromise – an observable such as an IP, domain, URL or file hash that suggests malicious activity
+ICS Threat Intel|What are TTPs?|Tactics, techniques and procedures – how an adversary operates; harder to change than IOCs
+ICS Threat Intel|Pyramid of Pain (bottom to top)|Hash values, IP addresses, domain names, network/host artifacts, tools, TTPs – higher = more painful for the attacker to change
+ICS Threat Intel|Why hunt TTPs and not only IOCs?|IOCs are perishable (attackers change IPs/domains cheaply); behaviour-based detections keep working
+ICS Threat Intel|Defang / refang|Defang makes indicators unclickable for documents (198.51.100[.]7, hxxps://); refang restores them before loading into tools
+ICS Threat Intel|TLP:CLEAR|Public – no restriction on disclosure
+ICS Threat Intel|TLP:GREEN|May be shared within the community, but not publicly
+ICS Threat Intel|TLP:AMBER|Limited disclosure: your organization and its clients on a need-to-know basis
+ICS Threat Intel|TLP:AMBER+STRICT|Your organization only
+ICS Threat Intel|TLP:RED|Named recipients only, e.g. in the meeting where it was shared
+ICS Threat Intel|ATT&CK for ICS T0888|Remote System Information Discovery (e.g. Modbus FC 43 Read Device Identification)
+ICS Threat Intel|ATT&CK for ICS T0816|Device Restart/Shutdown
+ICS Threat Intel|ATT&CK for ICS T0855|Unauthorized Command Message
+ICS Threat Intel|ATT&CK for ICS T0836|Modify Parameter
+ICS Threat Intel|ATT&CK for ICS T0846|Remote System Discovery
+ICS Threat Intel|Modbus FC 43 / MEI 14|Read Device Identification – vendor, product code, firmware revision
+ICS Threat Intel|Modbus FC 8|Diagnostics – sub-functions can restart communications or force listen-only mode (loss of view)
+ICS Threat Intel|First step with an ICS advisory|Exposure: match affected product AND version against the asset inventory – never scan controllers to check
+ICS Threat Intel|Operationalising an advisory (4 steps)|1 exposure from the inventory, 2 load refanged IOCs into tooling, 3 retro-hunt historical data, 4 hunt the TTPs
+ICS Threat Intel|Sources of ICS threat intelligence|National CERT/CISA ICS advisories, sector ISACs (e.g. E-ISAC, WaterISAC), vendor PSIRT advisories, commercial OT intel providers
+ICS Threat Intel|Strategic vs operational vs tactical intel|Strategic: trends for leadership; operational: campaigns and actor capabilities; tactical: IOCs and TTPs for defenders
+IPv6 Services|RA flag A (autonomous)|Per prefix: hosts may build a SLAAC address from it. Cleared with ipv6 nd prefix X::/64 no-autoconfig
+IPv6 Services|RA flag M (managed)|Hosts get their ADDRESSES from stateful DHCPv6 – ipv6 nd managed-config-flag
+IPv6 Services|RA flag O (other)|Hosts get OTHER settings (DNS, domain) from DHCPv6 – ipv6 nd other-config-flag
+IPv6 Services|RA flag L (on-link)|The prefix is on this link: hosts reach it directly, without the router
+IPv6 Services|Where does an IPv6 host get its default gateway?|Always from Router Advertisements (the router's link-local address) – DHCPv6 has no gateway option
+IPv6 Services|SLAAC + stateless DHCPv6 flags|A=1, M=0, O=1 – addresses from SLAAC, DNS from DHCPv6
+IPv6 Services|Stateful DHCPv6 flags|M=1 and A=0 for the prefix (otherwise hosts also build a SLAAC address)
+IPv6 Services|DHCPv6 ports|Client UDP 546, server/relay UDP 547
+IPv6 Services|DHCPv6 multicast address|ff02::1:2 (All_DHCP_Relay_Agents_and_Servers) – link-scoped, so a remote server needs a relay
+IPv6 Services|DHCPv6 stateful exchange (4 messages)|Solicit → Advertise → Request → Reply (SARR)
+IPv6 Services|DHCPv6 stateless exchange|Information-Request → Reply
+IPv6 Services|IOS: stateless DHCPv6 pool|ipv6 dhcp pool NAME / dns-server ADDR / domain-name D – no address prefix; interface: ipv6 dhcp server NAME + ipv6 nd other-config-flag
+IPv6 Services|IOS: stateful DHCPv6 pool|ipv6 dhcp pool NAME / address prefix X::/64 / dns-server ADDR; interface: ipv6 dhcp server NAME + ipv6 nd managed-config-flag
+IPv6 Services|IOS: DHCPv6 relay|interface IF / ipv6 dhcp relay destination SERVER-ADDR
+IPv6 Services|DHCPv6 NoAddrsAvail|The server has no address prefix for the client (stateless-only pool) or the pool is exhausted
+IPv6 Services|How does DHCPv6 identify a client?|By its DUID (DHCP Unique Identifier), not by the MAC address
+IPv6 Services|Linux: stateful vs stateless DHCPv6 client|sudo dhclient -6 eth0 (address) vs sudo dhclient -6 -S eth0 (options only)
+IPv6 Services|Windows: renew DHCPv6|ipconfig /renew6 (follows the RA M/O flags); ipconfig /release6
+IPv6 Services|Show DHCPv6 leases on IOS|show ipv6 dhcp binding (and show ipv6 dhcp pool, show ipv6 dhcp interface)
+IPv6 Services|SLAAC vs DHCPv6 – who tracks the addresses?|SLAAC: nobody (hosts pick); stateful DHCPv6: the server keeps bindings – useful for audit and IPAM
+IPv6 Security|IPv6 ACL on IOS – named or numbered?|Always named: ipv6 access-list NAME
+IPv6 Security|Apply an IPv6 ACL to an interface|ipv6 traffic-filter NAME in|out (not ip access-group)
+IPv6 Security|Address syntax in IPv6 ACLs|any, host ADDR or PREFIX/LEN – no wildcard masks
+IPv6 Security|Implicit entries at the end of every IPv6 ACL|permit icmp any any nd-na; permit icmp any any nd-ns; deny ipv6 any any
+IPv6 Security|Why can an explicit "deny ipv6 any any" break IPv6?|It matches Neighbor Discovery before the implicit nd-na/nd-ns permits – hosts can no longer resolve the router
+IPv6 Security|Fix for an ACL that must log drops|Add permit icmp any any nd-na and permit icmp any any nd-ns above deny ipv6 any any log
+IPv6 Security|Insert / remove an IPv6 ACL entry|sequence 15 permit …  /  no sequence 15
+IPv6 Security|Show IPv6 ACL hits|show ipv6 access-list [NAME] – match counters per entry
+IPv6 Security|Is an IOS IPv6 ACL stateful?|No – return traffic must be permitted wherever it is filtered (or filter only where the requests enter)
+IPv6 Security|ICMPv6 types that must not be blocked blindly|Neighbor Solicitation/Advertisement, Router Solicitation/Advertisement, Packet Too Big (PMTUD), Time Exceeded
+IPv6 Security|Why must Packet Too Big pass?|IPv6 routers do not fragment; path MTU discovery depends on ICMPv6 Packet Too Big
+IPv6 Security|RA Guard|Switch feature that drops Router Advertisements from host ports – stops rogue routers
+IPv6 Security|DHCPv6 Guard|Switch feature that drops DHCPv6 server messages from untrusted ports (the IPv6 counterpart of DHCP snooping)
+IPv6 Troubleshooting|traceroute -6 on Linux sends…|UDP probes to ports 33434 and up with hop limit 1, 2, 3 …
+IPv6 Troubleshooting|tracert -6 on Windows sends…|ICMPv6 echo requests with increasing hop limit
+IPv6 Troubleshooting|IOS IPv6 traceroute|traceroute ipv6 ADDR (or traceroute ADDR)
+IPv6 Troubleshooting|What answers each traceroute hop?|The router where the hop limit hits 0 sends ICMPv6 Time Exceeded from the interface the probe arrived on
+IPv6 Troubleshooting|traceroute shows "* * *" from hop N|Probes are dropped (no route, ACL, interface down, IPv6 routing off) – or the replies cannot get back
+IPv6 Troubleshooting|IOS router forwards no IPv6 at all|ipv6 unicast-routing is missing (it then behaves like an IPv6 host)
+IPv6 Troubleshooting|"Neighbour discovery got no Neighbor Advertisement"|Wrong next hop (nothing owns it), interface down, or an ACL blocking ND
+IPv6 Troubleshooting|Check order on the last answering router|show ipv6 interface brief → show ipv6 route → ipv6 unicast-routing → show ipv6 interface (filters) → return route
+IPv6 Troubleshooting|Linux: show IPv6 routes and default gateway|ip -6 route (default via fe80::… = from RA)
+Switch Attacks|What is VLAN hopping?|Gaining access to traffic in a VLAN the attacker is not assigned to – by switch spoofing (DTP) or double tagging
+Switch Attacks|What is DTP?|Dynamic Trunking Protocol – Cisco protocol that negotiates whether a link becomes an 802.1Q trunk
+Switch Attacks|Switch spoofing (DTP attack)|The attacker sends DTP "desirable" to a port in dynamic auto/desirable mode; the port becomes a trunk and the attacker reaches every allowed VLAN
+Switch Attacks|DTP modes that form a trunk|trunk↔auto, trunk↔desirable, desirable↔auto, desirable↔desirable (auto↔auto stays access)
+Switch Attacks|Stop switch spoofing on a host port|switchport mode access + switchport nonegotiate
+Switch Attacks|Check a port's administrative vs operational mode|show interfaces fa0/3 switchport (and show dtp interface fa0/3)
+Switch Attacks|Double tagging attack|Attacker in the trunk's native VLAN sends a frame with two 802.1Q tags (outer = native, inner = target); the first switch strips the outer tag, the next delivers it into the target VLAN – one-way
+Switch Attacks|Requirement for double tagging|The attacker's access VLAN must equal the native VLAN of a trunk on its switch
+Switch Attacks|Defences against double tagging|Native VLAN = an unused VLAN on both ends of every trunk; no hosts in the native VLAN (never VLAN 1); or vlan dot1q tag native
+Switch Attacks|Set a trunk's native VLAN|switchport trunk native vlan 999 (on both ends)
+Switch Attacks|Native VLAN mismatch|The two ends of a trunk use different native VLANs – untagged traffic leaks between VLANs; CDP logs %CDP-4-NATIVE_VLAN_MISMATCH
+Switch Attacks|Rogue root bridge attack|A switch with a lower bridge ID (priority 0) becomes STP root, redirecting traffic through it or causing topology changes
+Switch Attacks|BPDU guard|spanning-tree bpduguard enable – a port that receives any BPDU goes err-disabled; for host (PortFast) ports
+Switch Attacks|Root guard|spanning-tree guard root – if the port receives a superior BPDU it goes root-inconsistent (blocked) until they stop; the port must stay designated
+Switch Attacks|Where must root guard NOT go?|On uplinks toward the real root bridge – those ports are root ports and would be blocked
+Switch Attacks|Show root guard blocks|show spanning-tree inconsistentports
+Switch Attacks|Pin the root bridge|spanning-tree vlan N priority 4096 (or 0) / spanning-tree vlan N root primary on the core switch
+Switch Attacks|Why does raising the core's priority alone not stop a rogue root?|The rogue can also use priority 0 and win on MAC address – guards on the access ports are needed
+Switch Attacks|Best practice for unused switch ports|Shut down, put in an unused (parking) VLAN, static access mode
+DHCP & DNS Attacks|DHCP starvation|Flooding DHCP DISCOVERs from random MAC addresses until the pool is exhausted – real clients get no lease (DoS)
+DHCP & DNS Attacks|Symptoms of DHCP starvation|show ip dhcp binding full of unknown MACs, no free addresses, new clients APIPA/no address, many MACs on one access port
+DHCP & DNS Attacks|Stop DHCP starvation at the switch|Port security (random source MACs violate it) or DHCP snooping rate limiting: ip dhcp snooping limit rate 10
+DHCP & DNS Attacks|err-disable reason for exceeding the DHCP snooping rate|dhcp-rate-limit
+DHCP & DNS Attacks|DHCP snooping verify mac-address|On by default: drops DHCP packets whose client hardware address differs from the source MAC – stops starvation tools that only randomise chaddr
+DHCP & DNS Attacks|After stopping a starvation attack|clear ip dhcp binding * (the fake leases remain until cleared or expired) and renew real clients
+DHCP & DNS Attacks|DNS cache poisoning|Getting a resolver to cache a forged record so every user is sent to the attacker's address until the TTL expires
+DHCP & DNS Attacks|Kaminsky-style poisoning needs…|The attacker to make the resolver ask (recursion) and win the race with forged replies (guessing transaction ID and port)
+DHCP & DNS Attacks|Open resolver|A DNS server that recurses for anyone on the internet – abused for cache poisoning and DNS amplification DDoS
+DHCP & DNS Attacks|BIND: restrict recursion|allow-recursion { 10.1.0.0/16; localhost; }; in named.conf.options
+DHCP & DNS Attacks|BIND: DNSSEC validation|dnssec-validation auto; in named.conf.options
+DHCP & DNS Attacks|What does DNSSEC protect?|Integrity and origin of DNS data (signatures) – not confidentiality
+DHCP & DNS Attacks|DNSSEC record types|RRSIG (signature), DNSKEY (public key), DS (delegation signer in the parent), NSEC/NSEC3 (authenticated denial)
+DHCP & DNS Attacks|The "ad" flag in a dig answer|Authenticated Data – the resolver validated the answer with DNSSEC
+DHCP & DNS Attacks|Flush a BIND cache|sudo rndc flush (or rndc flushname NAME); a restart also empties the cache
+DHCP & DNS Attacks|Inspect a BIND cache|sudo rndc dumpdb -cache → /var/cache/bind/named_dump.db
+DHCP & DNS Attacks|Check BIND configuration syntax|sudo named-checkconf
+DHCP & DNS Attacks|DNS over HTTPS / TLS ports|DoH: TCP 443; DoT: TCP 853 – protect the client-to-resolver leg from eavesdropping and tampering
+DHCP & DNS Attacks|DNS amplification|Small spoofed-source queries to open resolvers return large answers to the victim – a reflected DDoS
+DNP3 & IEC 104|DNP3 TCP port|20000 (TCP and UDP)
+DNP3 & IEC 104|IEC 60870-5-104 TCP port|2404
+DNP3 & IEC 104|DNP3 standard number|IEEE 1815
+DNP3 & IEC 104|DNP3 roles|Master (SCADA front-end) and outstation (RTU/IED); every frame carries link-layer source and destination addresses
+DNP3 & IEC 104|DNP3 function 1|Read
+DNP3 & IEC 104|DNP3 functions 3 and 4|Select and Operate – the two steps of select-before-operate control
+DNP3 & IEC 104|DNP3 function 5|Direct Operate (control without a prior select)
+DNP3 & IEC 104|DNP3 functions 13 and 14|Cold Restart and Warm Restart
+DNP3 & IEC 104|DNP3 function 18|Stop Application
+DNP3 & IEC 104|DNP3 functions 129 and 130|Response and Unsolicited Response
+DNP3 & IEC 104|DNP3 Secure Authentication|SAv5/SAv6 (IEEE 1815) – challenge/response (HMAC) on critical functions; rarely deployed
+DNP3 & IEC 104|Wireshark field for the DNP3 function code|dnp3.al.func
+DNP3 & IEC 104|IEC 104 APCI frame formats|I (information, carries an ASDU), S (supervisory acknowledgement), U (unnumbered: STARTDT, STOPDT, TESTFR)
+DNP3 & IEC 104|IEC 104 type 13 (M_ME_NC_1)|Measured value, short floating point
+DNP3 & IEC 104|IEC 104 type 3 (M_DP_NA_1)|Double-point information, e.g. breaker open/closed
+DNP3 & IEC 104|IEC 104 type 45 (C_SC_NA_1)|Single command
+DNP3 & IEC 104|IEC 104 type 46 (C_DC_NA_1)|Double command – e.g. open/close a breaker
+DNP3 & IEC 104|IEC 104 type 50 (C_SE_NC_1)|Set point command, short floating point
+DNP3 & IEC 104|IEC 104 type 100 (C_IC_NA_1)|General interrogation – "send me everything"
+DNP3 & IEC 104|IEC 104 type 103 (C_CS_NA_1)|Clock synchronisation command
+DNP3 & IEC 104|IEC 104 cause of transmission 6 / 7 / 10|Activation / activation confirmation / activation termination
+DNP3 & IEC 104|IEC 104 cause of transmission 3 and 20|Spontaneous and interrogated by station
+DNP3 & IEC 104|IEC 104 common address (CA) and IOA|CA identifies the station (ASDU address); IOA identifies one data point (e.g. one breaker)
+DNP3 & IEC 104|Wireshark fields for IEC 104|iec60870_asdu.typeid, iec60870_asdu.causetx, iec60870_asdu.addr, iec60870_asdu.ioa
+DNP3 & IEC 104|Security of plain IEC 104|None – no authentication or encryption; IEC 62351 adds TLS and role-based access control
+DNP3 & IEC 104|Which malware spoke IEC 104 to open breakers?|Industroyer / CrashOverride (Ukraine 2016); Industroyer2 (2022) also used IEC 104
+DNP3 & IEC 104|Red flags in DNP3/104 traffic|Commands or restarts from anything but the SCADA master, new stations doing general interrogation, unsolicited control outside approved changes
+IEC 62443 Design|What is a zone (62443)?|A grouping of assets that share the same security requirements
+IEC 62443 Design|What is a conduit (62443)?|The logical grouping of communication channels between zones – the only allowed paths, where controls are applied
+IEC 62443 Design|SL 1|Protection against casual or coincidental violation
+IEC 62443 Design|SL 2|Intentional violation using simple means, low resources, generic skills
+IEC 62443 Design|SL 3|Intentional violation using sophisticated means, moderate resources, IACS-specific skills
+IEC 62443 Design|SL 4|Intentional violation using sophisticated means with extended resources
+IEC 62443 Design|SL-T vs SL-C vs SL-A|Target (required by risk), Capability (what components/systems can achieve), Achieved (what is actually in place)
+IEC 62443 Design|62443-2-1|Requirements for an IACS security programme (asset owner)
+IEC 62443 Design|62443-3-2|Security risk assessment for system design: zones, conduits, SL-T
+IEC 62443 Design|62443-3-3|System security requirements and security levels (SRs per foundational requirement)
+IEC 62443 Design|62443-4-1 and 4-2|4-1: secure product development lifecycle; 4-2: technical security requirements for components
+IEC 62443 Design|The 7 foundational requirements (FR)|Identification & authentication control, use control, system integrity, data confidentiality, restricted data flow, timely response to events, resource availability
+IEC 62443 Design|How is a zone's SL-T set?|From the risk assessment; the zone gets the highest SL-T required by any asset in it
+IEC 62443 Design|Zoning criterion|Function and criticality (security requirements) – not IP subnets or cabling
+IEC 62443 Design|Is traffic inside a zone a conduit?|No – conduits connect zones
+IEC 62443 Design|Defense in depth in 62443 terms|Multiple zones with conduits, each enforcing controls appropriate to the SL-T
+SIS & Safety|What is a SIS?|Safety instrumented system: independent sensors, logic solver and final elements that take the process to a safe state
+SIS & Safety|IEC 61511|Functional safety standard for SIS in the process industry (application of IEC 61508)
+SIS & Safety|SIL|Safety Integrity Level 1–4 – required risk reduction of a safety function (not a cyber security level)
+SIS & Safety|BPCS vs SIS|Basic process control system runs the process; the SIS is the independent protection layer that acts when it fails
+SIS & Safety|Why must the SIS be its own zone?|A compromised BPCS must not be able to defeat the safety function – independence includes cyber independence
+SIS & Safety|Allowed conduits into a SIS zone (typical)|Read-only status for the HMI/DCS and engineering from the dedicated SIS engineering workstation – nothing else
+SIS & Safety|Safety controller keyswitch: RUN|Configuration read-only – normal operating position
+SIS & Safety|Safety controller keyswitch: PROGRAM / REMOTE|Configuration can be changed (locally / from the network) – only during approved maintenance
+SIS & Safety|TRITON / TRISIS|2017 malware that reprogrammed Schneider Electric Triconex safety controllers at a petrochemical plant; the key was in PROGRAM
+SIS & Safety|Physical security controls for control cabinets|Locked doors with key control, tamper-evident seals on USB/maintenance ports, keyswitch management, walk-down inspections
+SIS & Safety|How to test SIS segmentation safely|Read-only requests and blocked attempts – never write to a live SIS
+SIS & Safety|Two enforcement layers for read-only HMI access|Firewall (who may connect, which port) + protocol DPI (read functions only)
+OT Remote Access|Secure vendor remote access pattern|Internet → jump host/remote access server in the IDMZ (MFA) → one engineering workstation – never direct to OT
+OT Remote Access|62443-3-3 requirement for remote access|SR 1.13 – access via untrusted networks (monitor and control all remote access)
+OT Remote Access|Time-bound vendor accounts|Enabled only for the approved maintenance window (account expiry), disabled afterwards
+OT Remote Access|sshd setting for key + TOTP|AuthenticationMethods publickey,keyboard-interactive (with UsePAM yes and pam_google_authenticator)
+OT Remote Access|PAM line for TOTP|auth required pam_google_authenticator.so in /etc/pam.d/sshd
+OT Remote Access|Enrol a user for TOTP (Linux)|sudo -u USER google-authenticator -t -d -f -r 3 -R 30 -w 3 → ~/.google_authenticator
+OT Remote Access|MFA enforced but user not enrolled|pam_google_authenticator fails – the user is locked out (unless nullok)
+OT Remote Access|Limit where a vendor may log in from (sshd)|AllowUsers USER@JUMP-HOST-IP
+OT Remote Access|Why record/monitor vendor sessions?|Accountability and detection – review what was done during the window
+OT Remote Access|Common remote-access mistake in OT|Port-forwarding RDP/VNC/SSH from the internet straight to an HMI or EWS
+Exam Strategy|Network+ N10-009 format|Max. 90 questions (MCQ + performance-based), 90 minutes, pass 720 on a 100–900 scale
+Exam Strategy|Security+ SY0-701 format|Max. 90 questions (MCQ + performance-based), 90 minutes, pass 750 on a 100–900 scale
+Exam Strategy|What is a performance-based question (PBQ)?|A hands-on task (configure, drag-and-drop, analyse a log) – practise them with the labs
+Exam Strategy|PBQ time tip|Flag long PBQs, answer the multiple-choice items first, then return – do not let one PBQ eat the clock
+Exam Strategy|"Choose TWO" questions|All chosen options must be right – no partial credit is assumed; read each option against the scenario
+Exam Strategy|Key words to spot in a stem|FIRST, BEST, MOST, LEAST, NEXT – the answer can be a correct action that is still not the best one
+Exam Strategy|Eliminate distractors|Strike options that are wrong for the scenario's layer, role or phase before choosing between the rest
+Exam Strategy|GIAC exams (GICSP, GRID) – book policy|Open book with printed notes; build a tabbed index of your notes before the exam
+Exam Strategy|Why build your own index for a GIAC exam?|Time is limited – you must find a fact in your printed notes in seconds
+Exam Strategy|How should you use mock exam results?|Review every missed question's explanation and practise the weakest objectives – not just retake the mock
+Exam Strategy|When are you "ready to book"? (academy rule of thumb)|Consistently ≥80% on fresh mocks and the mapped labs done – a study aid, not a guarantee
+Exam Strategy|Spaced practice|Short daily sessions beat cramming – revisit missed questions after a few days
+Exam Strategy|Verify the exam version before booking|Objectives change between versions (e.g. CySA+ CS0-003 → CS0-004) – check the vendor site
 `;
 
 export const BUILTIN_CARDS: FlashCard[] = RAW.trim()

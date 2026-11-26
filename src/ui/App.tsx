@@ -6,6 +6,7 @@ import { Checklist, Library, LearningPaths } from './pages/Curriculum';
 import { LabPage } from './pages/LabPage';
 import { NetworkSandbox } from './pages/Sandbox';
 import { CertTracker, CommandLibrary, CyberSandbox, DailyTraining, Flashcards, KnowledgeBase, MistakeJournal, Portfolio, PracticalExams, ReviewQueue, Settings } from './pages/Pages';
+import { QuestionBank } from './pages/QuestionBank';
 import { ToastHost } from './components/common';
 import { DialogHost } from './components/dialogs';
 import { onSync, syncState } from '../store/cloud';
@@ -18,7 +19,8 @@ const NAV: { id: string; label: string; ico: string; tag?: string }[] = [
   { id: 'checklist', label: 'Master Lab Checklist', ico: '☑' },
   { id: 'sandbox', label: 'Network Sandbox', ico: '⌬' },
   { id: 'cyber', label: 'Cybersecurity Sandbox', ico: '⛨', tag: 'planned' },
-  { id: 'exams', label: 'Practical Exams', ico: '⏱', tag: 'partial' },
+  { id: 'exams', label: 'Practical Exams', ico: '⏱' },
+  { id: 'questions', label: 'Question Bank', ico: '?' },
   { id: 'review', label: 'Review Queue', ico: '↻' },
   { id: 'certs', label: 'Certification Tracker', ico: '🎓' },
   { id: 'commands', label: 'Command Library', ico: '›_' },
@@ -70,6 +72,7 @@ export function App() {
     case 'sandbox': page = <NetworkSandbox />; break;
     case 'cyber': page = <CyberSandbox />; break;
     case 'exams': page = <PracticalExams />; break;
+    case 'questions': page = <QuestionBank />; break;
     case 'review': page = <ReviewQueue />; break;
     case 'certs': page = <CertTracker />; break;
     case 'commands': page = <CommandLibrary />; break;

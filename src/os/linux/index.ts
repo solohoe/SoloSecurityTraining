@@ -9,6 +9,7 @@ import './seccmds';
 import './ethcmds';
 import './icscmds';
 import './soccmds';
+import './dnscmds';
 import { COMMANDS, fail, ok, runLinuxShell, setFallback, writeFile, type Sh } from './shell';
 import { parseSudoers, sysOf, userByName } from './sys';
 

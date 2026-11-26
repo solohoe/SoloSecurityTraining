@@ -193,6 +193,18 @@ function fieldText(p: CapPkt, f: string): string {
       return infoOf(p);
     case 'dnp3.al.func':
       return p.dnp3fc?.toString() ?? '';
+    case 'dnp3.src':
+      return p.dnp3src?.toString() ?? '';
+    case 'dnp3.dst':
+      return p.dnp3dst?.toString() ?? '';
+    case 'iec60870_asdu.typeid':
+      return p.iecType?.toString() ?? '';
+    case 'iec60870_asdu.causetx':
+      return p.iecCot?.toString() ?? '';
+    case 'iec60870_asdu.addr':
+      return p.iecCa?.toString() ?? '';
+    case 'iec60870_asdu.ioa':
+      return p.iecIoa?.toString() ?? '';
     case 'opcua.security_mode':
       return p.opcuaSec ?? '';
     default:
@@ -361,4 +373,48 @@ C.systemctl = (sh, a, stdin) => {
     sh.cli.changed = true;
   }
   return r;
+};
+
+// ---------------- physical walk-down (field tablet) ----------------
+// Simulates what a technician does AT the cabinet during a walk-down: it is not a network action. Only hosts
+// with the "field-kit" package (a field tablet) can use it, and every step is logged in the tablet's journal.
+PKGS['field-kit'] = { bin: 'cabinet' };
+C.cabinet = (sh, a) => {
+  if (!sh.sys.installed.includes('field-kit')) return fail("Command 'cabinet' not found (it runs on the field tablet you carry to the cabinets)", 127);
+  const cabs = sh.cli.topo.devices.filter((d) => d.ics?.cabinet);
+  const find = (n?: string) => cabs.find((d) => d.hostname.toLowerCase() === (n ?? '').toLowerCase() || d.ics!.cabinet!.name.toLowerCase() === (n ?? '').toLowerCase());
+  const [op, name, arg] = a;
+  const show = (d: Device) => {
+    const c = d.ics!.cabinet!;
+    return `${c.name} (${d.hostname} – ${d.ics!.vendor} ${d.ics!.model})\n  Door:        ${c.locked ? 'LOCKED' : 'UNLOCKED'}\n  Keyswitch:   ${d.ics!.mode}${d.ics!.role === 'sis' ? (d.ics!.mode === 'RUN' ? '  (safety configuration read-only)' : '  (safety configuration can be changed)') : ''}\n  USB / maintenance ports: ${c.usbSealed ? 'sealed (tamper-evident seal intact)' : 'OPEN – no seal'}`;
+  };
+  if (!op || op === 'list') return ok(cabs.length ? cabs.map((d) => `${d.ics!.cabinet!.name.padEnd(14)} ${d.hostname}`).join('\n') + '\n' : '(no cabinets on this site)\n');
+  const d = find(name);
+  if (!d) return fail(`cabinet: no cabinet "${name ?? ''}" – try: cabinet list`);
+  const c = d.ics!.cabinet!;
+  const logIt = (msg: string) => log(sh.sys, 'walkdown', `${c.name}: ${msg} (by ${sh.user})`, 5);
+  if (op === 'status') return ok(show(d) + '\n');
+  if (op === 'key') {
+    const m = (arg ?? '').toUpperCase();
+    if (!['RUN', 'PROGRAM', 'REMOTE'].includes(m)) return fail('usage: cabinet key NAME RUN|PROGRAM|REMOTE');
+    if (c.locked) return fail(`cabinet: ${c.name} is locked – unlock it with your key first (cabinet unlock ${c.name})`);
+    d.ics!.mode = m as 'RUN';
+    logIt(`keyswitch turned to ${m}`);
+    sh.cli.changed = true;
+    return ok(`You turn the key on ${c.name} to ${m}.\n`);
+  }
+  if (op === 'lock' || op === 'unlock') {
+    c.locked = op === 'lock';
+    logIt(`door ${op}ed`);
+    sh.cli.changed = true;
+    return ok(`${c.name} door ${op}ed.\n`);
+  }
+  if (op === 'seal-usb') {
+    if (c.locked) return fail(`cabinet: ${c.name} is locked – unlock it first`);
+    c.usbSealed = true;
+    logIt('USB/maintenance ports sealed');
+    sh.cli.changed = true;
+    return ok(`Port blockers and a numbered tamper-evident seal fitted on ${c.name}.\n`);
+  }
+  return fail('usage: cabinet list | status NAME | unlock NAME | key NAME RUN|PROGRAM|REMOTE | seal-usb NAME | lock NAME');
 };

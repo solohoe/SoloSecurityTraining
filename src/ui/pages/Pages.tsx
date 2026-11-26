@@ -8,6 +8,9 @@ import { syncState } from '../../store/cloud';
 import { BUILTIN_CARDS } from '../../data/flashcards';
 import { COMMANDS } from '../../data/commands';
 import { EXAMS } from '../../labs/exams';
+import { certMap, domainLabs } from '../../data/objectives';
+import { BANK } from '../../data/questions';
+import { certReadiness, readiness } from '../../core/quiz';
 import { abandonExam, examResults, openSection, settleExams, startExam } from '../../store/exams';
 import { ask, tell } from '../components/dialogs';
 import { Bar, ConfirmDanger, fmtDate, MasteryBar, Modal, navigate, Planned, toast } from '../components/common';
@@ -186,7 +189,7 @@ export function CertTracker() {
       <h1>Certification tracker</h1>
       <div className="card small">
         Practical lab coverage and theoretical preparation are tracked separately. Percentages show <b>how much of the mapped lab work you have done</b> – they are not a prediction or guarantee of passing any exam.
-        Lab-to-certification mapping is currently at the certification level; mapping to individual official exam objectives (with version and source) is <span className="badge b-planned">planned · Phase 2+</span>.
+        Each certification is broken down into its exam domains and objectives. An objective with no lab is shown as a <b>gap</b> (theory and flashcards only): the simulator does not cover it, for example wireless or cloud.
       </div>
       {CERTS.map((c) => {
         const labs = CATALOG.filter((l) => l.certs.includes(c.id));
@@ -215,16 +218,69 @@ export function CertTracker() {
               <div className="stat"><div className="k">Mastered</div><div className="v">{mastered.length}</div></div>
               <div className="stat"><div className="k">Remaining</div><div className="v">{labs.length - done.length}</div></div>
               <div className="stat"><div className="k">Practical exams</div><div className="v">{exams.length ? `${Math.round(exams.reduce((x, a) => x + (a.score ?? 0), 0) / exams.length)}%` : '—'}</div><div className="tiny muted">{exams.length} exam-mode attempts</div></div>
+              <div className="stat"><div className="k">Question-bank readiness</div><div className="v">{certReadiness(c.id, readiness(c.id, BANK, data, (id) => rows.find((r) => r.id === id)?.status ?? 'not-started'))}%</div><div className="tiny muted"><a href="#questions">questions + labs per objective</a></div></div>
               <div className="stat"><div className="k">Knowledge (flashcards, all topics)</div><div className="v">{flashTopicAcc === null ? '—' : flashTopicAcc + '%'}</div><div className="tiny muted">theory – separate from practical</div></div>
             </div>
             <div className="small">Practical coverage</div>
             <Bar pct={(done.length / Math.max(1, labs.length)) * 100} color="var(--info)" />
             {weakest.length > 0 && <div className="small">Weakest mapped labs: {weakest.map((w) => <a key={w.id} href={`#lab-${w.id}`} style={{ marginRight: 8 }}>{w.id} (L{w.level})</a>)}</div>}
+            <CertObjectives cert={c.id} rows={rows} />
             <details><summary className="small">Relevant labs ({labs.length})</summary><div className="row" style={{ marginTop: 6 }}>{labs.map((l) => <a key={l.id} href={`#lab-${l.id}`} className={`badge ${l.status === 'functional' ? 'b-functional' : 'b-planned'}`}>{l.id}</a>)}</div></details>
           </div>
         );
       })}
       {edit && <CertVersionModal id={edit} onClose={() => setEdit(null)} />}
+    </div>
+  );
+}
+
+const DONE = ['completed', 'independent', 'mastered'];
+
+/** Domain → objective breakdown with per-objective lab coverage, gaps, and the next lab for the weakest domain. */
+function CertObjectives({ cert, rows }: { cert: string; rows: ReturnType<typeof labRows> }) {
+  const m = certMap(cert as any);
+  const st = (id: string) => rows.find((r) => r.id === id)?.status ?? 'not-started';
+  const doms = m.domains.map((d) => {
+    const labs = domainLabs(d);
+    const done = labs.filter((id) => DONE.includes(st(id)));
+    return { d, labs, done, pct: labs.length ? Math.round((done.length / labs.length) * 100) : 0 };
+  });
+  const weakest = doms.filter((x) => !x.d.foundation && x.labs.length && x.done.length < x.labs.length).sort((a, b) => a.pct - b.pct || (b.d.weight ?? 0) - (a.d.weight ?? 0))[0];
+  const next = weakest?.labs.find((id) => !DONE.includes(st(id)) && labById(id)?.status === 'functional');
+  const exam = EXAMS.find((e) => e.cert === cert);
+  const gaps = m.domains.flatMap((d) => d.objectives.filter((o) => !o.labs.length)).length;
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      <div className="tiny muted">Objective map: <b>{m.version}</b> · {m.basis}</div>
+      <div className="row small" style={{ gap: 8 }}>
+        {next && <button className="btn sm primary" onClick={() => navigate(`lab-${next}`)}>Next lab for weakest {m.kind === 'academy' ? 'area' : 'domain'} ({weakest!.d.id}): {next}</button>}
+        {exam && <button className="btn sm" onClick={() => navigate('exams')}>{exam.id} practical exam</button>}
+        <span className="muted">{gaps} objective(s) with no lab coverage</span>
+      </div>
+      {doms.map(({ d, labs, done, pct }) => (
+        <details key={d.id}>
+          <summary className="small"><b>{d.id} {d.title}</b>{d.weight ? ` · ${d.weight}% of exam` : ''} · {labs.length ? `${done.length}/${labs.length} labs done (${pct}%)` : 'no lab coverage'}</summary>
+          <div className="col" style={{ gap: 4, marginTop: 6 }}>
+            {d.objectives.map((ob) => {
+              const n = ob.labs.filter((id) => DONE.includes(st(id))).length;
+              return (
+                <div key={ob.id} className="row small" style={{ borderBottom: '1px solid var(--border)', padding: '4px 0', alignItems: 'flex-start' }}>
+                  <span className="mono" style={{ width: 44 }}>{ob.id}</span>
+                  <span className="grow">{ob.title}</span>
+                  <span className="row" style={{ gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: 420 }}>
+                    {ob.labs.length === 0 && <span className="badge b-planned" title="Not covered by a simulator lab – study with theory and flashcards">gap · theory only</span>}
+                    {ob.labs.map((id) => {
+                      const s = st(id);
+                      return <a key={id} href={`#lab-${id}`} className={`badge ${s === 'mastered' ? 'b-mastered' : DONE.includes(s) ? 'b-functional' : ''}`} title={s}>{id}</a>;
+                    })}
+                    {ob.labs.length > 0 && <span className="tiny muted">{n}/{ob.labs.length}</span>}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      ))}
     </div>
   );
 }
@@ -321,7 +377,7 @@ export function Flashcards() {
         </div>
       ) : <div className="card small muted">No cards in this set. {mode === 'due' ? 'Nothing due – come back later or browse all.' : ''}</div>}
       {editing && <CardEditor card={editing} onClose={() => setEditing(null)} />}
-      <Planned phase={2} title="Scenario-based quizzes">Short scenario questions per module. Labs remain the primary training method.</Planned>
+      <div className="small muted">Scenario-style exam questions with explanations are in the <a href="#questions">Question Bank</a>.</div>
     </div>
   );
 }
@@ -531,7 +587,7 @@ export function PracticalExams() {
               <span className="small muted">Pass: {def.passPct}% overall and ≥ {def.minSectionPct}% in every section · {past.length} sitting(s){past.length ? ` · best ${best}%` : ''}</span>
             </div>
             <div className="small">{def.blurb}</div>
-            <div className="small muted">Areas: {def.sections.map((x) => `${x.area} (${x.pool.join(' / ')})`).join(' · ')}</div>
+            <div className="small muted">Areas: {def.sections.map((x) => `${x.area}${x.weight ? ` [${x.weight}%]` : ''} (${x.pool.join(' / ')})`).join(' · ')}</div>
             {!cur && (
               <div><button className="btn primary" onClick={async () => { if (await ask(`Start ${def.id}? The overall timer starts now and keeps running even if you close the app. Each section also has its own exam timer once opened.`)) startExam(def.id); }}>Start a new sitting</button></div>
             )}
@@ -560,6 +616,7 @@ export function PracticalExams() {
                   <summary>{fmtDate(e.startedAt)} – <b style={{ color: e.passed ? 'var(--ok)' : 'var(--bad)' }}>{e.score ?? 0}% {e.passed ? 'PASS' : 'NOT PASSED'}</b> ({e.status})</summary>
                   <div className="col" style={{ gap: 4, marginTop: 6 }}>
                     {r.sections.map((sec, i) => <div key={i} className="row"><span style={{ width: 170 }}>{sec.area}</span><span className="grow">{sec.labId} {sec.title}</span><span className="mono">{sec.score}%</span></div>)}
+                    {r.reviewObjectives.length > 0 && <div>Objectives to review: {r.reviewObjectives.map((ob) => <span key={ob.cert + ob.id} className="badge" title={ob.title} style={{ marginRight: 4 }}>{def.cert ? '' : ob.cert + ' '}{ob.id}</span>)}</div>}
                     {r.recommend.length > 0 && <div>Recommended practice: {r.recommend.map((id) => <a key={id} href={`#lab-${id}`} style={{ marginRight: 8 }}>{id}</a>)}</div>}
                   </div>
                 </details>

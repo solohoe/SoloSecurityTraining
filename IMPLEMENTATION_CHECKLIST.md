@@ -38,10 +38,58 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [x] Part C: ADV-004, 005 (IPv6), ADV-012 (loss/latency), ADV-013 (VPN), ADV-014 (design), ADV-015 (capstone)
 - [x] Part C: sandbox fault injection / generated challenges (baseline-checked repair, hints, reveal)
 - [x] Part C: PXN-001 Network engineer practical exam (multi-lab, timed, results + recommendations)
-- [~] IPv6 traceroute, IPv6 ACLs, DHCPv6 – planned (clear messages in the CLI)
+- [x] IPv6 traceroute, IPv6 ACLs, DHCPv6 (Phase 10)
+
+## Phase 13 (0.18.0)
+- [x] Question bank engine (DSL parser, grading, practice selection, mock plans by domain weight, readiness)
+- [x] 300 questions, ≥3 per objective for NETP/SECP/CYSA/GICSP/GRID, explanations for every option
+- [x] Question Bank page: practice, missed review, timed mocks with history and review, readiness by objective
+- [x] Readiness in Certification Tracker; "Scenario-based quizzes" planned panel removed
+- [x] Persistence (IndexedDB, backup, sync), 13 Exam Strategy flashcards, tests/quiz.test.ts
+- [ ] Not included: performance-based items inside mocks (use labs), adaptive difficulty
+
+## Phase 12 (0.17.0)
+- [x] IEC 104 + DNP3 addresses in captures/tshark; SIS keyswitch; cabinet walk-down tool; SSH MFA enforcement
+- [x] ICS-017 DNP3/IEC 104, ICS-018 62443 zones & SL-T, ICS-019 SIS segmentation & physical security, ICS-020 vendor remote access
+- [x] 65 flashcards, 4 command-library entries, GICSP SIS gap closed, PXI-001/PXG-001 pools
+- [ ] Not simulated: live DNP3/IEC 104 servers, real TOTP code entry
+
+## Phase 11 (0.16.0)
+- [x] DTP + nonegotiate, native VLAN per trunk (+ mismatch), tag native, root guard, VLAN-hopping exposure
+- [x] DHCP starvation (persistent fake bindings) + snooping rate limit
+- [x] BIND resolver: recursion ACL, cache, forwarders, DNSSEC validation; rndc, named-checkconf
+- [x] NET-022 VLAN hopping and rogue roots, NET-023 DHCP starvation and DNS cache poisoning
+- [x] 38 flashcards, 7 command-library entries, objective map + PXN-001 pools
+- [ ] Not simulated: crafted attack packets, DNSSEC keys/trust anchors, lease/TTL expiry
+
+## Phase 10 (0.15.0)
+- [x] IPv6 ACLs with ND behaviour, traffic-filter, counters
+- [x] DHCPv6 stateless/stateful/relay, RA M/O/A flags, Linux + Windows clients
+- [x] IPv6 TCP/UDP services (nc -6, curl -g) and traceroute (Linux/Windows/IOS)
+- [x] ADV-016 DHCPv6, ADV-017 IPv6 ACLs, ADV-018 IPv6 troubleshooting with traceroute
+- [x] 42 flashcards, 6 command-library entries, objective map + PXN-001 pool
+- [ ] Not simulated: IPv6 NAT, DAD, prefix delegation, RA Guard / DHCPv6 Guard, ufw for IPv6
+
+## Phase 9 (0.14.0)
+- [x] Layer 2 security engine: port security, DHCP snooping + bindings, DAI + static bindings, CAM overflow, rogue DHCP / ARP spoof / MAC flood attackers
+- [x] NET-021 Defend against Layer 2 attacks (Network+ 4.2)
+- [x] Linux account expiry, AllowUsers USER@HOST, sudo -l -U
+- [x] SEC-021 Compliance audit of third-party vendor access (Security+ 5.3 / 5.4)
+- [x] ICS-016 Apply ICS threat intelligence (GRID)
+- [x] 71 flashcards, 8 command-library entries, objective map + exam pools updated
+- [ ] Remaining gaps (no simulator support): Network+ 1.3 cloud, 2.3 wireless, 2.4 physical installation; GICSP physical security / SIS
+
+## Phase 8 (0.13.0)
+- [x] Objective map for NETP, SECP, CYSA, GICSP, GRID (`src/data/objectives.ts`), basis labelled per cert
+- [x] Every cert-tagged lab mapped; uncovered objectives shown as gaps (tests/objectives.test.ts)
+- [x] Certification tracker: domain/objective breakdown, weakest-domain recommendation
+- [x] Lab page lists exam objectives
+- [x] PXC-NETP / PXC-SECP / PXC-CYSA / PXC-GICSP / PXC-GRID exams, weighted scoring, objectives to review
+- [x] 47 Exam Blueprints flashcards
+- [ ] CySA+ objective-level wording for CS0-004 (needs the final official objectives document)
 
 ## Phase 1
-- [x] 135-lab curriculum catalog (planned labs clearly marked)
+- [x] 149-lab curriculum catalog (planned labs clearly marked)
 - [x] Master lab checklist (all columns, filters, module & total %, status legend, self-reported distinction)
 - [x] Persistent progress (IndexedDB, autosave, refresh-safe)
 - [x] Unlimited replay: start / resume / restart / repeat original / randomized / timed / untimed / challenge / exam / history / previous solutions
@@ -54,9 +102,9 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [x] Performance dashboard + analytics charts
 - [x] Mastery levels (configurable), review scheduling (configurable)
 - [x] JSON backup/restore, CSV and Markdown export, typed confirmation before deleting data
-- [~] Network sandbox: blank/office/multi-site templates, save, snapshots, export. Fault injection & other templates planned
-- [~] Certification tracker: cert-level mapping, exam version + source; objective-level mapping planned
-- [~] Practical exams: per-lab exam mode works; multi-skill exams planned
+- [x] Network sandbox: blank/office/multi-site/enterprise templates, save, snapshots, export, fault injection
+- [x] Certification tracker: domain and objective-level mapping (Phase 8), weights, gaps shown, next lab for weakest domain, exam version + source
+- [x] Practical exams: 14 multi-section exams, incl. 5 certification-aligned exams scored by domain weight with per-objective review (Phase 8)
 - [x] Flashcards (built-in + custom, Leitner review, missed cards, topic filter)
 - [x] Mistake journal (auto from submitted/expired attempts, recurring detection, notes)
 - [x] Knowledge base (Markdown-lite, tags, search, lab links, export)

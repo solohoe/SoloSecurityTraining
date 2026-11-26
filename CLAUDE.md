@@ -38,7 +38,7 @@ Build output is one self-contained file: `dist/index.html`.
   `src/data/commands.ts`.
 
 ## Code map
-- `src/engine/` – topology, network delivery (routing, ACLs, iptables, icsfw DPI, EDR isolation).
+- `src/engine/` – topology, network delivery (routing, ACLs, iptables, icsfw DPI, EDR isolation, L2 security).
 - `src/os/linux/` – Linux shell and commands. Newer tool sets:
   - `seccmds.ts` (Phase 4A)
   - `ethcmds.ts`, `nmap.ts`, `webapp.ts` (4B)
@@ -50,7 +50,8 @@ Build output is one self-contained file: `dist/index.html`.
 - `src/labs/catalog.ts` – the curriculum table. Rows look like `ID|title|level|min|status|certs|prereqs|objectives`,
   with status `s`. `FUNCTIONAL_IDS` must list functional labs **in catalog order**.
 - `src/labs/index.ts` – the map from lab ID to its FunctionalLab.
-- `src/labs/exams.ts` – practical exams (sections that draw from pools of lab IDs).
+- `src/labs/exams.ts` – practical exams (sections that draw from pools of lab IDs), incl. generated cert exams.
+- `src/data/objectives.ts` – certification domains/objectives → labs.
 - `src/labs/functional/*.ts` – the labs, plus helpers:
   - `common.ts`, `linuxCommon.ts`, `windowsCommon.ts`, `secCommon.ts`
   - `ethCommon.ts`, `icsCommon.ts` (`plc`, `icsHost`, `otFirewall`, `writeCapture`, `readValues`)
@@ -77,15 +78,44 @@ Build output is one self-contained file: `dist/index.html`.
     valid-alternative checks.
   - Final capstones (`src/labs/functional/cap.ts`, module CAP): CAP-001 build and harden, CAP-002 live IT→OT
     intrusion, on one enterprise-to-plant network (`plantNet()`, five-legged ZONE-FW). Exams PXG-001, PXF-001.
-- 137 functional labs (all), 9 practical exams. 635 tests passing.
+  - Phase 8 (0.13.0): objective-level cert mapping in `src/data/objectives.ts` (`CERT_MAPS`, `objectivesForLab`).
+    NETP/SECP official numbering; CYSA = V4 domains + CS0-003 objective wording (labelled); GICSP/GRID = academy
+    topic areas. Uncovered objectives stay listed as gaps. Five cert-aligned exams `PXC-<CERT>` are generated from
+    the map in `exams.ts` (`CERT_EXAMS`, weighted by domain %). A new cert-tagged lab must be added to the map
+    (tests/objectives.test.ts enforces it).
+  - Phase 9 (0.14.0): gap labs NET-021 (`l2attacks.ts`; L2 security engine `src/engine/l2sec.ts` + IOS commands
+    `src/cli/iosL2sec.ts`; attacker devices carry `attack: { rogueDhcp | arpSpoof | macFlood }`), SEC-021
+    (`sec3.ts`, `sshProbe` = real SSH login attempt on a clone), ICS-016 (`ics4.ts`, fictional advisory/vendor).
+    Linux: account expiry (`LinuxUser.expires`), AllowUsers USER@HOST. Wrong-approach tests: `tests/l2sec.test.ts`,
+    `tests/phase9.test.ts`.
+  - Phase 10 (0.15.0): IPv6 completion – `src/engine/acl6.ts` (IPv6 ACLs, ND through inbound filters),
+    `src/engine/dhcp6.ts` (DHCPv6 + relay), `connect6`/`traceroute6` in ipv6.ts, IOS commands in `src/cli/ios6.ts`
+    (modes `acl6`, `dhcp6`), host commands in `src/cli/host6.ts`. Labs ADV-016/017/018 in `ipv6b.ts`;
+    wrong-approach tests in `tests/ipv6x.test.ts`.
+  - Phase 11 (0.16.0): Network+ attack pack – NET-022/NET-023 in `l2attacks2.ts`. Engine: DTP (`Iface.dtp`,
+    `nonegotiate`, `effMode`/`operTrunk` in l2sec.ts), `nativeVlan`, `rootGuard` (l2.ts `stp` → `solveStp`),
+    `vlanHopExposure`, DHCP starvation (`starvationActive` in services.ts), BIND resolver (`bindLive`, `dnsCache`,
+    `dnssecZones`; Linux `src/os/linux/dnscmds.ts`). Tests: `tests/phase11.test.ts`.
+  - Phase 12 (0.17.0): ICS/OT depth – ICS-017..020 in `ics5.ts`. Engine: IEC 104/DNP3 fields in `src/os/ics/pcap.ts`,
+    `IcsRole 'sis'` keyswitch-gated writes + `cabinet` (model.ts), `cabinet` tool in icscmds.ts, SSH MFA in
+    `sshLogin` (cmdSystem.ts). Tests: `tests/phase12.test.ts`.
+  - Phase 13 (0.18.0): Question Bank – `src/core/quiz.ts` (DSL `@ CERT OBJ DIFF` / `? stem` / `+ right :: why` /
+    `- wrong :: why`, pickPractice, mockPlan/buildMock/gradeMock, readiness), questions in `src/data/questions/*.ts`
+    (≥3 per objective – tests/quiz.test.ts enforces it, so a new objective needs questions), store actions
+    `src/store/quiz.ts`, page `src/ui/pages/QuestionBank.tsx` (#questions). AppData.quiz {answers, mocks}.
+- 149 functional labs (all), 14 practical exams, 300 questions. 764 tests passing.
 
 ## Remaining
-- The planned curriculum is complete. Ask the owner before starting anything new.
+- Agreed roadmap (owner, 2026-11-26) – build in order:
+  - Phase 14: Network+ gaps – wireless (2.3), cloud concepts (1.3, vendor-neutral, no Azure), physical installation
+    (2.4) as design/scenario labs.
+  - Phase 15: study-guide wrapper – week-by-week plan per cert (Network+ → Security+ → GICSP → CySA+ → GRID),
+    "ready to book?" dashboard, command practice mode, tidy stale "planned" labels, project portfolio.
 
 ## After every phase (always)
 1. Full tests pass, tsc is clean, `npx vite build` succeeds.
 2. Do a browser check of a couple of the new labs (open dist/index.html, solve a lab, check the console for errors).
-3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.13.0), and
+3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.19.0), and
    `IMPLEMENTATION_CHECKLIST.md`.
 4. Report to the owner:
    - what was completed and what is functional

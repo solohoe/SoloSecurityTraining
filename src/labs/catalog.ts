@@ -1,4 +1,4 @@
-// The 137-lab core curriculum (135 domain labs + 2 final capstones) (cybersecurity focus; the former Cloud/Azure module was removed). Compact pipe-delimited rows keep this easy to edit/extend:
+// The 149-lab core curriculum (147 domain labs + 2 final capstones) (cybersecurity focus; the former Cloud/Azure module was removed). Compact pipe-delimited rows keep this easy to edit/extend:
 // ID | Title | Difficulty(B/I/A/E) | minutes | Env(s=browser sim, v=real VM, c=real container, x=external guided) | certs | prereqs | objectives (;-separated)
 // Labs listed in FUNCTIONAL_IDS are implemented; everything else is clearly marked "planned".
 
@@ -25,11 +25,15 @@ export const ROADMAP: { phase: number; title: string; cert: string }[] = [
   { phase: 5, title: 'ICS/OT foundations (ICS-001 – ICS-011)', cert: 'GICSP' },
   { phase: 6, title: 'SOC Operations and Incident Response', cert: 'CySA+' },
   { phase: 7, title: 'ICS/OT defence (ICS-012 – ICS-015) and final capstones', cert: 'GRID' },
+  { phase: 9, title: 'Labs for exam-objective gaps: Layer 2 attacks (NET-021), vendor compliance audit (SEC-021), ICS threat intelligence (ICS-016)', cert: 'Network+ / Security+ / GRID' },
+  { phase: 10, title: 'IPv6 completion: DHCPv6 (ADV-016), IPv6 ACLs (ADV-017), IPv6 troubleshooting with traceroute (ADV-018)', cert: 'Network+' },
+  { phase: 11, title: 'Network+ attack pack: VLAN hopping and rogue STP roots (NET-022), DHCP starvation and DNS cache poisoning (NET-023)', cert: 'Network+ / Security+' },
+  { phase: 12, title: 'ICS/OT depth: DNP3 and IEC 104 analysis (ICS-017), 62443 zones and security levels (ICS-018), SIS segmentation and physical security (ICS-019), secure vendor remote access (ICS-020)', cert: 'GICSP / GRID' },
 ];
 
-const PHASE_OVERRIDE: Record<string, number> = { 'ICS-012': 7, 'ICS-013': 7, 'ICS-014': 7, 'ICS-015': 7 };
+const PHASE_OVERRIDE: Record<string, number> = { 'ICS-012': 7, 'ICS-013': 7, 'ICS-014': 7, 'ICS-015': 7, 'NET-021': 9, 'SEC-021': 9, 'ICS-016': 9, 'ADV-016': 10, 'ADV-017': 10, 'ADV-018': 10, 'NET-022': 11, 'NET-023': 11, 'ICS-017': 12, 'ICS-018': 12, 'ICS-019': 12, 'ICS-020': 12 };
 
-export const FUNCTIONAL_IDS = [...Array.from({ length: 20 }, (_, i) => `NET-${String(i + 1).padStart(3, '0')}`), 'ADV-001', 'ADV-002', 'ADV-003', 'ADV-004', 'ADV-005', 'ADV-006', 'ADV-007', 'ADV-008', 'ADV-009', 'ADV-010', 'ADV-011', 'ADV-012', 'ADV-013', 'ADV-014', 'ADV-015', ...Array.from({ length: 15 }, (_, i) => `LNX-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `WIN-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `SEC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `SOC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `ETH-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `ICS-${String(i + 1).padStart(3, '0')}`), 'CAP-001', 'CAP-002'];
+export const FUNCTIONAL_IDS = [...Array.from({ length: 23 }, (_, i) => `NET-${String(i + 1).padStart(3, '0')}`), 'ADV-001', 'ADV-002', 'ADV-003', 'ADV-004', 'ADV-005', 'ADV-006', 'ADV-007', 'ADV-008', 'ADV-009', 'ADV-010', 'ADV-011', 'ADV-012', 'ADV-013', 'ADV-014', 'ADV-015', 'ADV-016', 'ADV-017', 'ADV-018', ...Array.from({ length: 15 }, (_, i) => `LNX-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `WIN-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 21 }, (_, i) => `SEC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `SOC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `ETH-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `ICS-${String(i + 1).padStart(3, '0')}`), 'CAP-001', 'CAP-002'];
 
 const ROWS = `
 NET-001|Connect two computers|B|20|s|NETP||Cable two hosts with a crossover-equivalent link;Assign IPv4 addresses in a common subnet;Verify Layer 3 connectivity with ping
@@ -52,6 +56,9 @@ NET-017|Configure NAT and PAT|I|45|s|NETP;SECP|NET-009|Configure inside/outside 
 NET-018|Configure basic firewall rules|I|40|s|NETP;SECP|NET-009|Write ordered allow/deny rules;Apply implicit deny;Verify permitted and blocked flows
 NET-019|Analyze network packets|I|45|s|NETP;CYSA|NET-003|Inspect Ethernet/IP/ICMP headers;Follow an ARP exchange;Apply capture filters
 NET-020|Comprehensive network troubleshooting challenge|A|60|s|NETP|NET-010;NET-014;NET-016|Restore a multi-fault network;Document root causes;Verify end-to-end service
+NET-021|Defend against Layer 2 attacks|A|50|s|NETP;SECP|NET-015;NET-012|Identify a rogue DHCP server, ARP spoofing and MAC flooding from switch and client evidence;Configure DHCP snooping and Dynamic ARP Inspection with correct trusted ports;Apply port security and verify every attack is contained while users keep working
+NET-022|Stop VLAN hopping and rogue root bridges|A|50|s|NETP;SECP|NET-013;ADV-006;NET-021|Recognise DTP switch spoofing, double tagging and a rogue STP root from switch evidence;Harden access ports (static access, nonegotiate, BPDU guard / root guard) and trunk native VLANs;Pin the root bridge and verify users still work
+NET-023|Defend against DHCP starvation and DNS cache poisoning|A|50|s|NETP;SECP|NET-021;NET-016|Recognise DHCP pool exhaustion and a poisoned DNS resolver cache;Stop starvation with port security or DHCP snooping rate limits and recover the pool;Harden the resolver (DNSSEC validation, no open recursion), flush the cache and verify
 ADV-001|Configure OSPF|I|45|s|NETP|NET-010|Enable single-area OSPF;Verify neighbor adjacencies;Compare OSPF and static routes
 ADV-002|Troubleshoot OSPF neighbors|A|50|s|NETP|ADV-001|Diagnose area, timer and network-type mismatches;Use FRR/IOS show commands;Restore adjacency
 ADV-003|Route summarization|A|40|s|NETP|ADV-001|Calculate summary routes;Configure summarization;Verify smaller routing tables
@@ -67,6 +74,9 @@ ADV-012|Diagnose packet loss and latency|A|45|s|NETP;CYSA|NET-010|Measure loss a
 ADV-013|Simulated site-to-site VPN|A|50|s|NETP;SECP|NET-017|Configure IKE/IPsec parameters;Define interesting traffic;Verify the tunnel
 ADV-014|Design a segmented enterprise network|A|60|s|NETP;SECP|NET-014;ADV-009|Produce a VLAN and addressing design;Apply segmentation policy;Justify design decisions
 ADV-015|Advanced enterprise networking challenge|E|90|s|NETP|ADV-002;ADV-010;ADV-014|Build and troubleshoot a multi-site enterprise;Validate redundancy;Document the result
+ADV-016|Configure DHCPv6 (stateless and stateful)|I|40|s|NETP|ADV-004;NET-015|Explain the RA A, M and O flags;Configure stateless and stateful DHCPv6 pools (and a relay);Verify client addressing and DNS on Linux and Windows
+ADV-017|Secure IPv6 traffic with ACLs|I|40|s|NETP;SECP|ADV-005;ADV-009|Write named IPv6 ACLs with prefixes and ports;Apply them with ipv6 traffic-filter in the right place;Keep Neighbor Discovery working and verify allowed and blocked flows
+ADV-018|IPv6 troubleshooting with traceroute|A|45|s|NETP|ADV-005;NET-010|Use traceroute -6 to find where an IPv6 path breaks;Diagnose routes, next hops, interfaces, filters and return paths;Fix multiple faults and verify end to end
 LNX-001|Navigate the Linux filesystem|B|25|s|SECP|NET-001|Use pwd, ls, cd;Understand the FHS;Use absolute and relative paths
 LNX-002|Manage files and directories|B|30|s|SECP|LNX-001|Create, copy, move and remove files;Use globbing;Find files
 LNX-003|Manage users and groups|B|30|s|SECP|LNX-002|Create users and groups;Manage memberships;Inspect /etc/passwd and /etc/group
@@ -117,6 +127,7 @@ SEC-017|Implement system hardening|I|45|s|SECP|SEC-014|Apply benchmark controls;
 SEC-018|Configure secure backups|I|35|s|SECP|SEC-002|Apply the 3-2-1 rule;Configure immutable backups;Protect backup credentials
 SEC-019|Validate backup restoration|I|35|s|SECP|SEC-018|Perform a test restore;Measure RTO/RPO;Document results
 SEC-020|Comprehensive cybersecurity challenge|A|75|s|SECP;CYSA|SEC-006;SEC-016;SEC-019|Assess and secure a small environment;Fix multiple weaknesses;Report residual risk
+SEC-021|Compliance audit of third-party vendor access|I|45|s|SECP|SEC-003;LNX-007|Audit a system against a written standard and record findings with evidence;Assess third-party (vendor) access against contract and register;Remediate account lifetime, offboarding, least privilege and access origin, then re-test
 SOC-001|Navigate a SIEM dashboard|B|25|s|CYSA|SEC-008|Navigate dashboards;Read alert fields;Pivot between data sources
 SOC-002|Search and filter security logs|B|30|s|CYSA|SOC-001|Write SIEM queries;Filter by time and field;Save searches
 SOC-003|Analyze firewall logs|I|35|s|CYSA|SOC-002|Identify scans and blocked attempts;Find allowed suspicious flows;Summarise activity
@@ -167,6 +178,11 @@ ICS-012|Identify anomalous industrial network traffic|A|45|s|GRID|ICS-011;ICS-00
 ICS-013|Investigate a simulated OT security incident|A|60|s|GRID|ICS-012|Investigate with safety first;Correlate IT and OT evidence;Recommend containment without disrupting operations
 ICS-014|Develop an industrial incident response plan|A|50|s|GICSP;GRID|ICS-013|Define roles with operations;Plan safe containment and recovery;Exercise the plan
 ICS-015|Comprehensive industrial cybersecurity defense challenge|E|90|s|GICSP;GRID|ICS-010;ICS-014|Defend a simulated plant;Detect and contain an intrusion;Report with operational safety in mind
+ICS-016|Apply ICS threat intelligence|A|45|s|GRID;CYSA|ICS-012;SOC-011|Assess exposure to an advisory from the asset inventory;Operationalise IOCs and retro-hunt them across SIEM data;Hunt the advisory's ATT&CK for ICS techniques passively and identify the compromised host
+ICS-017|Analyze DNP3 and IEC 60870-5-104 traffic|A|50|s|GICSP;GRID|ICS-006;ICS-012|Decode DNP3 functions and IEC 104 ASDU types and causes of transmission;Baseline a substation's polling and list every deviation;Detect and triage unauthorised commands and restarts passively
+ICS-018|Design ISA/IEC 62443 zones, conduits and security levels|A|50|s|GICSP|ICS-008;ICS-009|Partition assets into zones by function and criticality;Derive target security levels from a risk assessment and conduits from requirements;Make the firewall enforce exactly the documented conduits
+ICS-019|Segment and protect the safety instrumented system|A|45|s|GICSP|ICS-010;ICS-018|Restrict the SIS conduit to read-only HMI access and the SIS engineering workstation;Enforce read vs write with Modbus deep packet inspection;Apply physical controls: keyswitch in RUN, locked cabinet, sealed ports
+ICS-020|Secure vendor remote access into OT|A|45|s|GICSP;GRID;SECP|ICS-009;SEC-021;SEC-013|Remove direct internet-to-OT paths and terminate vendor sessions on an IDMZ jump host;Enforce key + TOTP MFA and a time-bound vendor account;Restrict onward access to the engineering workstation and prove it with real login attempts
 CAP-001|Capstone: build and harden an enterprise-to-plant network|E|120|s|NETP;SECP;GICSP|ICS-009;ICS-010;SEC-005|Implement zones and conduits from internet to cell;Enforce Modbus function-code policy;Harden the engineering workstation and inventory the plant passively
 CAP-002|Capstone: respond to a live IT-to-OT intrusion|E|120|s|CYSA;GICSP;GRID|CAP-001;ICS-013;SOC-020|Restore safety and preserve evidence;Trace the intrusion from phishing to the PLC and contain every layer;Recover controller logic and report
 `;
@@ -211,8 +227,8 @@ export const CERTS: { id: CertId; name: string; exam: string; source: string; no
   { id: 'NETP', name: 'CompTIA Network+', exam: 'N10-009', source: 'https://www.comptia.org/certifications/network', note: 'Verify current version before booking.' },
   { id: 'SECP', name: 'CompTIA Security+', exam: 'SY0-701', source: 'https://www.comptia.org/certifications/security', note: 'A successor version was expected late 2026 – verify on comptia.org.' },
   { id: 'CYSA', name: 'CompTIA CySA+', exam: 'CS0-004 (V4)', source: 'https://www.comptia.org/certifications/cybersecurity-analyst', note: 'V3 (CS0-003) English exam retires 22 Dec 2026.' },
-  { id: 'GICSP', name: 'GIAC GICSP', exam: 'GICSP', source: 'https://www.giac.org/certifications/global-industrial-cyber-security-professional-gicsp/', note: 'Objective-level mapping planned (Phase 6).' },
-  { id: 'GRID', name: 'GIAC GRID', exam: 'GRID', source: 'https://www.giac.org/certifications/response-industrial-defense-grid/', note: 'Objective-level mapping planned (Phase 6).' },
+  { id: 'GICSP', name: 'GIAC GICSP', exam: 'GICSP', source: 'https://www.giac.org/certifications/global-industrial-cyber-security-professional-gicsp/', note: 'GIAC publishes outcome statements, not numbered objectives: the tracker uses academy topic areas aligned to them.' },
+  { id: 'GRID', name: 'GIAC GRID', exam: 'GRID', source: 'https://www.giac.org/certifications/response-industrial-defense-grid/', note: 'GIAC publishes outcome statements, not numbered objectives: the tracker uses academy topic areas aligned to them.' },
 ];
 
 export function labById(id: string) {

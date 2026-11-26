@@ -4,7 +4,7 @@
 // through the simulated network like any TCP connection, and protocol-aware ("deep packet inspection")
 // firewall policies can allow or block individual Modbus function codes.
 
-export type IcsRole = 'plc' | 'rtu' | 'ied' | 'gateway';
+export type IcsRole = 'plc' | 'rtu' | 'ied' | 'gateway' | 'sis';
 export interface IcsTag { name: string; table: 'coil' | 'discrete' | 'input' | 'holding'; addr: number; desc: string; units?: string }
 export interface IcsState {
   role: IcsRole;
@@ -24,6 +24,8 @@ export interface IcsState {
   protocols: ('modbus' | 'dnp3' | 'opcua' | 's7' | 'enip')[];
   criticality?: 'high' | 'medium' | 'low';
   location?: string;
+  /** physical cabinet (walk-down tool): door lock and USB/maintenance port seals */
+  cabinet?: { name: string; locked: boolean; usbSealed: boolean };
   /** recent Modbus transactions served (bounded) – the PLC's own diagnostic buffer */
   log?: { src: string; fc: number; addr: number; qty: number; ok: boolean; note?: string }[];
 }
@@ -73,6 +75,8 @@ export function modbusApply(s: IcsState, src: string, r: ModbusReq): ModbusResp 
   if (r.addr < 0 || r.addr + r.qty > t.arr.length || r.qty < 1 || r.qty > 125) return done({ ok: false, exception: 2 });
   if (!isWrite(r.fc)) return done({ ok: true, values: t.arr.slice(r.addr, r.addr + r.qty) });
   // writes
+  // safety controllers: the physical keyswitch decides – RUN makes the safety configuration read-only
+  if (s.role === 'sis' && s.mode === 'RUN') return done({ ok: false, exception: 4, note: 'keyswitch RUN – safety configuration is read-only' });
   if (s.mode === 'RUN' && s.role === 'plc' && s.tags.some((x) => x.name === 'WRITE_LOCK') && s.coils[s.tags.find((x) => x.name === 'WRITE_LOCK')!.addr]) return done({ ok: false, exception: 4, note: 'write lock (keyswitch RUN, remote writes disabled)' });
   const vals = r.values ?? [];
   if (r.fc === 5 || r.fc === 15) for (let i = 0; i < vals.length; i++) t.arr[r.addr + i] = vals[i] ? 1 : 0;

@@ -31,6 +31,16 @@ export interface Iface {
   channelGroup?: { id: number; mode: 'active' | 'passive' | 'on' };
   portfast?: boolean;
   bpduguard?: boolean;
+  // Layer-2 security (Phase 9)
+  portSec?: import('./l2sec').PortSec; // switchport port-security
+  snoopTrust?: boolean; // ip dhcp snooping trust
+  daiTrust?: boolean; // ip arp inspection trust
+  // Network+ attack pack (Phase 11)
+  dtp?: 'auto' | 'desirable'; // switchport mode dynamic auto|desirable (DTP negotiates trunking)
+  nonegotiate?: boolean; // switchport nonegotiate (no DTP frames)
+  nativeVlan?: number; // switchport trunk native vlan N (default 1)
+  rootGuard?: boolean; // spanning-tree guard root
+  snoopRate?: number; // ip dhcp snooping limit rate N (packets/s)
   virtual?: boolean; // Port-channel logical interface
   cryptoMap?: string;
   duplex?: 'auto' | 'full' | 'half';
@@ -42,6 +52,15 @@ export interface Iface {
   v6enable?: boolean; // routers: "ipv6 enable" (link-local only)
   ospf6?: { pid: number; area: number }; // routers: "ipv6 ospf <pid> area <a>"
   slaac?: boolean; // hosts: accept router advertisements (default true)
+  // IPv6 completion (Phase 10)
+  acl6In?: string; // routers: ipv6 traffic-filter NAME in
+  acl6Out?: string; // routers: ipv6 traffic-filter NAME out
+  dhcp6Server?: string; // routers: ipv6 dhcp server POOL
+  dhcp6Relay?: string[]; // routers: ipv6 dhcp relay destination ADDR
+  ndManaged?: boolean; // routers: ipv6 nd managed-config-flag (RA M flag)
+  ndOther?: boolean; // routers: ipv6 nd other-config-flag (RA O flag)
+  ndNoAuto?: string[]; // routers: ipv6 nd prefix (default | X::/64) no-autoconfig – clears the A flag
+  dhcp6?: { addr?: string; dns?: string; domain?: string; server?: string }; // hosts: what DHCPv6 handed out
   standby?: { group: number; ip?: string; priority: number; preempt: boolean; track?: { iface: string; dec: number }; state?: 'active' | 'standby' | 'listen' };
 }
 
@@ -177,6 +196,12 @@ export interface Device {
   v6routes?: { net: string; prefix: number; nextHop?: string; iface?: string }[]; // ipv6 route / ip -6 route
   ospf6?: { pid: number; routerId?: string; defaultOriginate?: boolean }; // routers: ipv6 router ospf <pid>
   gw6?: { ip: string; iface?: string }; // hosts: static IPv6 default gateway
+  acls6?: import('./acl6').Acl6[]; // routers: IPv6 access lists
+  dhcp6Srv?: { pools: { name: string; prefix?: { net: string; len: number }; dns?: string; domain?: string }[]; bindings: { mac: string; addr: string; pool: string; host: string }[] }; // routers: DHCPv6 server
+  dns6?: string; // hosts: IPv6 DNS server (from DHCPv6 or configured)
+  dnssecZones?: string[]; // authoritative DNS servers: zones signed with DNSSEC
+  l2sec?: import('./l2sec').SwitchL2Sec; // switches: DHCP snooping / DAI
+  attack?: import('./l2sec').Attack; // simulated attacker behaviour (rogue DHCP, ARP spoofing, MAC flooding)
   edr?: { isolated: boolean; allow?: string[] }; // Phase 6: EDR agent – isolation is enforced by the network engine
   sys?: LinuxSys; // Linux hosts: simulated operating system (files, users, services, logs)
   win?: import('../os/windows/model').WinSys; // Windows hosts: simulated Windows (accounts, NTFS, firewall, events)
@@ -284,6 +309,7 @@ export interface LinuxUser {
   gecos?: string;
   pw: 'set' | 'none' | 'locked'; // shadow state (no real hashes are stored)
   maxDays?: number; // chage -M
+  expires?: string; // account expiry date YYYY-MM-DD (usermod -e / chage -E); unset = never
 }
 export interface LinuxGroup {
   name: string;
@@ -337,4 +363,6 @@ export interface LinuxSys {
   spanStart?: number;
   spanLog?: import('../os/ics/pcap').CapPkt[];
   icsLive?: Record<string, string>; // OPC UA / DNP3 server configs loaded at service start
+  bindLive?: { recursion: string[]; validation: boolean; forwarders: string[] }; // BIND resolver options loaded at (re)start
+  dnsCache?: { name: string; ip: string; forged?: boolean; validated?: boolean }[]; // BIND resolver cache
 }

@@ -1,6 +1,6 @@
 # Cyber Training Academy
 
-A personal, hands-on cybersecurity and networking training platform: a 135-lab curriculum catalog, a
+A personal, hands-on cybersecurity and networking training platform: a 149-lab curriculum catalog, a
 state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
 timers, attempt history, mastery tracking and spaced review.
 
@@ -13,6 +13,26 @@ timers, attempt history, mastery tracking and spaced review.
 > CAP-002 live IT→OT intrusion) – all 137 labs – and nine practical exams (PXN-001, PXL-001, PXW-001,
 > PXS-001, PXE-001, PXI-001, PXO-001, PXG-001 OT detection and response, PXF-001 final cross-domain)
 > plus sandbox fault injection.
+> **Phase 8 (0.13.0):** objective-level certification mapping (Network+ N10-009, Security+ SY0-701,
+> CySA+ CS0-004 domains, GICSP and GRID topic areas) with gaps shown honestly in the certification tracker,
+> and five certification-aligned practical exams (PXC-NETP, PXC-SECP, PXC-CYSA, PXC-GICSP, PXC-GRID) scored
+> by domain weight, for 14 practical exams in total.
+> **Phase 9 (0.14.0):** three labs that close exam-objective gaps – NET-021 Layer 2 attacks (rogue DHCP,
+> ARP spoofing, MAC flooding vs DHCP snooping, Dynamic ARP Inspection and port security; Network+ 4.2),
+> SEC-021 compliance audit of third-party vendor access (Security+ 5.3 / 5.4) and ICS-016 applying ICS threat
+> intelligence (GRID) – for 140 functional labs.
+> **Phase 10 (0.15.0):** IPv6 completion – IPv6 ACLs, DHCPv6 (stateless, stateful, relay), IPv6 TCP/UDP services
+> and traceroute in the engine, with three labs: ADV-016 DHCPv6, ADV-017 IPv6 ACLs, ADV-018 IPv6
+> troubleshooting with traceroute – 143 functional labs.
+> **Phase 11 (0.16.0):** Network+ attack pack – DTP switch spoofing, double tagging, rogue STP root bridges, DHCP
+> starvation and DNS cache poisoning in the engine, with NET-022 (VLAN hopping and rogue roots) and NET-023 (DHCP
+> starvation and DNS cache poisoning) – 145 functional labs.
+> **Phase 12 (0.17.0):** ICS/OT depth for GICSP and GRID – ICS-017 DNP3 and IEC 60870-5-104 traffic analysis,
+> ICS-018 ISA/IEC 62443 zones, conduits and security levels, ICS-019 SIS segmentation and physical security
+> (keyswitch, cabinet, port seals), ICS-020 secure vendor remote access (IDMZ jump host, key + TOTP) – 149 labs.
+> **Phase 13 (0.18.0):** Question Bank – 300 original exam-style scenario questions (3+ per objective for Network+,
+> Security+, CySA+, GICSP and GRID, every option explained), practice by domain/objective with missed-question review,
+> timed mock exams weighted by domain, and readiness per objective (questions + labs) in the Certification Tracker.
 >
 > **Ethics note:** the ethical-hacking labs are authorized assessments against isolated, in-scope training
 > hosts. The tools are defensive/assessment-oriented (discovery, scanning, finding, scoring, remediation,
@@ -24,7 +44,7 @@ timers, attempt history, mastery tracking and spaced review.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 635 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~25 min
+npm test           # 764 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -43,7 +63,8 @@ src/
     acl.ts, services.ts, l2.ts, l3proto.ts   ACLs, DHCP/DNS, STP/EtherChannel, OSPF/HSRP
     linkq.ts       Speed/duplex negotiation, damaged cables, loss/latency, interface counters
     vpn.ts         IKEv1 / IPsec crypto-map tunnels
-    ipv6.ts        IPv6 addressing (EUI-64, link-local, SLAAC), NDP, static routes, OSPFv3, delivery
+    ipv6.ts        IPv6 addressing (EUI-64, link-local, SLAAC), NDP, static routes, OSPFv3, delivery,
+                   connect6 (TCP/UDP), traceroute6; acl6.ts IPv6 ACLs; dhcp6.ts DHCPv6 server/relay/client
     faults.ts      Sandbox fault injection against a reachability baseline
   os/linux/      Simulated Linux OS: virtual filesystem with Unix permissions, users/groups, sudoers,
                  systemd units, processes, journal/auth.log, cron, sshd, netplan, and a bash-subset shell
@@ -96,6 +117,48 @@ exports are also in Settings. Account-based sync is planned (needs a backend).
 
 ## Simulator scope (honest limits)
 
+Certification mapping limits: Network+ and Security+ use the official objective numbering. CySA+ uses the
+CS0-004 domains and weights, but the objectives under them use the CS0-003 wording (V4 objective numbering not
+verified; the 16% weight comes from the draft objectives). GICSP and GRID use academy topic areas, because GIAC
+publishes outcome statements, not numbered objectives. Objectives the simulator cannot teach (wireless, cloud,
+physical installation, the Network+ attack-type list beyond Layer 2, SIS/physical security) are shown as gaps. Exam and tracker lab percentages measure lab work only. They do not predict a certification result.
+
+Question Bank limits (Phase 13): the questions are original practice items written for this academy, not real or
+leaked exam questions, and there are about 3 per objective (300 in total), so mocks repeat questions sooner than a
+commercial bank would. Mock exams are shorter than the real exams (25–40 questions) and have no performance-based
+items – the labs are the performance-based practice. Readiness = 60% accuracy on your last 5 answers per objective +
+40% mapped labs done (labs alone count at most 50%); it is a study aid, not a pass prediction. Answers and mock
+sittings are stored with the rest of your data (backups and sync include them).
+
+Layer 2 security (Phase 9): port security (maximum, shutdown/restrict/protect, sticky and static secure MACs,
+err-disabled), DHCP snooping (per VLAN, trusted ports, binding table, rogue offers dropped) and Dynamic ARP
+Inspection (bindings and static ip source bindings, trusted ports), against three simulated attacker conditions
+on lab devices: a rogue DHCP server, an ARP spoofer and a MAC flooder. Simulation limits: attacks are continuous
+conditions, not packets you can craft; the ARP spoofer intercepts but never forwards (MITM shows as lost
+connectivity plus a poisoned cache); option 82, ARP ACLs, DHCP rate limiting, VLAN hopping and port security on
+trunks are not simulated; an err-disabled port recovers once its cause is gone. Linux accounts now have an
+expiry date (usermod -e, chage -E – an expired account cannot log in even with an SSH key) and sshd honours
+AllowUsers USER@HOST.
+
+Network+ attack pack (Phase 11): DTP (dynamic auto/desirable, nonegotiate) with operational trunking toward a
+DTP-spoofing host or another switch, per-trunk native VLANs (mismatches leak untagged traffic, CDP-style warning),
+`vlan dot1q tag native`, root guard (a guarded port that would stop being designated goes root-inconsistent and
+spanning tree is recomputed), DHCP starvation (random-MAC flood fills the pool with fake bindings that stay until
+cleared; stopped by port security or `ip dhcp snooping limit rate`), and a BIND caching resolver
+(`/etc/bind/named.conf.options` loaded on restart/`rndc reload`: allow-recursion, forwarders, dnssec-validation;
+cache with `rndc flush|flushname|dumpdb`, `named-checkconf`, `dig` ad flag). Simulation limits: VLAN hopping and
+spoofing are exposure/conditions computed from the config, not packets you craft; DNSSEC is "signed zone +
+validating resolver = forged answers rejected" (no keys, no trust anchors); DHCP leases and DNS records do not
+expire on their own.
+
+ICS/OT depth (Phase 12): IEC 60870-5-104 and richer DNP3 in SIMPCAP captures and the tshark filter/field engine
+(iec60870_asdu.typeid/causetx/addr/ioa, dnp3.src/dst, decoded summaries and -V output), safety controllers whose
+physical keyswitch gates writes (RUN = read-only), a field-tablet walk-down tool (`cabinet`: door, keyswitch, port
+seals – a simulated physical action, logged), and SSH MFA enforcement (AuthenticationMethods publickey,keyboard-
+interactive + pam_google_authenticator: an un-enrolled user is locked out; a password alone is refused).
+Simulation limits: DNP3/104 exist in captures and SIEM data only (there is no live DNP3/104 server engine);
+62443 design files are graded against the lab's documented rules; TOTP codes are simulated as entered correctly.
+
 Simulated: IPv4 addressing, connected/static/default routing, multi-router forwarding with OS-specific TTLs,
 ARP, duplicate-IP conflicts, access/trunk VLANs (802.1Q, native VLAN 1, allowed lists), router-on-a-stick
 sub-interfaces, interface admin/oper state, host gateways, DHCP (IOS pools, exclusions, relay, APIPA),
@@ -111,10 +174,17 @@ added latency, CRC/runts/late-collision counters, `show interfaces`, `ethtool`);
 site-to-site VPN (ISAKMP policies, pre-shared keys, transform sets, mirrored crypto ACLs, NAT exemption,
 UDP 500 reachability, encaps/decaps counters); IPv6 (global/EUI-64/link-local addresses, SLAAC from router
 advertisements, NDP over the L2 domain, static routes, OSPFv3 with router-ID rules and default origination,
-dual stack, Linux `ip -6`/`ping -6`, Windows `ipconfig`/`netsh interface ipv6`).
+dual stack, Linux `ip -6`/`ping -6`, Windows `ipconfig`/`netsh interface ipv6`); Phase 10 adds IPv6 ACLs
+(named `ipv6 access-list`, sequence numbers, `eq`/`range` ports, ICMPv6 types, the implicit nd-na/nd-ns
+permits before the implicit deny – so an explicit `deny ipv6 any any` really breaks Neighbor Discovery –
+applied with `ipv6 traffic-filter`, match counters), DHCPv6 (stateless and stateful pools, relay, RA M/O
+flags and `no-autoconfig`, `dhclient -6 [-S]`, `ipconfig /renew6`), TCP/UDP services over IPv6
+(`nc -6`, `curl -g http://[ADDR]/`) and IPv6 traceroute (`traceroute -6`, `tracert -6`, `traceroute ipv6`).
 Simplifications: OSPF/STP/IKE converge instantly (no timers), one best path (no ECMP), inter-area SPF is
-computed on the whole graph; no IKEv2/NAT-T/DPD; IPv6 has no ACLs/NAT/DHCPv6/DAD/traceroute, and SLAAC uses
-EUI-64 on every OS (real Windows randomizes). Not yet: SVIs, TLS.
+computed on the whole graph; no IKEv2/NAT-T/DPD; IPv6 has no NAT/DAD/prefix delegation/RA Guard/DHCPv6 Guard,
+IPv6 ACLs are not reflexive and have no `established`, DHCPv6 has no lease timers, a SLAAC address disappears
+as soon as the A flag is cleared, host firewalls (ufw) filter IPv4 only, and SLAAC uses EUI-64 on every OS
+(real Windows randomizes). Not yet: SVIs, TLS.
 
 Linux hosts (Phase 3) run a simulated Ubuntu-like OS: files and directories with owner/group/mode
 (incl. setuid/setgid/sticky, umask), users/groups/shadow state (useradd/usermod/userdel/passwd/chage),
