@@ -699,11 +699,23 @@ export function sshLogin(sh: Sh, ruser: string, host: string, port: number, iden
   const strict = (cfg.strictmodes ?? 'yes') === 'yes';
   const badPerms = strict && (!sshDir || !ak || sshDir.uid !== u.uid || ak.uid !== u.uid || (sshDir.mode & 0o022) !== 0 || (ak.mode & 0o022) !== 0 || (homeDir && (homeDir.mode & 0o022) !== 0));
   const keyOk = cfg.pubkeyauthentication !== 'no' && !!ak && myKeys.some((k) => (ak.c ?? '').split('\n').map((x) => x.trim()).includes(k));
+  // MFA: AuthenticationMethods publickey,keyboard-interactive + pam_google_authenticator → the user must be enrolled
+  const methods = (cfg.authenticationmethods ?? '').split(/[\s,]+/).filter(Boolean);
+  const pamTotp = /^\s*auth\s+(required|requisite)\s+pam_google_authenticator\.so/m.test(ts.fs['/etc/pam.d/sshd']?.c ?? '');
+  const needTotp = methods.includes('keyboard-interactive') && pamTotp && (cfg.usepam ?? 'yes') === 'yes';
+  const enrolled = (ts.fs[`${u.home}/.google_authenticator`]?.c ?? '').includes('TOTP_AUTH');
+  if (keyOk && !badPerms && !(ruser === 'root' && cfg.permitrootlogin === 'no') && needTotp && !enrolled) {
+    authlog(`sshd(pam_google_authenticator)[1]: Failed to read "${u.home}/.google_authenticator" for "${ruser}"`, 4);
+    return deny(`the key was accepted, but MFA (TOTP) is required and ${ruser} is not enrolled (no ~/.google_authenticator)`);
+  }
   if (keyOk && !badPerms && !(ruser === 'root' && cfg.permitrootlogin === 'no')) {
-    authlog(`Accepted publickey for ${ruser} from ${from} port 51234 ssh2: ED25519 SHA256:simulated`);
+    authlog(`Accepted publickey for ${ruser} from ${from} port 51234 ssh2: ED25519 SHA256:simulated${needTotp ? ' + keyboard-interactive/pam (TOTP)' : ''}`);
+    if (needTotp) return ok(`Verification code: (simulated – the user entered the current TOTP code from their authenticator)\nWelcome to Ubuntu 24.04 LTS (simulated) on ${target.hostname}\n${ruser}@${target.hostname}: logged in with a public key + TOTP.\n(simulator: the remote session is not opened here – open ${target.hostname}'s console to work on it)\n`);
     return ok(`Welcome to Ubuntu 24.04 LTS (simulated) on ${target.hostname}\n${ruser}@${target.hostname}: logged in with a public key.\n(simulator: the remote session is not opened here – open ${target.hostname}'s console to work on it)\n`);
   }
   if (keyOk && badPerms) authlog(`Authentication refused: bad ownership or modes for ${sshDir && (sshDir.mode & 0o022) ? 'directory ' + u.home + '/.ssh' : 'file ' + u.home + '/.ssh/authorized_keys'}`, 4);
+  if (methods.length && methods.every((m) => m.startsWith('publickey'))) return deny('AuthenticationMethods requires a public key – password logins are not accepted');
+  if (methods.includes('publickey')) return deny('AuthenticationMethods requires a public key (plus a second factor) – a password alone is not enough');
   if (cfg.passwordauthentication === 'no') return deny(keyOk ? 'StrictModes rejected the key: ~/.ssh must be 700 and authorized_keys 600, owned by the user' : 'password logins are disabled and no matching public key is in ~/.ssh/authorized_keys');
   if (ruser === 'root' && cfg.permitrootlogin !== 'yes') return deny(`PermitRootLogin ${cfg.permitrootlogin} does not allow password logins for root`);
   if (u.pw !== 'set') return deny(u.pw === 'locked' ? 'the account password is locked' : 'the account has no password (PermitEmptyPasswords no)');

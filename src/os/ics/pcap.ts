@@ -9,7 +9,7 @@ export interface CapPkt {
   srcMac?: string;
   sport: number;
   dport: number;
-  proto: 'modbus' | 'dnp3' | 'opcua' | 'tcp' | 'arp' | 's7';
+  proto: 'modbus' | 'dnp3' | 'opcua' | 'tcp' | 'arp' | 's7' | 'iec104';
   len: number;
   tid?: number; // Modbus transaction id
   unit?: number;
@@ -22,8 +22,21 @@ export interface CapPkt {
   ident?: Record<string, string>; // FC 43 response
   info?: string; // free text for non-Modbus
   dnp3fc?: number;
+  dnp3src?: number; // DNP3 link-layer source address
+  dnp3dst?: number; // DNP3 link-layer destination address
   opcuaSec?: string;
+  // IEC 60870-5-104
+  apci?: 'I' | 'S' | 'U';
+  iecType?: number; // ASDU type identification
+  iecCot?: number; // cause of transmission
+  iecCa?: number; // common address of ASDU
+  iecIoa?: number; // information object address
+  iecVal?: string;
 }
+
+export const DNP3_FC: Record<number, string> = { 0: 'Confirm', 1: 'Read', 2: 'Write', 3: 'Select', 4: 'Operate', 5: 'Direct Operate', 6: 'Direct Operate No Ack', 13: 'Cold Restart', 14: 'Warm Restart', 18: 'Stop Application', 20: 'Enable Spontaneous Messages', 21: 'Disable Spontaneous Messages', 129: 'Response', 130: 'Unsolicited Response' };
+export const IEC_TYPE: Record<number, string> = { 1: 'M_SP_NA_1 (single-point information)', 3: 'M_DP_NA_1 (double-point information)', 9: 'M_ME_NA_1 (measured value, normalised)', 13: 'M_ME_NC_1 (measured value, short float)', 31: 'M_DP_TB_1 (double-point with time tag)', 45: 'C_SC_NA_1 (single command)', 46: 'C_DC_NA_1 (double command)', 50: 'C_SE_NC_1 (set point, short float)', 100: 'C_IC_NA_1 (interrogation command)', 103: 'C_CS_NA_1 (clock synchronisation)' };
+export const IEC_COT: Record<number, string> = { 1: 'periodic', 3: 'spontaneous', 5: 'request', 6: 'activation', 7: 'activation confirmation', 10: 'activation termination', 20: 'interrogated by station', 44: 'unknown type identification', 47: 'unknown information object address' };
 export const CAP_HEADER = '# SIMPCAP v1 – simulated capture (text-encoded). Open with tshark/capinfos in this lab.';
 export const encodeCap = (p: CapPkt[]) => `${CAP_HEADER}\n${p.map((x) => JSON.stringify(x)).join('\n')}\n`;
 export function decodeCap(text: string | undefined): CapPkt[] | null {
@@ -86,13 +99,31 @@ function field(p: CapPkt, f: string): (string | number)[] | undefined {
       return p.ident ? Object.values(p.ident) : undefined;
     case 'dnp3.al.func':
       return p.dnp3fc !== undefined ? [p.dnp3fc] : undefined;
+    case 'dnp3.src':
+      return p.dnp3src !== undefined ? [p.dnp3src] : undefined;
+    case 'dnp3.dst':
+      return p.dnp3dst !== undefined ? [p.dnp3dst] : undefined;
+    case 'iec60870_104':
+      return p.proto === 'iec104' ? [1] : undefined;
+    case 'iec60870_asdu':
+      return p.proto === 'iec104' && p.iecType !== undefined ? [1] : undefined;
+    case 'iec60870_104.type':
+      return p.apci ? [p.apci === 'I' ? 0 : p.apci === 'S' ? 1 : 3] : undefined;
+    case 'iec60870_asdu.typeid':
+      return p.iecType !== undefined ? [p.iecType] : undefined;
+    case 'iec60870_asdu.causetx':
+      return p.iecCot !== undefined ? [p.iecCot] : undefined;
+    case 'iec60870_asdu.addr':
+      return p.iecCa !== undefined ? [p.iecCa] : undefined;
+    case 'iec60870_asdu.ioa':
+      return p.iecIoa !== undefined ? [p.iecIoa] : undefined;
     case 'opcua.security_mode':
       return p.opcuaSec ? [p.opcuaSec] : undefined;
     default:
       return undefined;
   }
 }
-const KNOWN = ['ip.src', 'ip.dst', 'ip.addr', 'eth.src', 'tcp.srcport', 'tcp.dstport', 'tcp.port', 'frame.time_relative', 'frame.len', 'mbtcp', 'modbus', 'dnp3', 'opcua', 's7comm', 'arp', 'mbtcp.trans_id', 'mbtcp.unit_id', 'modbus.func_code', 'modbus.reference_num', 'modbus.word_cnt', 'modbus.bit_cnt', 'modbus.regval_uint16', 'modbus.exception_code', 'modbus.request_frame', 'modbus.mei', 'modbus.object_str_value', 'dnp3.al.func', 'opcua.security_mode', 'tcp'];
+const KNOWN = ['ip.src', 'ip.dst', 'ip.addr', 'eth.src', 'tcp.srcport', 'tcp.dstport', 'tcp.port', 'frame.time_relative', 'frame.len', 'mbtcp', 'modbus', 'dnp3', 'opcua', 's7comm', 'arp', 'mbtcp.trans_id', 'mbtcp.unit_id', 'modbus.func_code', 'modbus.reference_num', 'modbus.word_cnt', 'modbus.bit_cnt', 'modbus.regval_uint16', 'modbus.exception_code', 'modbus.request_frame', 'modbus.mei', 'modbus.object_str_value', 'dnp3.al.func', 'dnp3.src', 'dnp3.dst', 'iec60870_104', 'iec60870_asdu', 'iec60870_104.type', 'iec60870_asdu.typeid', 'iec60870_asdu.causetx', 'iec60870_asdu.addr', 'iec60870_asdu.ioa', 'opcua.security_mode', 'tcp'];
 
 // ---------------- display filter parser ----------------
 type Tok = { k: 'id' | 'op' | 'lit' | 'lp' | 'rp' | 'and' | 'or' | 'not' | 'set'; v: string; set?: string[] };
@@ -260,9 +291,14 @@ export function infoOf(p: CapPkt): string {
     const dir = p.resp ? 'Response' : 'Query';
     return `${dir}: Trans: ${String(p.tid).padStart(5)}; Unit: ${String(p.unit).padStart(3)}, Func: ${String(p.fc).padStart(3)}: ${fn}`;
   }
+  if (p.proto === 'dnp3' && p.dnp3fc !== undefined) return `from ${p.dnp3src ?? '?'} to ${p.dnp3dst ?? '?'}, ${DNP3_FC[p.dnp3fc] ?? `Function ${p.dnp3fc}`}${p.info ? ' – ' + p.info : ''}`;
+  if (p.proto === 'iec104') {
+    if (p.apci !== 'I') return p.info ?? `${p.apci ?? 'U'}-format`;
+    return `<- I ASDU=${p.iecCa ?? '?'} ${(IEC_TYPE[p.iecType ?? 0] ?? `type ${p.iecType}`).split(' ')[0]} ${(IEC_COT[p.iecCot ?? 0] ?? `cot ${p.iecCot}`).replace(/ /g, '_').toUpperCase().slice(0, 7)} IOA=${p.iecIoa ?? '?'}${p.iecVal !== undefined ? ` ${p.iecVal}` : ''}`;
+  }
   return p.info ?? '';
 }
-const protoLabel = (p: CapPkt) => ({ modbus: 'Modbus/TCP', dnp3: 'DNP 3.0', opcua: 'OpcUa', tcp: 'TCP', arp: 'ARP', s7: 'S7COMM' })[p.proto];
+const protoLabel = (p: CapPkt) => ({ modbus: 'Modbus/TCP', dnp3: 'DNP 3.0', opcua: 'OpcUa', tcp: 'TCP', arp: 'ARP', s7: 'S7COMM', iec104: '104apci' })[p.proto];
 export function summaryLine(p: CapPkt, n: number): string {
   return `${String(n).padStart(5)} ${p.t.toFixed(6).padStart(11)} ${p.src.padEnd(15)} → ${p.dst.padEnd(15)} ${protoLabel(p).padEnd(10)} ${String(p.len).padStart(4)} ${infoOf(p)}`;
 }
@@ -275,6 +311,12 @@ export function verbose(p: CapPkt, n: number): string {
     if (p.values) p.values.forEach((v, k) => l.push(`    Register ${(p.addr ?? 0) + k} (UINT16): ${v}`));
     if (p.exception !== undefined) l.push(`    Exception Code: ${EXC[p.exception] ?? p.exception} (${p.exception})`);
     if (p.ident) Object.entries(p.ident).forEach(([k, v]) => l.push(`    Object: ${k}: ${v}`));
+  } else if (p.proto === 'dnp3' && p.dnp3fc !== undefined) {
+    l.push('Distributed Network Protocol 3.0', `    Data Link Layer, Dst: ${p.dnp3dst ?? '?'}, Src: ${p.dnp3src ?? '?'}`, `    Application Layer: Function Code: ${DNP3_FC[p.dnp3fc] ?? '?'} (${p.dnp3fc})`, ...(p.info ? [`    ${p.info}`] : []));
+  } else if (p.proto === 'iec104') {
+    l.push(`IEC 60870-5-104-Apci: ${p.apci ?? 'U'}-format`);
+    if (p.apci === 'I') l.push('IEC 60870-5-104-Asdu', `    TypeId: ${IEC_TYPE[p.iecType ?? 0] ?? '?'} (${p.iecType})`, `    CauseTx: ${IEC_COT[p.iecCot ?? 0] ?? '?'} (${p.iecCot})`, `    Addr (common address): ${p.iecCa}`, `    IOA: ${p.iecIoa}${p.iecVal !== undefined ? `, value ${p.iecVal}` : ''}`);
+    else if (p.info) l.push(`    ${p.info}`);
   } else if (p.info) l.push(`${protoLabel(p)}`, `    ${p.info}`);
   return l.join('\n');
 }

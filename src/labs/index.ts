@@ -29,6 +29,7 @@ import { SEC021 } from './functional/sec3';
 import { ICS016 } from './functional/ics4';
 import { ADV016, ADV017, ADV018 } from './functional/ipv6b';
 import { NET022, NET023 } from './functional/l2attacks2';
+import { ICS017, ICS018, ICS019, ICS020 } from './functional/ics5';
 import { SOC001, SOC002, SOC003, SOC004, SOC005, SOC006, SOC007, SOC008, SOC009, SOC010 } from './functional/soc1';
 import { SOC011, SOC012, SOC013, SOC014, SOC015, SOC016, SOC017, SOC018, SOC019, SOC020 } from './functional/soc2';
 import { LNX009, LNX010, LNX011, LNX012, LNX013, LNX014, LNX015 } from './functional/linux2';
@@ -154,6 +155,10 @@ export const FUNCTIONAL: Record<string, FunctionalLab> = {
   'ICS-014': ICS014,
   'ICS-015': ICS015,
   'ICS-016': ICS016,
+  'ICS-017': ICS017,
+  'ICS-018': ICS018,
+  'ICS-019': ICS019,
+  'ICS-020': ICS020,
   'CAP-001': CAP001,
   'CAP-002': CAP002,
   'SOC-001': SOC001,

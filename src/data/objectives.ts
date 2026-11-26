@@ -130,7 +130,7 @@ export const CERT_MAPS: CertMap[] = [
           o('4.3', 'Explain various activities associated with vulnerability management', ['SEC-014', 'SEC-015', 'ETH-003', 'ETH-013']),
           o('4.4', 'Explain security alerting and monitoring concepts and tools', ['SEC-008', 'LNX-015']),
           o('4.5', 'Given a scenario, modify enterprise capabilities to enhance security', ['SEC-005', 'SEC-006', 'NET-018', 'ADV-009', 'LNX-013', 'WIN-010', 'NET-021', 'NET-023']),
-          o('4.6', 'Given a scenario, implement and maintain identity and access management', ['LNX-003', 'LNX-005', 'WIN-001', 'WIN-004', 'WIN-005', 'WIN-006', 'WIN-007', 'WIN-012', 'SEC-003', 'SEC-004', 'SEC-013', 'ETH-007', 'ETH-011', 'SEC-021']),
+          o('4.6', 'Given a scenario, implement and maintain identity and access management', ['LNX-003', 'LNX-005', 'WIN-001', 'WIN-004', 'WIN-005', 'WIN-006', 'WIN-007', 'WIN-012', 'SEC-003', 'SEC-004', 'SEC-013', 'ETH-007', 'ETH-011', 'SEC-021', 'ICS-020']),
           o('4.7', 'Explain the importance of automation and orchestration related to secure operations', ['WIN-008', 'WIN-012', 'LNX-011']),
           o('4.8', 'Explain appropriate incident response activities', ['SEC-020', 'LNX-015']),
           o('4.9', 'Given a scenario, use data sources to support an investigation', ['LNX-009', 'SOC-009']),
@@ -140,7 +140,7 @@ export const CERT_MAPS: CertMap[] = [
         id: '5.0', title: 'Security Program Management and Oversight', weight: 20, objectives: [
           o('5.1', 'Summarize elements of effective security governance', ['SEC-004', 'WIN-015']),
           o('5.2', 'Explain elements of the risk management process', ['SEC-001', 'SEC-020']),
-          o('5.3', 'Explain the processes associated with third-party risk assessment and management', ['SEC-021']),
+          o('5.3', 'Explain the processes associated with third-party risk assessment and management', ['SEC-021', 'ICS-020']),
           o('5.4', 'Summarize elements of effective security compliance', ['SEC-021']),
           o('5.5', 'Explain types and purposes of audits and assessments', ['ETH-001', 'ETH-002', 'ETH-003', 'ETH-004', 'ETH-005', 'ETH-015', 'WIN-015', 'SEC-014', 'SEC-021']),
           o('5.6', 'Given a scenario, implement security awareness practices', ['SOC-009']),
@@ -209,29 +209,32 @@ export const CERT_MAPS: CertMap[] = [
         id: 'G2', title: 'Industrial communications and protocols', objectives: [
           o('G2.1', 'Explain HMI-to-PLC polling, registers and coils', ['ICS-003']),
           o('G2.2', 'Analyse Modbus TCP traffic and function codes', ['ICS-006']),
-          o('G2.3', 'Compare DNP3 and OPC UA security features', ['ICS-007']),
+          o('G2.3', 'Compare DNP3 and OPC UA security features', ['ICS-007', 'ICS-017']),
+          o('G2.4', 'Analyse DNP3 and IEC 60870-5-104 traffic', ['ICS-017']),
         ],
       },
       {
         id: 'G3', title: 'Zones, conduits and the industrial DMZ', objectives: [
           o('G3.1', 'Build and address cell, control and supervisory networks', ['ICS-004']),
-          o('G3.2', 'Segment IT and OT with zones and conduits', ['ICS-008', 'CAP-001']),
-          o('G3.3', 'Design an industrial DMZ (historian replica, jump host, no direct IT-OT path)', ['ICS-009', 'CAP-001']),
+          o('G3.2', 'Segment IT and OT with zones and conduits', ['ICS-008', 'CAP-001', 'ICS-018']),
+          o('G3.3', 'Design an industrial DMZ (historian replica, jump host, no direct IT-OT path)', ['ICS-009', 'CAP-001', 'ICS-020']),
+          o('G3.4', 'Assign target security levels (ISA/IEC 62443 SL-T) to zones', ['ICS-018']),
         ],
       },
       {
         id: 'G4', title: 'Access control, hardening and monitoring', objectives: [
           o('G4.1', 'Harden industrial protocol servers', ['ICS-007']),
-          o('G4.2', 'Enforce industrial firewall and function-code (DPI) policy', ['ICS-010', 'CAP-001']),
+          o('G4.2', 'Enforce industrial firewall and function-code (DPI) policy', ['ICS-010', 'CAP-001', 'ICS-019']),
           o('G4.3', 'Maintain a passively collected asset inventory', ['ICS-011']),
-          o('G4.4', 'Physical security and safety instrumented systems'),
+          o('G4.4', 'Physical security and safety instrumented systems', ['ICS-019']),
+          o('G4.5', 'Secure third-party remote access', ['ICS-020']),
         ],
       },
       {
         id: 'G5', title: 'Incident response, recovery and governance', objectives: [
           o('G5.1', 'Plan safe containment and recovery with operations', ['ICS-014', 'CAP-002']),
           o('G5.2', 'Defend a plant during an intrusion', ['ICS-015', 'CAP-002']),
-          o('G5.3', 'Security governance and risk programmes (ISA/IEC 62443, NIST SP 800-82)', ['ICS-014']),
+          o('G5.3', 'Security governance and risk programmes (ISA/IEC 62443, NIST SP 800-82)', ['ICS-014', 'ICS-018']),
         ],
       },
     ],
@@ -245,18 +248,19 @@ export const CERT_MAPS: CertMap[] = [
       {
         id: 'R1', title: 'Passive asset identification and network security monitoring', objectives: [
           o('R1.1', 'Identify OT assets passively', ['ICS-011']),
-          o('R1.2', 'Baseline normal industrial traffic', ['ICS-012', 'ICS-006']),
+          o('R1.2', 'Baseline normal industrial traffic', ['ICS-012', 'ICS-006', 'ICS-017']),
         ],
       },
       {
         id: 'R2', title: 'Industrial protocol analysis', objectives: [
           o('R2.1', 'Decode Modbus reads and writes and spot unusual writes', ['ICS-006']),
           o('R2.2', 'Assess DNP3 and OPC UA configurations', ['ICS-007']),
+          o('R2.3', 'Analyse DNP3 and IEC 60870-5-104 commands and restarts', ['ICS-017']),
         ],
       },
       {
         id: 'R3', title: 'Threat detection and hunting in OT', objectives: [
-          o('R3.1', 'Detect new talkers and unusual function codes', ['ICS-012']),
+          o('R3.1', 'Detect new talkers and unusual function codes', ['ICS-012', 'ICS-017']),
           o('R3.2', 'Detect an intrusion while the plant is running', ['ICS-015']),
           o('R3.3', 'Use ICS-specific threat intelligence', ['ICS-016']),
         ],
@@ -265,6 +269,7 @@ export const CERT_MAPS: CertMap[] = [
         id: 'R4', title: 'OT incident response and active defence', objectives: [
           o('R4.1', 'Investigate safety-first and correlate IT and OT evidence', ['ICS-013', 'CAP-002']),
           o('R4.2', 'Contain without disrupting operations', ['ICS-010', 'ICS-013', 'ICS-015', 'CAP-002']),
+          o('R4.3', 'Control and monitor remote access paths into OT', ['ICS-020']),
         ],
       },
       {

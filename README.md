@@ -1,6 +1,6 @@
 # Cyber Training Academy
 
-A personal, hands-on cybersecurity and networking training platform: a 145-lab curriculum catalog, a
+A personal, hands-on cybersecurity and networking training platform: a 149-lab curriculum catalog, a
 state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
 timers, attempt history, mastery tracking and spaced review.
 
@@ -27,6 +27,9 @@ timers, attempt history, mastery tracking and spaced review.
 > **Phase 11 (0.16.0):** Network+ attack pack – DTP switch spoofing, double tagging, rogue STP root bridges, DHCP
 > starvation and DNS cache poisoning in the engine, with NET-022 (VLAN hopping and rogue roots) and NET-023 (DHCP
 > starvation and DNS cache poisoning) – 145 functional labs.
+> **Phase 12 (0.17.0):** ICS/OT depth for GICSP and GRID – ICS-017 DNP3 and IEC 60870-5-104 traffic analysis,
+> ICS-018 ISA/IEC 62443 zones, conduits and security levels, ICS-019 SIS segmentation and physical security
+> (keyswitch, cabinet, port seals), ICS-020 secure vendor remote access (IDMZ jump host, key + TOTP) – 149 labs.
 >
 > **Ethics note:** the ethical-hacking labs are authorized assessments against isolated, in-scope training
 > hosts. The tools are defensive/assessment-oriented (discovery, scanning, finding, scoring, remediation,
@@ -38,7 +41,7 @@ timers, attempt history, mastery tracking and spaced review.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 725 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
+npm test           # 753 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -137,6 +140,14 @@ cache with `rndc flush|flushname|dumpdb`, `named-checkconf`, `dig` ad flag). Sim
 spoofing are exposure/conditions computed from the config, not packets you craft; DNSSEC is "signed zone +
 validating resolver = forged answers rejected" (no keys, no trust anchors); DHCP leases and DNS records do not
 expire on their own.
+
+ICS/OT depth (Phase 12): IEC 60870-5-104 and richer DNP3 in SIMPCAP captures and the tshark filter/field engine
+(iec60870_asdu.typeid/causetx/addr/ioa, dnp3.src/dst, decoded summaries and -V output), safety controllers whose
+physical keyswitch gates writes (RUN = read-only), a field-tablet walk-down tool (`cabinet`: door, keyswitch, port
+seals – a simulated physical action, logged), and SSH MFA enforcement (AuthenticationMethods publickey,keyboard-
+interactive + pam_google_authenticator: an un-enrolled user is locked out; a password alone is refused).
+Simulation limits: DNP3/104 exist in captures and SIEM data only (there is no live DNP3/104 server engine);
+62443 design files are graded against the lab's documented rules; TOTP codes are simulated as entered correctly.
 
 Simulated: IPv4 addressing, connected/static/default routing, multi-router forwarding with OS-specific TTLs,
 ARP, duplicate-IP conflicts, access/trunk VLANs (802.1Q, native VLAN 1, allowed lists), router-on-a-stick

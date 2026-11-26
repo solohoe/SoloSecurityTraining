@@ -1,4 +1,4 @@
-// The 145-lab core curriculum (143 domain labs + 2 final capstones) (cybersecurity focus; the former Cloud/Azure module was removed). Compact pipe-delimited rows keep this easy to edit/extend:
+// The 149-lab core curriculum (147 domain labs + 2 final capstones) (cybersecurity focus; the former Cloud/Azure module was removed). Compact pipe-delimited rows keep this easy to edit/extend:
 // ID | Title | Difficulty(B/I/A/E) | minutes | Env(s=browser sim, v=real VM, c=real container, x=external guided) | certs | prereqs | objectives (;-separated)
 // Labs listed in FUNCTIONAL_IDS are implemented; everything else is clearly marked "planned".
 
@@ -28,11 +28,12 @@ export const ROADMAP: { phase: number; title: string; cert: string }[] = [
   { phase: 9, title: 'Labs for exam-objective gaps: Layer 2 attacks (NET-021), vendor compliance audit (SEC-021), ICS threat intelligence (ICS-016)', cert: 'Network+ / Security+ / GRID' },
   { phase: 10, title: 'IPv6 completion: DHCPv6 (ADV-016), IPv6 ACLs (ADV-017), IPv6 troubleshooting with traceroute (ADV-018)', cert: 'Network+' },
   { phase: 11, title: 'Network+ attack pack: VLAN hopping and rogue STP roots (NET-022), DHCP starvation and DNS cache poisoning (NET-023)', cert: 'Network+ / Security+' },
+  { phase: 12, title: 'ICS/OT depth: DNP3 and IEC 104 analysis (ICS-017), 62443 zones and security levels (ICS-018), SIS segmentation and physical security (ICS-019), secure vendor remote access (ICS-020)', cert: 'GICSP / GRID' },
 ];
 
-const PHASE_OVERRIDE: Record<string, number> = { 'ICS-012': 7, 'ICS-013': 7, 'ICS-014': 7, 'ICS-015': 7, 'NET-021': 9, 'SEC-021': 9, 'ICS-016': 9, 'ADV-016': 10, 'ADV-017': 10, 'ADV-018': 10, 'NET-022': 11, 'NET-023': 11 };
+const PHASE_OVERRIDE: Record<string, number> = { 'ICS-012': 7, 'ICS-013': 7, 'ICS-014': 7, 'ICS-015': 7, 'NET-021': 9, 'SEC-021': 9, 'ICS-016': 9, 'ADV-016': 10, 'ADV-017': 10, 'ADV-018': 10, 'NET-022': 11, 'NET-023': 11, 'ICS-017': 12, 'ICS-018': 12, 'ICS-019': 12, 'ICS-020': 12 };
 
-export const FUNCTIONAL_IDS = [...Array.from({ length: 23 }, (_, i) => `NET-${String(i + 1).padStart(3, '0')}`), 'ADV-001', 'ADV-002', 'ADV-003', 'ADV-004', 'ADV-005', 'ADV-006', 'ADV-007', 'ADV-008', 'ADV-009', 'ADV-010', 'ADV-011', 'ADV-012', 'ADV-013', 'ADV-014', 'ADV-015', 'ADV-016', 'ADV-017', 'ADV-018', ...Array.from({ length: 15 }, (_, i) => `LNX-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `WIN-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 21 }, (_, i) => `SEC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `SOC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `ETH-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 16 }, (_, i) => `ICS-${String(i + 1).padStart(3, '0')}`), 'CAP-001', 'CAP-002'];
+export const FUNCTIONAL_IDS = [...Array.from({ length: 23 }, (_, i) => `NET-${String(i + 1).padStart(3, '0')}`), 'ADV-001', 'ADV-002', 'ADV-003', 'ADV-004', 'ADV-005', 'ADV-006', 'ADV-007', 'ADV-008', 'ADV-009', 'ADV-010', 'ADV-011', 'ADV-012', 'ADV-013', 'ADV-014', 'ADV-015', 'ADV-016', 'ADV-017', 'ADV-018', ...Array.from({ length: 15 }, (_, i) => `LNX-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `WIN-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 21 }, (_, i) => `SEC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `SOC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `ETH-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `ICS-${String(i + 1).padStart(3, '0')}`), 'CAP-001', 'CAP-002'];
 
 const ROWS = `
 NET-001|Connect two computers|B|20|s|NETP||Cable two hosts with a crossover-equivalent link;Assign IPv4 addresses in a common subnet;Verify Layer 3 connectivity with ping
@@ -178,6 +179,10 @@ ICS-013|Investigate a simulated OT security incident|A|60|s|GRID|ICS-012|Investi
 ICS-014|Develop an industrial incident response plan|A|50|s|GICSP;GRID|ICS-013|Define roles with operations;Plan safe containment and recovery;Exercise the plan
 ICS-015|Comprehensive industrial cybersecurity defense challenge|E|90|s|GICSP;GRID|ICS-010;ICS-014|Defend a simulated plant;Detect and contain an intrusion;Report with operational safety in mind
 ICS-016|Apply ICS threat intelligence|A|45|s|GRID;CYSA|ICS-012;SOC-011|Assess exposure to an advisory from the asset inventory;Operationalise IOCs and retro-hunt them across SIEM data;Hunt the advisory's ATT&CK for ICS techniques passively and identify the compromised host
+ICS-017|Analyze DNP3 and IEC 60870-5-104 traffic|A|50|s|GICSP;GRID|ICS-006;ICS-012|Decode DNP3 functions and IEC 104 ASDU types and causes of transmission;Baseline a substation's polling and list every deviation;Detect and triage unauthorised commands and restarts passively
+ICS-018|Design ISA/IEC 62443 zones, conduits and security levels|A|50|s|GICSP|ICS-008;ICS-009|Partition assets into zones by function and criticality;Derive target security levels from a risk assessment and conduits from requirements;Make the firewall enforce exactly the documented conduits
+ICS-019|Segment and protect the safety instrumented system|A|45|s|GICSP|ICS-010;ICS-018|Restrict the SIS conduit to read-only HMI access and the SIS engineering workstation;Enforce read vs write with Modbus deep packet inspection;Apply physical controls: keyswitch in RUN, locked cabinet, sealed ports
+ICS-020|Secure vendor remote access into OT|A|45|s|GICSP;GRID;SECP|ICS-009;SEC-021;SEC-013|Remove direct internet-to-OT paths and terminate vendor sessions on an IDMZ jump host;Enforce key + TOTP MFA and a time-bound vendor account;Restrict onward access to the engineering workstation and prove it with real login attempts
 CAP-001|Capstone: build and harden an enterprise-to-plant network|E|120|s|NETP;SECP;GICSP|ICS-009;ICS-010;SEC-005|Implement zones and conduits from internet to cell;Enforce Modbus function-code policy;Harden the engineering workstation and inventory the plant passively
 CAP-002|Capstone: respond to a live IT-to-OT intrusion|E|120|s|CYSA;GICSP;GRID|CAP-001;ICS-013;SOC-020|Restore safety and preserve evidence;Trace the intrusion from phishing to the PLC and contain every layer;Recover controller logic and report
 `;

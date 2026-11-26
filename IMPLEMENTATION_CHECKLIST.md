@@ -40,6 +40,12 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [x] Part C: PXN-001 Network engineer practical exam (multi-lab, timed, results + recommendations)
 - [x] IPv6 traceroute, IPv6 ACLs, DHCPv6 (Phase 10)
 
+## Phase 12 (0.17.0)
+- [x] IEC 104 + DNP3 addresses in captures/tshark; SIS keyswitch; cabinet walk-down tool; SSH MFA enforcement
+- [x] ICS-017 DNP3/IEC 104, ICS-018 62443 zones & SL-T, ICS-019 SIS segmentation & physical security, ICS-020 vendor remote access
+- [x] 65 flashcards, 4 command-library entries, GICSP SIS gap closed, PXI-001/PXG-001 pools
+- [ ] Not simulated: live DNP3/IEC 104 servers, real TOTP code entry
+
 ## Phase 11 (0.16.0)
 - [x] DTP + nonegotiate, native VLAN per trunk (+ mismatch), tag native, root guard, VLAN-hopping exposure
 - [x] DHCP starvation (persistent fake bindings) + snooping rate limit
@@ -75,7 +81,7 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [ ] CySA+ objective-level wording for CS0-004 (needs the final official objectives document)
 
 ## Phase 1
-- [x] 145-lab curriculum catalog (planned labs clearly marked)
+- [x] 149-lab curriculum catalog (planned labs clearly marked)
 - [x] Master lab checklist (all columns, filters, module & total %, status legend, self-reported distinction)
 - [x] Persistent progress (IndexedDB, autosave, refresh-safe)
 - [x] Unlimited replay: start / resume / restart / repeat original / randomized / timed / untimed / challenge / exam / history / previous solutions

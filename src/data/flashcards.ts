@@ -1366,6 +1366,71 @@ DHCP & DNS Attacks|Inspect a BIND cache|sudo rndc dumpdb -cache → /var/cache/b
 DHCP & DNS Attacks|Check BIND configuration syntax|sudo named-checkconf
 DHCP & DNS Attacks|DNS over HTTPS / TLS ports|DoH: TCP 443; DoT: TCP 853 – protect the client-to-resolver leg from eavesdropping and tampering
 DHCP & DNS Attacks|DNS amplification|Small spoofed-source queries to open resolvers return large answers to the victim – a reflected DDoS
+DNP3 & IEC 104|DNP3 TCP port|20000 (TCP and UDP)
+DNP3 & IEC 104|IEC 60870-5-104 TCP port|2404
+DNP3 & IEC 104|DNP3 standard number|IEEE 1815
+DNP3 & IEC 104|DNP3 roles|Master (SCADA front-end) and outstation (RTU/IED); every frame carries link-layer source and destination addresses
+DNP3 & IEC 104|DNP3 function 1|Read
+DNP3 & IEC 104|DNP3 functions 3 and 4|Select and Operate – the two steps of select-before-operate control
+DNP3 & IEC 104|DNP3 function 5|Direct Operate (control without a prior select)
+DNP3 & IEC 104|DNP3 functions 13 and 14|Cold Restart and Warm Restart
+DNP3 & IEC 104|DNP3 function 18|Stop Application
+DNP3 & IEC 104|DNP3 functions 129 and 130|Response and Unsolicited Response
+DNP3 & IEC 104|DNP3 Secure Authentication|SAv5/SAv6 (IEEE 1815) – challenge/response (HMAC) on critical functions; rarely deployed
+DNP3 & IEC 104|Wireshark field for the DNP3 function code|dnp3.al.func
+DNP3 & IEC 104|IEC 104 APCI frame formats|I (information, carries an ASDU), S (supervisory acknowledgement), U (unnumbered: STARTDT, STOPDT, TESTFR)
+DNP3 & IEC 104|IEC 104 type 13 (M_ME_NC_1)|Measured value, short floating point
+DNP3 & IEC 104|IEC 104 type 3 (M_DP_NA_1)|Double-point information, e.g. breaker open/closed
+DNP3 & IEC 104|IEC 104 type 45 (C_SC_NA_1)|Single command
+DNP3 & IEC 104|IEC 104 type 46 (C_DC_NA_1)|Double command – e.g. open/close a breaker
+DNP3 & IEC 104|IEC 104 type 50 (C_SE_NC_1)|Set point command, short floating point
+DNP3 & IEC 104|IEC 104 type 100 (C_IC_NA_1)|General interrogation – "send me everything"
+DNP3 & IEC 104|IEC 104 type 103 (C_CS_NA_1)|Clock synchronisation command
+DNP3 & IEC 104|IEC 104 cause of transmission 6 / 7 / 10|Activation / activation confirmation / activation termination
+DNP3 & IEC 104|IEC 104 cause of transmission 3 and 20|Spontaneous and interrogated by station
+DNP3 & IEC 104|IEC 104 common address (CA) and IOA|CA identifies the station (ASDU address); IOA identifies one data point (e.g. one breaker)
+DNP3 & IEC 104|Wireshark fields for IEC 104|iec60870_asdu.typeid, iec60870_asdu.causetx, iec60870_asdu.addr, iec60870_asdu.ioa
+DNP3 & IEC 104|Security of plain IEC 104|None – no authentication or encryption; IEC 62351 adds TLS and role-based access control
+DNP3 & IEC 104|Which malware spoke IEC 104 to open breakers?|Industroyer / CrashOverride (Ukraine 2016); Industroyer2 (2022) also used IEC 104
+DNP3 & IEC 104|Red flags in DNP3/104 traffic|Commands or restarts from anything but the SCADA master, new stations doing general interrogation, unsolicited control outside approved changes
+IEC 62443 Design|What is a zone (62443)?|A grouping of assets that share the same security requirements
+IEC 62443 Design|What is a conduit (62443)?|The logical grouping of communication channels between zones – the only allowed paths, where controls are applied
+IEC 62443 Design|SL 1|Protection against casual or coincidental violation
+IEC 62443 Design|SL 2|Intentional violation using simple means, low resources, generic skills
+IEC 62443 Design|SL 3|Intentional violation using sophisticated means, moderate resources, IACS-specific skills
+IEC 62443 Design|SL 4|Intentional violation using sophisticated means with extended resources
+IEC 62443 Design|SL-T vs SL-C vs SL-A|Target (required by risk), Capability (what components/systems can achieve), Achieved (what is actually in place)
+IEC 62443 Design|62443-2-1|Requirements for an IACS security programme (asset owner)
+IEC 62443 Design|62443-3-2|Security risk assessment for system design: zones, conduits, SL-T
+IEC 62443 Design|62443-3-3|System security requirements and security levels (SRs per foundational requirement)
+IEC 62443 Design|62443-4-1 and 4-2|4-1: secure product development lifecycle; 4-2: technical security requirements for components
+IEC 62443 Design|The 7 foundational requirements (FR)|Identification & authentication control, use control, system integrity, data confidentiality, restricted data flow, timely response to events, resource availability
+IEC 62443 Design|How is a zone's SL-T set?|From the risk assessment; the zone gets the highest SL-T required by any asset in it
+IEC 62443 Design|Zoning criterion|Function and criticality (security requirements) – not IP subnets or cabling
+IEC 62443 Design|Is traffic inside a zone a conduit?|No – conduits connect zones
+IEC 62443 Design|Defense in depth in 62443 terms|Multiple zones with conduits, each enforcing controls appropriate to the SL-T
+SIS & Safety|What is a SIS?|Safety instrumented system: independent sensors, logic solver and final elements that take the process to a safe state
+SIS & Safety|IEC 61511|Functional safety standard for SIS in the process industry (application of IEC 61508)
+SIS & Safety|SIL|Safety Integrity Level 1–4 – required risk reduction of a safety function (not a cyber security level)
+SIS & Safety|BPCS vs SIS|Basic process control system runs the process; the SIS is the independent protection layer that acts when it fails
+SIS & Safety|Why must the SIS be its own zone?|A compromised BPCS must not be able to defeat the safety function – independence includes cyber independence
+SIS & Safety|Allowed conduits into a SIS zone (typical)|Read-only status for the HMI/DCS and engineering from the dedicated SIS engineering workstation – nothing else
+SIS & Safety|Safety controller keyswitch: RUN|Configuration read-only – normal operating position
+SIS & Safety|Safety controller keyswitch: PROGRAM / REMOTE|Configuration can be changed (locally / from the network) – only during approved maintenance
+SIS & Safety|TRITON / TRISIS|2017 malware that reprogrammed Schneider Electric Triconex safety controllers at a petrochemical plant; the key was in PROGRAM
+SIS & Safety|Physical security controls for control cabinets|Locked doors with key control, tamper-evident seals on USB/maintenance ports, keyswitch management, walk-down inspections
+SIS & Safety|How to test SIS segmentation safely|Read-only requests and blocked attempts – never write to a live SIS
+SIS & Safety|Two enforcement layers for read-only HMI access|Firewall (who may connect, which port) + protocol DPI (read functions only)
+OT Remote Access|Secure vendor remote access pattern|Internet → jump host/remote access server in the IDMZ (MFA) → one engineering workstation – never direct to OT
+OT Remote Access|62443-3-3 requirement for remote access|SR 1.13 – access via untrusted networks (monitor and control all remote access)
+OT Remote Access|Time-bound vendor accounts|Enabled only for the approved maintenance window (account expiry), disabled afterwards
+OT Remote Access|sshd setting for key + TOTP|AuthenticationMethods publickey,keyboard-interactive (with UsePAM yes and pam_google_authenticator)
+OT Remote Access|PAM line for TOTP|auth required pam_google_authenticator.so in /etc/pam.d/sshd
+OT Remote Access|Enrol a user for TOTP (Linux)|sudo -u USER google-authenticator -t -d -f -r 3 -R 30 -w 3 → ~/.google_authenticator
+OT Remote Access|MFA enforced but user not enrolled|pam_google_authenticator fails – the user is locked out (unless nullok)
+OT Remote Access|Limit where a vendor may log in from (sshd)|AllowUsers USER@JUMP-HOST-IP
+OT Remote Access|Why record/monitor vendor sessions?|Accountability and detection – review what was done during the window
+OT Remote Access|Common remote-access mistake in OT|Port-forwarding RDP/VNC/SSH from the internet straight to an HMI or EWS
 `;
 
 export const BUILTIN_CARDS: FlashCard[] = RAW.trim()

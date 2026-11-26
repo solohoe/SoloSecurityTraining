@@ -134,10 +134,10 @@ export const EXAMS: ExamDef[] = [
     blurb: 'Five randomized hands-on sections on a simulated plant: identify components and architecture, observe and analyse industrial protocols, harden protocol servers, segment IT/OT and build an IDMZ, and enforce a Modbus DPI policy and passive inventory. Read-only and safety-first rules apply throughout.',
     sections: [
       { area: 'Components & architecture', pool: ['ICS-001', 'ICS-002', 'ICS-005'] },
-      { area: 'Industrial communications', pool: ['ICS-003', 'ICS-004', 'ICS-006'] },
+      { area: 'Industrial communications', pool: ['ICS-003', 'ICS-004', 'ICS-006', 'ICS-017'] },
       { area: 'Secure protocols', pool: ['ICS-007'] },
-      { area: 'Segmentation & IDMZ', pool: ['ICS-008', 'ICS-009'] },
-      { area: 'Policy & inventory', pool: ['ICS-010', 'ICS-011'] },
+      { area: 'Segmentation & IDMZ', pool: ['ICS-008', 'ICS-009', 'ICS-018', 'ICS-020'] },
+      { area: 'Policy & inventory', pool: ['ICS-010', 'ICS-011', 'ICS-019'] },
     ],
   },
   {
@@ -165,7 +165,7 @@ export const EXAMS: ExamDef[] = [
     minSectionPct: 50,
     blurb: 'Five randomized hands-on sections on industrial defence: passive OT monitoring and inventory, OT incident investigation with IT/OT correlation, the industrial IR plan with tested isolation and golden-image recovery, plant defence under attack, and IT-side containment. Safety-first rules apply throughout: operators restore the process through the HMI and nothing scans or writes to controllers.',
     sections: [
-      { area: 'OT monitoring & inventory', pool: ['ICS-012', 'ICS-011', 'ICS-006', 'ICS-016'] },
+      { area: 'OT monitoring & inventory', pool: ['ICS-012', 'ICS-011', 'ICS-006', 'ICS-016', 'ICS-017'] },
       { area: 'OT incident investigation', pool: ['ICS-013'] },
       { area: 'IR planning & recovery', pool: ['ICS-014'] },
       { area: 'Plant defence', pool: ['ICS-015', 'ICS-010'] },
