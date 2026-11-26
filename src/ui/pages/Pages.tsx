@@ -9,6 +9,8 @@ import { BUILTIN_CARDS } from '../../data/flashcards';
 import { COMMANDS } from '../../data/commands';
 import { EXAMS } from '../../labs/exams';
 import { certMap, domainLabs } from '../../data/objectives';
+import { BANK } from '../../data/questions';
+import { certReadiness, readiness } from '../../core/quiz';
 import { abandonExam, examResults, openSection, settleExams, startExam } from '../../store/exams';
 import { ask, tell } from '../components/dialogs';
 import { Bar, ConfirmDanger, fmtDate, MasteryBar, Modal, navigate, Planned, toast } from '../components/common';
@@ -216,6 +218,7 @@ export function CertTracker() {
               <div className="stat"><div className="k">Mastered</div><div className="v">{mastered.length}</div></div>
               <div className="stat"><div className="k">Remaining</div><div className="v">{labs.length - done.length}</div></div>
               <div className="stat"><div className="k">Practical exams</div><div className="v">{exams.length ? `${Math.round(exams.reduce((x, a) => x + (a.score ?? 0), 0) / exams.length)}%` : '—'}</div><div className="tiny muted">{exams.length} exam-mode attempts</div></div>
+              <div className="stat"><div className="k">Question-bank readiness</div><div className="v">{certReadiness(c.id, readiness(c.id, BANK, data, (id) => rows.find((r) => r.id === id)?.status ?? 'not-started'))}%</div><div className="tiny muted"><a href="#questions">questions + labs per objective</a></div></div>
               <div className="stat"><div className="k">Knowledge (flashcards, all topics)</div><div className="v">{flashTopicAcc === null ? '—' : flashTopicAcc + '%'}</div><div className="tiny muted">theory – separate from practical</div></div>
             </div>
             <div className="small">Practical coverage</div>
@@ -374,7 +377,7 @@ export function Flashcards() {
         </div>
       ) : <div className="card small muted">No cards in this set. {mode === 'due' ? 'Nothing due – come back later or browse all.' : ''}</div>}
       {editing && <CardEditor card={editing} onClose={() => setEditing(null)} />}
-      <Planned phase={2} title="Scenario-based quizzes">Short scenario questions per module. Labs remain the primary training method.</Planned>
+      <div className="small muted">Scenario-style exam questions with explanations are in the <a href="#questions">Question Bank</a>.</div>
     </div>
   );
 }

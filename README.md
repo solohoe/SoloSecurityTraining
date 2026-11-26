@@ -30,6 +30,9 @@ timers, attempt history, mastery tracking and spaced review.
 > **Phase 12 (0.17.0):** ICS/OT depth for GICSP and GRID – ICS-017 DNP3 and IEC 60870-5-104 traffic analysis,
 > ICS-018 ISA/IEC 62443 zones, conduits and security levels, ICS-019 SIS segmentation and physical security
 > (keyswitch, cabinet, port seals), ICS-020 secure vendor remote access (IDMZ jump host, key + TOTP) – 149 labs.
+> **Phase 13 (0.18.0):** Question Bank – 300 original exam-style scenario questions (3+ per objective for Network+,
+> Security+, CySA+, GICSP and GRID, every option explained), practice by domain/objective with missed-question review,
+> timed mock exams weighted by domain, and readiness per objective (questions + labs) in the Certification Tracker.
 >
 > **Ethics note:** the ethical-hacking labs are authorized assessments against isolated, in-scope training
 > hosts. The tools are defensive/assessment-oriented (discovery, scanning, finding, scoring, remediation,
@@ -41,7 +44,7 @@ timers, attempt history, mastery tracking and spaced review.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 753 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
+npm test           # 764 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -118,7 +121,14 @@ Certification mapping limits: Network+ and Security+ use the official objective 
 CS0-004 domains and weights, but the objectives under them use the CS0-003 wording (V4 objective numbering not
 verified; the 16% weight comes from the draft objectives). GICSP and GRID use academy topic areas, because GIAC
 publishes outcome statements, not numbered objectives. Objectives the simulator cannot teach (wireless, cloud,
-physical installation, the Network+ attack-type list beyond Layer 2, SIS/physical security) are shown as gaps. Exam and tracker percentages measure lab work only. They do not predict a certification result.
+physical installation, the Network+ attack-type list beyond Layer 2, SIS/physical security) are shown as gaps. Exam and tracker lab percentages measure lab work only. They do not predict a certification result.
+
+Question Bank limits (Phase 13): the questions are original practice items written for this academy, not real or
+leaked exam questions, and there are about 3 per objective (300 in total), so mocks repeat questions sooner than a
+commercial bank would. Mock exams are shorter than the real exams (25–40 questions) and have no performance-based
+items – the labs are the performance-based practice. Readiness = 60% accuracy on your last 5 answers per objective +
+40% mapped labs done (labs alone count at most 50%); it is a study aid, not a pass prediction. Answers and mock
+sittings are stored with the rest of your data (backups and sync include them).
 
 Layer 2 security (Phase 9): port security (maximum, shutdown/restrict/protect, sticky and static secure MACs,
 err-disabled), DHCP snooping (per VLAN, trusted ports, binding table, rogue offers dropped) and Dynamic ARP

@@ -155,6 +155,30 @@ export interface AppData {
   flash: Record<string, FlashProgress>;
   activity: Record<string, number>; // yyyy-mm-dd -> active minutes outside labs (e.g. flashcards)
   exams: ExamSession[]; // practical exam sessions (each section is a normal exam-mode lab attempt)
+  quiz: QuizData; // question bank: practice answers and mock exam sittings
+}
+
+export interface QuizAnswer {
+  qid: string;
+  at: number;
+  correct: boolean;
+  mode: 'practice' | 'mock';
+}
+export interface MockSitting {
+  id: string;
+  cert: string;
+  startedAt: number;
+  deadline: number;
+  endedAt?: number;
+  qids: string[];
+  answers: Record<string, number[]>; // qid -> chosen option indexes (in the shuffled order stored in `order`)
+  order: Record<string, number[]>; // qid -> option permutation shown to the learner
+  status: 'in-progress' | 'completed' | 'expired' | 'abandoned';
+  score?: number;
+}
+export interface QuizData {
+  answers: QuizAnswer[];
+  mocks: MockSitting[];
 }
 
 export interface ExamSession {
@@ -180,7 +204,7 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export function emptyData(): AppData {
-  return { schema: SCHEMA_VERSION, attempts: [], labs: {}, settings: structuredClone(DEFAULT_SETTINGS), notes: [], sandboxes: [], mistakes: [], customCards: [], flash: {}, activity: {}, exams: [] };
+  return { schema: SCHEMA_VERSION, attempts: [], labs: {}, settings: structuredClone(DEFAULT_SETTINGS), notes: [], sandboxes: [], mistakes: [], customCards: [], flash: {}, activity: {}, exams: [], quiz: { answers: [], mocks: [] } };
 }
 
 export function uid(prefix = 'id') {

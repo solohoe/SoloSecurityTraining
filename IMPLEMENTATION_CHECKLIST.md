@@ -40,6 +40,14 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [x] Part C: PXN-001 Network engineer practical exam (multi-lab, timed, results + recommendations)
 - [x] IPv6 traceroute, IPv6 ACLs, DHCPv6 (Phase 10)
 
+## Phase 13 (0.18.0)
+- [x] Question bank engine (DSL parser, grading, practice selection, mock plans by domain weight, readiness)
+- [x] 300 questions, ≥3 per objective for NETP/SECP/CYSA/GICSP/GRID, explanations for every option
+- [x] Question Bank page: practice, missed review, timed mocks with history and review, readiness by objective
+- [x] Readiness in Certification Tracker; "Scenario-based quizzes" planned panel removed
+- [x] Persistence (IndexedDB, backup, sync), 13 Exam Strategy flashcards, tests/quiz.test.ts
+- [ ] Not included: performance-based items inside mocks (use labs), adaptive difficulty
+
 ## Phase 12 (0.17.0)
 - [x] IEC 104 + DNP3 addresses in captures/tshark; SIS keyswitch; cabinet walk-down tool; SSH MFA enforcement
 - [x] ICS-017 DNP3/IEC 104, ICS-018 62443 zones & SL-T, ICS-019 SIS segmentation & physical security, ICS-020 vendor remote access

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.18.0 – Phase 13: Question Bank (2026-11-26)
+- New **Question Bank** page: 300 original exam-style scenario questions – Network+ 75, Security+ 84, CySA+ 45, GICSP 57, GRID 39 – at least 3 per objective/topic area of the objective map (including the lab gaps: cloud, wireless, physical installation), each option with an explanation. Single-answer and "Choose TWO" items.
+- Practice: sets of 10 by certification, domain or objective; unseen questions and weak objectives first; "only questions I last got wrong" review.
+- Timed mock exams per certification (NETP 40 q / 45 min, SECP 40 / 40, CYSA 30 / 40, GICSP 30 / 45, GRID 25 / 40, target 80%), questions per domain by the official weights (equal for GIAC topic areas), shuffled questions and options, timer survives closing the app, results by domain, objectives to review and explained review of missed questions.
+- Readiness per objective (last-5 accuracy 60% + mapped labs 40%) and a domain-weighted readiness estimate on the Question Bank and in the Certification Tracker. The old "Scenario-based quizzes" planned panel is replaced.
+- Persistence: `quiz` data (answers, mock sittings) in IndexedDB, backups and cloud sync; older backups load with empty quiz data.
+- 13 flashcards (Exam Strategy).
+- Tests: `tests/quiz.test.ts` (bank integrity incl. coverage of every objective and mock pool sizes, parser, grading, practice selection, shuffled mock grading, readiness, store and backup round trip). 764 tests, 149 labs.
+
 ## 0.17.0 – Phase 12: ICS/OT depth (GICSP / GRID) (2026-11-26)
 - ICS-017 Analyze DNP3 and IEC 60870-5-104 traffic: a substation with a DNP3 RTU and an IEC 104 RTU. Baseline vs today's capture → every new src/dst/protocol/code combination; a SIEM detection for commands/restarts from anything but the SCADA front-end; triage of the OT IDS queue against an approved switching change (an unknown station's interrogation + breaker double command, a DNP3 Cold Restart from an unknown laptop; challenge/exam: the historian sending Direct Operate). Passive only.
 - ICS-018 Design ISA/IEC 62443 zones, conduits and security levels: zones by function and criticality (free zone names – the asset partition is graded), SL-T per zone from a risk matrix, conduits from documented requirements, then remove every ZONE-FW rule without a conduit (live flows) and save.

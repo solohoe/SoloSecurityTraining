@@ -6,7 +6,7 @@ import { emptyData, SCHEMA_VERSION } from '../core/model';
 
 const DB_NAME = 'cyber-academy';
 const DB_VERSION = 1;
-const KV_KEYS = ['labs', 'settings', 'notes', 'sandboxes', 'mistakes', 'customCards', 'flash', 'activity', 'exams'] as const;
+const KV_KEYS = ['labs', 'settings', 'notes', 'sandboxes', 'mistakes', 'customCards', 'flash', 'activity', 'exams', 'quiz'] as const;
 export type KvKey = (typeof KV_KEYS)[number];
 
 let dbPromise: Promise<IDBDatabase> | null = null;

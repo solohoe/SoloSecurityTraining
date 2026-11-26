@@ -99,12 +99,14 @@ Build output is one self-contained file: `dist/index.html`.
   - Phase 12 (0.17.0): ICS/OT depth – ICS-017..020 in `ics5.ts`. Engine: IEC 104/DNP3 fields in `src/os/ics/pcap.ts`,
     `IcsRole 'sis'` keyswitch-gated writes + `cabinet` (model.ts), `cabinet` tool in icscmds.ts, SSH MFA in
     `sshLogin` (cmdSystem.ts). Tests: `tests/phase12.test.ts`.
-- 149 functional labs (all), 14 practical exams. 753 tests passing.
+  - Phase 13 (0.18.0): Question Bank – `src/core/quiz.ts` (DSL `@ CERT OBJ DIFF` / `? stem` / `+ right :: why` /
+    `- wrong :: why`, pickPractice, mockPlan/buildMock/gradeMock, readiness), questions in `src/data/questions/*.ts`
+    (≥3 per objective – tests/quiz.test.ts enforces it, so a new objective needs questions), store actions
+    `src/store/quiz.ts`, page `src/ui/pages/QuestionBank.tsx` (#questions). AppData.quiz {answers, mocks}.
+- 149 functional labs (all), 14 practical exams, 300 questions. 764 tests passing.
 
 ## Remaining
 - Agreed roadmap (owner, 2026-11-26) – build in order:
-  - Phase 13: exam-style question bank (scenario MCQs per objective with explanations, timed mock exams per cert,
-    readiness per objective combining questions + labs; replaces the planned "Scenario-based quizzes").
   - Phase 14: Network+ gaps – wireless (2.3), cloud concepts (1.3, vendor-neutral, no Azure), physical installation
     (2.4) as design/scenario labs.
   - Phase 15: study-guide wrapper – week-by-week plan per cert (Network+ → Security+ → GICSP → CySA+ → GRID),
@@ -113,7 +115,7 @@ Build output is one self-contained file: `dist/index.html`.
 ## After every phase (always)
 1. Full tests pass, tsc is clean, `npx vite build` succeeds.
 2. Do a browser check of a couple of the new labs (open dist/index.html, solve a lab, check the console for errors).
-3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.18.0), and
+3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.19.0), and
    `IMPLEMENTATION_CHECKLIST.md`.
 4. Report to the owner:
    - what was completed and what is functional

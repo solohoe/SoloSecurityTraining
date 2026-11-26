@@ -1431,6 +1431,19 @@ OT Remote Access|MFA enforced but user not enrolled|pam_google_authenticator fai
 OT Remote Access|Limit where a vendor may log in from (sshd)|AllowUsers USER@JUMP-HOST-IP
 OT Remote Access|Why record/monitor vendor sessions?|Accountability and detection – review what was done during the window
 OT Remote Access|Common remote-access mistake in OT|Port-forwarding RDP/VNC/SSH from the internet straight to an HMI or EWS
+Exam Strategy|Network+ N10-009 format|Max. 90 questions (MCQ + performance-based), 90 minutes, pass 720 on a 100–900 scale
+Exam Strategy|Security+ SY0-701 format|Max. 90 questions (MCQ + performance-based), 90 minutes, pass 750 on a 100–900 scale
+Exam Strategy|What is a performance-based question (PBQ)?|A hands-on task (configure, drag-and-drop, analyse a log) – practise them with the labs
+Exam Strategy|PBQ time tip|Flag long PBQs, answer the multiple-choice items first, then return – do not let one PBQ eat the clock
+Exam Strategy|"Choose TWO" questions|All chosen options must be right – no partial credit is assumed; read each option against the scenario
+Exam Strategy|Key words to spot in a stem|FIRST, BEST, MOST, LEAST, NEXT – the answer can be a correct action that is still not the best one
+Exam Strategy|Eliminate distractors|Strike options that are wrong for the scenario's layer, role or phase before choosing between the rest
+Exam Strategy|GIAC exams (GICSP, GRID) – book policy|Open book with printed notes; build a tabbed index of your notes before the exam
+Exam Strategy|Why build your own index for a GIAC exam?|Time is limited – you must find a fact in your printed notes in seconds
+Exam Strategy|How should you use mock exam results?|Review every missed question's explanation and practise the weakest objectives – not just retake the mock
+Exam Strategy|When are you "ready to book"? (academy rule of thumb)|Consistently ≥80% on fresh mocks and the mapped labs done – a study aid, not a guarantee
+Exam Strategy|Spaced practice|Short daily sessions beat cramming – revisit missed questions after a few days
+Exam Strategy|Verify the exam version before booking|Objectives change between versions (e.g. CySA+ CS0-003 → CS0-004) – check the vendor site
 `;
 
 export const BUILTIN_CARDS: FlashCard[] = RAW.trim()
