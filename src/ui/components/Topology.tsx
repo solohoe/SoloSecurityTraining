@@ -4,6 +4,7 @@ import { isValidIp, maskToPrefix, prefixToMask } from '../../engine/ip';
 import { createRng, randomSeed } from '../../engine/rng';
 import type { Device, DeviceKind, Topology as Topo } from '../../engine/types';
 import { channels, stpBlocked, vlansInUse } from '../../engine/l2';
+import { addrs6 } from '../../engine/ipv6';
 import { Modal } from './common';
 
 export interface TopoChange {
@@ -183,7 +184,7 @@ export function Topology({ topo, onChange, sandbox, hideDetails, consoleDevices,
               <Icon kind={d.kind} sel={sel === d.id} />
               <text className="node-label" y={d.kind === 'server' ? 38 : 34} textAnchor="middle">{d.hostname}</text>
               {!hideDetails && d.kind !== 'switch' && (
-                <text className="node-sub" y={d.kind === 'server' ? 51 : 47} textAnchor="middle">{d.kind === 'router' ? `${d.ifaces.filter((i) => i.ip).length} L3 ifaces` : `${d.ics ? d.ics.role.toUpperCase() + ' · ' : ''}${ip ? `${ip.ip}/${ip.prefix}` : 'no IP'}`}</text>
+                <text className="node-sub" y={d.kind === 'server' ? 51 : 47} textAnchor="middle">{d.kind === 'router' ? `${d.ifaces.filter((i) => i.ip || i.v6?.length).length} L3 ifaces` : `${d.ics ? d.ics.role.toUpperCase() + ' · ' : ''}${ip ? `${ip.ip}/${ip.prefix}` : (() => { const g = d.ifaces.flatMap((i) => addrs6(topo, d, i)).find((a) => a.scope === 'global'); return g ? `${g.addr}/${g.prefix}` : 'no IP'; })()}`}</text>
               )}
             </g>
           );

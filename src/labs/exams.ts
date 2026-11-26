@@ -55,7 +55,7 @@ export const EXAMS: ExamDef[] = [
     sections: [
       { area: 'Switching', pool: ['NET-013', 'ADV-007', 'ADV-008', 'ADV-006'] },
       { area: 'Routing', pool: ['ADV-002', 'NET-010', 'ADV-003'] },
-      { area: 'IPv6', pool: ['ADV-004', 'ADV-005'] },
+      { area: 'IPv6', pool: ['ADV-004', 'ADV-005', 'ADV-016', 'ADV-017', 'ADV-018'] },
       { area: 'Services & security', pool: ['ADV-011', 'ADV-009', 'ADV-013', 'NET-017', 'NET-021'] },
       { area: 'Troubleshooting', pool: ['ADV-012', 'NET-020', 'ADV-010'] },
     ],

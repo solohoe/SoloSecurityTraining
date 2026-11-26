@@ -1,6 +1,6 @@
 import type { DeliveryResult, Device, Topology } from '../engine/types';
 
-export type IosMode = 'exec' | 'priv' | 'config' | 'if' | 'vlan' | 'acl' | 'dhcp' | 'router' | 'isakmp' | 'tset' | 'cmap' | 'ospf6';
+export type IosMode = 'exec' | 'priv' | 'config' | 'if' | 'vlan' | 'acl' | 'dhcp' | 'router' | 'isakmp' | 'tset' | 'cmap' | 'ospf6' | 'acl6' | 'dhcp6';
 
 export interface CliSession {
   deviceId: string;

@@ -88,7 +88,11 @@ Build output is one self-contained file: `dist/index.html`.
     (`sec3.ts`, `sshProbe` = real SSH login attempt on a clone), ICS-016 (`ics4.ts`, fictional advisory/vendor).
     Linux: account expiry (`LinuxUser.expires`), AllowUsers USER@HOST. Wrong-approach tests: `tests/l2sec.test.ts`,
     `tests/phase9.test.ts`.
-- 140 functional labs (all), 14 practical exams. 678 tests passing.
+  - Phase 10 (0.15.0): IPv6 completion – `src/engine/acl6.ts` (IPv6 ACLs, ND through inbound filters),
+    `src/engine/dhcp6.ts` (DHCPv6 + relay), `connect6`/`traceroute6` in ipv6.ts, IOS commands in `src/cli/ios6.ts`
+    (modes `acl6`, `dhcp6`), host commands in `src/cli/host6.ts`. Labs ADV-016/017/018 in `ipv6b.ts`;
+    wrong-approach tests in `tests/ipv6x.test.ts`.
+- 143 functional labs (all), 14 practical exams. 692 tests passing.
 
 ## Remaining
 - The planned curriculum is complete. Ask the owner before starting anything new.
@@ -96,7 +100,7 @@ Build output is one self-contained file: `dist/index.html`.
 ## After every phase (always)
 1. Full tests pass, tsc is clean, `npx vite build` succeeds.
 2. Do a browser check of a couple of the new labs (open dist/index.html, solve a lab, check the console for errors).
-3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.15.0), and
+3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.16.0), and
    `IMPLEMENTATION_CHECKLIST.md`.
 4. Report to the owner:
    - what was completed and what is functional

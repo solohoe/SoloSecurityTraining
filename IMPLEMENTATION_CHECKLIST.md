@@ -38,7 +38,15 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [x] Part C: ADV-004, 005 (IPv6), ADV-012 (loss/latency), ADV-013 (VPN), ADV-014 (design), ADV-015 (capstone)
 - [x] Part C: sandbox fault injection / generated challenges (baseline-checked repair, hints, reveal)
 - [x] Part C: PXN-001 Network engineer practical exam (multi-lab, timed, results + recommendations)
-- [~] IPv6 traceroute, IPv6 ACLs, DHCPv6 – planned (clear messages in the CLI)
+- [x] IPv6 traceroute, IPv6 ACLs, DHCPv6 (Phase 10)
+
+## Phase 10 (0.15.0)
+- [x] IPv6 ACLs with ND behaviour, traffic-filter, counters
+- [x] DHCPv6 stateless/stateful/relay, RA M/O/A flags, Linux + Windows clients
+- [x] IPv6 TCP/UDP services (nc -6, curl -g) and traceroute (Linux/Windows/IOS)
+- [x] ADV-016 DHCPv6, ADV-017 IPv6 ACLs, ADV-018 IPv6 troubleshooting with traceroute
+- [x] 42 flashcards, 6 command-library entries, objective map + PXN-001 pool
+- [ ] Not simulated: IPv6 NAT, DAD, prefix delegation, RA Guard / DHCPv6 Guard, ufw for IPv6
 
 ## Phase 9 (0.14.0)
 - [x] Layer 2 security engine: port security, DHCP snooping + bindings, DAI + static bindings, CAM overflow, rogue DHCP / ARP spoof / MAC flood attackers
@@ -59,7 +67,7 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [ ] CySA+ objective-level wording for CS0-004 (needs the final official objectives document)
 
 ## Phase 1
-- [x] 140-lab curriculum catalog (planned labs clearly marked)
+- [x] 143-lab curriculum catalog (planned labs clearly marked)
 - [x] Master lab checklist (all columns, filters, module & total %, status legend, self-reported distinction)
 - [x] Persistent progress (IndexedDB, autosave, refresh-safe)
 - [x] Unlimited replay: start / resume / restart / repeat original / randomized / timed / untimed / challenge / exam / history / previous solutions

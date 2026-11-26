@@ -46,6 +46,15 @@ export interface Iface {
   v6enable?: boolean; // routers: "ipv6 enable" (link-local only)
   ospf6?: { pid: number; area: number }; // routers: "ipv6 ospf <pid> area <a>"
   slaac?: boolean; // hosts: accept router advertisements (default true)
+  // IPv6 completion (Phase 10)
+  acl6In?: string; // routers: ipv6 traffic-filter NAME in
+  acl6Out?: string; // routers: ipv6 traffic-filter NAME out
+  dhcp6Server?: string; // routers: ipv6 dhcp server POOL
+  dhcp6Relay?: string[]; // routers: ipv6 dhcp relay destination ADDR
+  ndManaged?: boolean; // routers: ipv6 nd managed-config-flag (RA M flag)
+  ndOther?: boolean; // routers: ipv6 nd other-config-flag (RA O flag)
+  ndNoAuto?: string[]; // routers: ipv6 nd prefix (default | X::/64) no-autoconfig – clears the A flag
+  dhcp6?: { addr?: string; dns?: string; domain?: string; server?: string }; // hosts: what DHCPv6 handed out
   standby?: { group: number; ip?: string; priority: number; preempt: boolean; track?: { iface: string; dec: number }; state?: 'active' | 'standby' | 'listen' };
 }
 
@@ -181,6 +190,9 @@ export interface Device {
   v6routes?: { net: string; prefix: number; nextHop?: string; iface?: string }[]; // ipv6 route / ip -6 route
   ospf6?: { pid: number; routerId?: string; defaultOriginate?: boolean }; // routers: ipv6 router ospf <pid>
   gw6?: { ip: string; iface?: string }; // hosts: static IPv6 default gateway
+  acls6?: import('./acl6').Acl6[]; // routers: IPv6 access lists
+  dhcp6Srv?: { pools: { name: string; prefix?: { net: string; len: number }; dns?: string; domain?: string }[]; bindings: { mac: string; addr: string; pool: string; host: string }[] }; // routers: DHCPv6 server
+  dns6?: string; // hosts: IPv6 DNS server (from DHCPv6 or configured)
   l2sec?: import('./l2sec').SwitchL2Sec; // switches: DHCP snooping / DAI
   attack?: import('./l2sec').Attack; // simulated attacker behaviour (rogue DHCP, ARP spoofing, MAC flooding)
   edr?: { isolated: boolean; allow?: string[] }; // Phase 6: EDR agent – isolation is enforced by the network engine

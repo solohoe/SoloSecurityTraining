@@ -1,4 +1,4 @@
-// The 140-lab core curriculum (138 domain labs + 2 final capstones) (cybersecurity focus; the former Cloud/Azure module was removed). Compact pipe-delimited rows keep this easy to edit/extend:
+// The 143-lab core curriculum (141 domain labs + 2 final capstones) (cybersecurity focus; the former Cloud/Azure module was removed). Compact pipe-delimited rows keep this easy to edit/extend:
 // ID | Title | Difficulty(B/I/A/E) | minutes | Env(s=browser sim, v=real VM, c=real container, x=external guided) | certs | prereqs | objectives (;-separated)
 // Labs listed in FUNCTIONAL_IDS are implemented; everything else is clearly marked "planned".
 
@@ -26,11 +26,12 @@ export const ROADMAP: { phase: number; title: string; cert: string }[] = [
   { phase: 6, title: 'SOC Operations and Incident Response', cert: 'CySA+' },
   { phase: 7, title: 'ICS/OT defence (ICS-012 – ICS-015) and final capstones', cert: 'GRID' },
   { phase: 9, title: 'Labs for exam-objective gaps: Layer 2 attacks (NET-021), vendor compliance audit (SEC-021), ICS threat intelligence (ICS-016)', cert: 'Network+ / Security+ / GRID' },
+  { phase: 10, title: 'IPv6 completion: DHCPv6 (ADV-016), IPv6 ACLs (ADV-017), IPv6 troubleshooting with traceroute (ADV-018)', cert: 'Network+' },
 ];
 
-const PHASE_OVERRIDE: Record<string, number> = { 'ICS-012': 7, 'ICS-013': 7, 'ICS-014': 7, 'ICS-015': 7, 'NET-021': 9, 'SEC-021': 9, 'ICS-016': 9 };
+const PHASE_OVERRIDE: Record<string, number> = { 'ICS-012': 7, 'ICS-013': 7, 'ICS-014': 7, 'ICS-015': 7, 'NET-021': 9, 'SEC-021': 9, 'ICS-016': 9, 'ADV-016': 10, 'ADV-017': 10, 'ADV-018': 10 };
 
-export const FUNCTIONAL_IDS = [...Array.from({ length: 21 }, (_, i) => `NET-${String(i + 1).padStart(3, '0')}`), 'ADV-001', 'ADV-002', 'ADV-003', 'ADV-004', 'ADV-005', 'ADV-006', 'ADV-007', 'ADV-008', 'ADV-009', 'ADV-010', 'ADV-011', 'ADV-012', 'ADV-013', 'ADV-014', 'ADV-015', ...Array.from({ length: 15 }, (_, i) => `LNX-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `WIN-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 21 }, (_, i) => `SEC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `SOC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `ETH-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 16 }, (_, i) => `ICS-${String(i + 1).padStart(3, '0')}`), 'CAP-001', 'CAP-002'];
+export const FUNCTIONAL_IDS = [...Array.from({ length: 21 }, (_, i) => `NET-${String(i + 1).padStart(3, '0')}`), 'ADV-001', 'ADV-002', 'ADV-003', 'ADV-004', 'ADV-005', 'ADV-006', 'ADV-007', 'ADV-008', 'ADV-009', 'ADV-010', 'ADV-011', 'ADV-012', 'ADV-013', 'ADV-014', 'ADV-015', 'ADV-016', 'ADV-017', 'ADV-018', ...Array.from({ length: 15 }, (_, i) => `LNX-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `WIN-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 21 }, (_, i) => `SEC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `SOC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `ETH-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 16 }, (_, i) => `ICS-${String(i + 1).padStart(3, '0')}`), 'CAP-001', 'CAP-002'];
 
 const ROWS = `
 NET-001|Connect two computers|B|20|s|NETP||Cable two hosts with a crossover-equivalent link;Assign IPv4 addresses in a common subnet;Verify Layer 3 connectivity with ping
@@ -69,6 +70,9 @@ ADV-012|Diagnose packet loss and latency|A|45|s|NETP;CYSA|NET-010|Measure loss a
 ADV-013|Simulated site-to-site VPN|A|50|s|NETP;SECP|NET-017|Configure IKE/IPsec parameters;Define interesting traffic;Verify the tunnel
 ADV-014|Design a segmented enterprise network|A|60|s|NETP;SECP|NET-014;ADV-009|Produce a VLAN and addressing design;Apply segmentation policy;Justify design decisions
 ADV-015|Advanced enterprise networking challenge|E|90|s|NETP|ADV-002;ADV-010;ADV-014|Build and troubleshoot a multi-site enterprise;Validate redundancy;Document the result
+ADV-016|Configure DHCPv6 (stateless and stateful)|I|40|s|NETP|ADV-004;NET-015|Explain the RA A, M and O flags;Configure stateless and stateful DHCPv6 pools (and a relay);Verify client addressing and DNS on Linux and Windows
+ADV-017|Secure IPv6 traffic with ACLs|I|40|s|NETP;SECP|ADV-005;ADV-009|Write named IPv6 ACLs with prefixes and ports;Apply them with ipv6 traffic-filter in the right place;Keep Neighbor Discovery working and verify allowed and blocked flows
+ADV-018|IPv6 troubleshooting with traceroute|A|45|s|NETP|ADV-005;NET-010|Use traceroute -6 to find where an IPv6 path breaks;Diagnose routes, next hops, interfaces, filters and return paths;Fix multiple faults and verify end to end
 LNX-001|Navigate the Linux filesystem|B|25|s|SECP|NET-001|Use pwd, ls, cd;Understand the FHS;Use absolute and relative paths
 LNX-002|Manage files and directories|B|30|s|SECP|LNX-001|Create, copy, move and remove files;Use globbing;Find files
 LNX-003|Manage users and groups|B|30|s|SECP|LNX-002|Create users and groups;Manage memberships;Inspect /etc/passwd and /etc/group

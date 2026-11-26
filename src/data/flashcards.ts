@@ -1286,6 +1286,48 @@ ICS Threat Intel|First step with an ICS advisory|Exposure: match affected produc
 ICS Threat Intel|Operationalising an advisory (4 steps)|1 exposure from the inventory, 2 load refanged IOCs into tooling, 3 retro-hunt historical data, 4 hunt the TTPs
 ICS Threat Intel|Sources of ICS threat intelligence|National CERT/CISA ICS advisories, sector ISACs (e.g. E-ISAC, WaterISAC), vendor PSIRT advisories, commercial OT intel providers
 ICS Threat Intel|Strategic vs operational vs tactical intel|Strategic: trends for leadership; operational: campaigns and actor capabilities; tactical: IOCs and TTPs for defenders
+IPv6 Services|RA flag A (autonomous)|Per prefix: hosts may build a SLAAC address from it. Cleared with ipv6 nd prefix X::/64 no-autoconfig
+IPv6 Services|RA flag M (managed)|Hosts get their ADDRESSES from stateful DHCPv6 – ipv6 nd managed-config-flag
+IPv6 Services|RA flag O (other)|Hosts get OTHER settings (DNS, domain) from DHCPv6 – ipv6 nd other-config-flag
+IPv6 Services|RA flag L (on-link)|The prefix is on this link: hosts reach it directly, without the router
+IPv6 Services|Where does an IPv6 host get its default gateway?|Always from Router Advertisements (the router's link-local address) – DHCPv6 has no gateway option
+IPv6 Services|SLAAC + stateless DHCPv6 flags|A=1, M=0, O=1 – addresses from SLAAC, DNS from DHCPv6
+IPv6 Services|Stateful DHCPv6 flags|M=1 and A=0 for the prefix (otherwise hosts also build a SLAAC address)
+IPv6 Services|DHCPv6 ports|Client UDP 546, server/relay UDP 547
+IPv6 Services|DHCPv6 multicast address|ff02::1:2 (All_DHCP_Relay_Agents_and_Servers) – link-scoped, so a remote server needs a relay
+IPv6 Services|DHCPv6 stateful exchange (4 messages)|Solicit → Advertise → Request → Reply (SARR)
+IPv6 Services|DHCPv6 stateless exchange|Information-Request → Reply
+IPv6 Services|IOS: stateless DHCPv6 pool|ipv6 dhcp pool NAME / dns-server ADDR / domain-name D – no address prefix; interface: ipv6 dhcp server NAME + ipv6 nd other-config-flag
+IPv6 Services|IOS: stateful DHCPv6 pool|ipv6 dhcp pool NAME / address prefix X::/64 / dns-server ADDR; interface: ipv6 dhcp server NAME + ipv6 nd managed-config-flag
+IPv6 Services|IOS: DHCPv6 relay|interface IF / ipv6 dhcp relay destination SERVER-ADDR
+IPv6 Services|DHCPv6 NoAddrsAvail|The server has no address prefix for the client (stateless-only pool) or the pool is exhausted
+IPv6 Services|How does DHCPv6 identify a client?|By its DUID (DHCP Unique Identifier), not by the MAC address
+IPv6 Services|Linux: stateful vs stateless DHCPv6 client|sudo dhclient -6 eth0 (address) vs sudo dhclient -6 -S eth0 (options only)
+IPv6 Services|Windows: renew DHCPv6|ipconfig /renew6 (follows the RA M/O flags); ipconfig /release6
+IPv6 Services|Show DHCPv6 leases on IOS|show ipv6 dhcp binding (and show ipv6 dhcp pool, show ipv6 dhcp interface)
+IPv6 Services|SLAAC vs DHCPv6 – who tracks the addresses?|SLAAC: nobody (hosts pick); stateful DHCPv6: the server keeps bindings – useful for audit and IPAM
+IPv6 Security|IPv6 ACL on IOS – named or numbered?|Always named: ipv6 access-list NAME
+IPv6 Security|Apply an IPv6 ACL to an interface|ipv6 traffic-filter NAME in|out (not ip access-group)
+IPv6 Security|Address syntax in IPv6 ACLs|any, host ADDR or PREFIX/LEN – no wildcard masks
+IPv6 Security|Implicit entries at the end of every IPv6 ACL|permit icmp any any nd-na; permit icmp any any nd-ns; deny ipv6 any any
+IPv6 Security|Why can an explicit "deny ipv6 any any" break IPv6?|It matches Neighbor Discovery before the implicit nd-na/nd-ns permits – hosts can no longer resolve the router
+IPv6 Security|Fix for an ACL that must log drops|Add permit icmp any any nd-na and permit icmp any any nd-ns above deny ipv6 any any log
+IPv6 Security|Insert / remove an IPv6 ACL entry|sequence 15 permit …  /  no sequence 15
+IPv6 Security|Show IPv6 ACL hits|show ipv6 access-list [NAME] – match counters per entry
+IPv6 Security|Is an IOS IPv6 ACL stateful?|No – return traffic must be permitted wherever it is filtered (or filter only where the requests enter)
+IPv6 Security|ICMPv6 types that must not be blocked blindly|Neighbor Solicitation/Advertisement, Router Solicitation/Advertisement, Packet Too Big (PMTUD), Time Exceeded
+IPv6 Security|Why must Packet Too Big pass?|IPv6 routers do not fragment; path MTU discovery depends on ICMPv6 Packet Too Big
+IPv6 Security|RA Guard|Switch feature that drops Router Advertisements from host ports – stops rogue routers
+IPv6 Security|DHCPv6 Guard|Switch feature that drops DHCPv6 server messages from untrusted ports (the IPv6 counterpart of DHCP snooping)
+IPv6 Troubleshooting|traceroute -6 on Linux sends…|UDP probes to ports 33434 and up with hop limit 1, 2, 3 …
+IPv6 Troubleshooting|tracert -6 on Windows sends…|ICMPv6 echo requests with increasing hop limit
+IPv6 Troubleshooting|IOS IPv6 traceroute|traceroute ipv6 ADDR (or traceroute ADDR)
+IPv6 Troubleshooting|What answers each traceroute hop?|The router where the hop limit hits 0 sends ICMPv6 Time Exceeded from the interface the probe arrived on
+IPv6 Troubleshooting|traceroute shows "* * *" from hop N|Probes are dropped (no route, ACL, interface down, IPv6 routing off) – or the replies cannot get back
+IPv6 Troubleshooting|IOS router forwards no IPv6 at all|ipv6 unicast-routing is missing (it then behaves like an IPv6 host)
+IPv6 Troubleshooting|"Neighbour discovery got no Neighbor Advertisement"|Wrong next hop (nothing owns it), interface down, or an ACL blocking ND
+IPv6 Troubleshooting|Check order on the last answering router|show ipv6 interface brief → show ipv6 route → ipv6 unicast-routing → show ipv6 interface (filters) → return route
+IPv6 Troubleshooting|Linux: show IPv6 routes and default gateway|ip -6 route (default via fe80::… = from RA)
 `;
 
 export const BUILTIN_CARDS: FlashCard[] = RAW.trim()

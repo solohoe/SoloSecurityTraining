@@ -6,6 +6,7 @@ import { ifaceCounters } from '../engine/linkq';
 import { apipa, dhcpRelease, dhcpRequest, dnsLookup } from '../engine/services';
 import type { Device, Frame, Service } from '../engine/types';
 import type { CliCtx } from './types';
+import { curl6, linuxDhclient6, looksV6, nc6, windowsRelease6, windowsRenew6 } from './host6';
 
 export const KNOWN_SERVICES: Record<string, Omit<Service, 'running'>> = {
   nginx: { name: 'nginx', proto: 'tcp', port: 80 },
@@ -126,6 +127,7 @@ export function linuxExtra(ctx: CliCtx, cmd: string, args: string[], sudo: boole
   switch (cmd) {
     case 'dhclient': {
       if (!sudo) return needRoot('dhclient');
+      if (args.includes('-6')) return linuxDhclient6(ctx, args.filter((a) => a !== '-6'));
       const release = args.includes('-r');
       const ifn = args.filter((a) => !a.startsWith('-'))[0] ?? dev.ifaces[0].name;
       const i = getIface(dev, ifn);
@@ -152,7 +154,7 @@ export function linuxExtra(ctx: CliCtx, cmd: string, args: string[], sudo: boole
         ctx.changed = true;
         return '';
       }
-      if (!args[0] || args[0] === 'status') return `Global\n       Protocols: +LLMNR -mDNS -DNSOverTLS\nLink 2 (${dev.ifaces[0].name})\n    Current Scopes: DNS\n       DNS Servers: ${dev.dns ?? '(none)'}`;
+      if (!args[0] || args[0] === 'status') return `Global\n       Protocols: +LLMNR -mDNS -DNSOverTLS\nLink 2 (${dev.ifaces[0].name})\n    Current Scopes: DNS\n       DNS Servers: ${[dev.dns, dev.dns6].filter(Boolean).join(' ') || '(none)'}${dev.ifaces[0].dhcp6?.domain ? `\n        DNS Domain: ${dev.ifaces[0].dhcp6.domain}` : ''}`;
       return 'resolvectl: supported here: status | dns IFACE [SERVER]';
     }
     case 'cat': {
@@ -183,12 +185,16 @@ export function linuxExtra(ctx: CliCtx, cmd: string, args: string[], sudo: boole
       const ci = args.indexOf('--cacert');
       const url = args.filter((a, i) => !a.startsWith('-') && (ci < 0 || i !== ci + 1)).pop();
       if (!url) return 'curl: try \'curl --help\' for more information';
+      const v6 = curl6(ctx, url);
+      if (v6 !== undefined) return v6;
       return httpGet(ctx, url, false, { insecure: args.includes('-k') || args.includes('--insecure'), caFile: ci >= 0 ? args[ci + 1] : undefined });
     }
     case 'nc': {
       const nums = args.filter((a) => !a.startsWith('-'));
       const [host, port] = nums;
       if (!host || !port) return 'usage: nc -zv HOST PORT';
+      if (looksV6(host)) return nc6(ctx, host, Number(port), args.some((a) => /^-[a-z]*u/.test(a)));
+      if (args.includes('-6')) return `nc: getaddrinfo for host "${host}" port ${port}: Address family for hostname not supported`;
       const res = resolveName(ctx, host);
       if ('err' in res) return `nc: getaddrinfo for host "${host}" port ${port}: Name or service not known`;
       const udp = args.some((a) => a.includes('u'));
@@ -354,6 +360,8 @@ export function windowsExtra(ctx: CliCtx, cmd: string, args: string[]): string |
   const low = args.map((a) => a.toLowerCase());
   switch (cmd) {
     case 'ipconfig': {
+      if (low[0] === '/renew6') return windowsRenew6(ctx);
+      if (low[0] === '/release6') return windowsRelease6(ctx);
       if (low[0] === '/release') {
         const i = dev.ifaces[0];
         dhcpRelease(ctx.topo, dev.id, i.name);

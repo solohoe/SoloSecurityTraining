@@ -1,6 +1,6 @@
 # Cyber Training Academy
 
-A personal, hands-on cybersecurity and networking training platform: a 140-lab curriculum catalog, a
+A personal, hands-on cybersecurity and networking training platform: a 143-lab curriculum catalog, a
 state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
 timers, attempt history, mastery tracking and spaced review.
 
@@ -21,6 +21,9 @@ timers, attempt history, mastery tracking and spaced review.
 > ARP spoofing, MAC flooding vs DHCP snooping, Dynamic ARP Inspection and port security; Network+ 4.2),
 > SEC-021 compliance audit of third-party vendor access (Security+ 5.3 / 5.4) and ICS-016 applying ICS threat
 > intelligence (GRID) – for 140 functional labs.
+> **Phase 10 (0.15.0):** IPv6 completion – IPv6 ACLs, DHCPv6 (stateless, stateful, relay), IPv6 TCP/UDP services
+> and traceroute in the engine, with three labs: ADV-016 DHCPv6, ADV-017 IPv6 ACLs, ADV-018 IPv6
+> troubleshooting with traceroute – 143 functional labs.
 >
 > **Ethics note:** the ethical-hacking labs are authorized assessments against isolated, in-scope training
 > hosts. The tools are defensive/assessment-oriented (discovery, scanning, finding, scoring, remediation,
@@ -32,7 +35,7 @@ timers, attempt history, mastery tracking and spaced review.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 678 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
+npm test           # 692 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -51,7 +54,8 @@ src/
     acl.ts, services.ts, l2.ts, l3proto.ts   ACLs, DHCP/DNS, STP/EtherChannel, OSPF/HSRP
     linkq.ts       Speed/duplex negotiation, damaged cables, loss/latency, interface counters
     vpn.ts         IKEv1 / IPsec crypto-map tunnels
-    ipv6.ts        IPv6 addressing (EUI-64, link-local, SLAAC), NDP, static routes, OSPFv3, delivery
+    ipv6.ts        IPv6 addressing (EUI-64, link-local, SLAAC), NDP, static routes, OSPFv3, delivery,
+                   connect6 (TCP/UDP), traceroute6; acl6.ts IPv6 ACLs; dhcp6.ts DHCPv6 server/relay/client
     faults.ts      Sandbox fault injection against a reachability baseline
   os/linux/      Simulated Linux OS: virtual filesystem with Unix permissions, users/groups, sudoers,
                  systemd units, processes, journal/auth.log, cron, sshd, netplan, and a bash-subset shell
@@ -135,10 +139,17 @@ added latency, CRC/runts/late-collision counters, `show interfaces`, `ethtool`);
 site-to-site VPN (ISAKMP policies, pre-shared keys, transform sets, mirrored crypto ACLs, NAT exemption,
 UDP 500 reachability, encaps/decaps counters); IPv6 (global/EUI-64/link-local addresses, SLAAC from router
 advertisements, NDP over the L2 domain, static routes, OSPFv3 with router-ID rules and default origination,
-dual stack, Linux `ip -6`/`ping -6`, Windows `ipconfig`/`netsh interface ipv6`).
+dual stack, Linux `ip -6`/`ping -6`, Windows `ipconfig`/`netsh interface ipv6`); Phase 10 adds IPv6 ACLs
+(named `ipv6 access-list`, sequence numbers, `eq`/`range` ports, ICMPv6 types, the implicit nd-na/nd-ns
+permits before the implicit deny – so an explicit `deny ipv6 any any` really breaks Neighbor Discovery –
+applied with `ipv6 traffic-filter`, match counters), DHCPv6 (stateless and stateful pools, relay, RA M/O
+flags and `no-autoconfig`, `dhclient -6 [-S]`, `ipconfig /renew6`), TCP/UDP services over IPv6
+(`nc -6`, `curl -g http://[ADDR]/`) and IPv6 traceroute (`traceroute -6`, `tracert -6`, `traceroute ipv6`).
 Simplifications: OSPF/STP/IKE converge instantly (no timers), one best path (no ECMP), inter-area SPF is
-computed on the whole graph; no IKEv2/NAT-T/DPD; IPv6 has no ACLs/NAT/DHCPv6/DAD/traceroute, and SLAAC uses
-EUI-64 on every OS (real Windows randomizes). Not yet: SVIs, TLS.
+computed on the whole graph; no IKEv2/NAT-T/DPD; IPv6 has no NAT/DAD/prefix delegation/RA Guard/DHCPv6 Guard,
+IPv6 ACLs are not reflexive and have no `established`, DHCPv6 has no lease timers, a SLAAC address disappears
+as soon as the A flag is cleared, host firewalls (ufw) filter IPv4 only, and SLAAC uses EUI-64 on every OS
+(real Windows randomizes). Not yet: SVIs, TLS.
 
 Linux hosts (Phase 3) run a simulated Ubuntu-like OS: files and directories with owner/group/mode
 (incl. setuid/setgid/sticky, umask), users/groups/shadow state (useradd/usermod/userdel/passwd/chage),

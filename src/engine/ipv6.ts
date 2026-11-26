@@ -1,13 +1,16 @@
 // IPv6: addressing (global, EUI-64, link-local, SLAAC), neighbour discovery over the layer-2 domain,
 // static routes, OSPFv3 and packet delivery.
-// Simplifications: no DHCPv6, no privacy/temporary addresses, no DAD timers (duplicates are reported
-// by validators instead), no IPv6 ACLs/NAT, no extension headers; every router advertising a /64 with
-// ipv6 unicast-routing enabled sends RAs (no "ipv6 nd ra suppress").
+// Phase 10 adds IPv6 ACLs (acl6.ts), DHCPv6 (dhcp6.ts), RA M/O flags and no-autoconfig, TCP/UDP services
+// over IPv6 (connect6) and traceroute (traceroute6).
+// Simplifications: no privacy/temporary addresses, no DAD timers (duplicates are reported by validators
+// instead), no NAT64/NPTv6, no extension headers; every router advertising a /64 with ipv6 unicast-routing
+// enabled sends RAs (no "ipv6 nd ra suppress"); host firewalls (ufw) filter IPv4 only.
 
 import { memo } from './l2';
 import { broadcastDomain, getDevice, getIface, operUp } from './network';
 import { ipToInt } from './ip';
 import type { DeliveryResult, Device, Iface, Topology, TraceStep } from './types';
+import { ECHO6, evalAcl6, type Pkt6 } from './acl6';
 
 const FULL = (1n << 128n) - 1n;
 
@@ -87,19 +90,20 @@ export interface Addr6 {
   addr: string;
   prefix: number;
   scope: 'global' | 'link';
-  origin: 'manual' | 'eui-64' | 'slaac' | 'link-local';
+  origin: 'manual' | 'eui-64' | 'slaac' | 'link-local' | 'dhcpv6';
 }
 
 /** Routers sending router advertisements on the segment of (d, i). */
 export function raSources(t: Topology, d: Device, i: Iface) {
-  const out: { dev: Device; iface: Iface; ll: string; prefixes: { net: string; prefix: number }[] }[] = [];
+  const out: { dev: Device; iface: Iface; ll: string; managed: boolean; other: boolean; prefixes: { net: string; prefix: number; auto: boolean }[] }[] = [];
   for (const e of broadcastDomain(t, d.id, i.name)) {
     const rd = getDevice(t, e.dev);
     if (rd.kind !== 'router' || !rd.v6routing) continue;
     const ri = getIface(rd, e.iface)!;
     const ll = linkLocal(rd, ri);
     if (!ll || !ri.adminUp) continue;
-    out.push({ dev: rd, iface: ri, ll, prefixes: (ri.v6 ?? []).filter((a) => a.prefix === 64).map((a) => ({ net: net6(a.addr, 64), prefix: 64 })) });
+    const noAuto = (n: string) => (ri.ndNoAuto ?? []).some((x) => x === 'default' || norm6(x.split('/')[0]) === n);
+    out.push({ dev: rd, iface: ri, ll, managed: !!ri.ndManaged, other: !!ri.ndOther, prefixes: (ri.v6 ?? []).filter((a) => a.prefix === 64).map((a) => ({ net: net6(a.addr, 64), prefix: 64, auto: !noAuto(net6(a.addr, 64)) })) });
   }
   return out;
 }
@@ -113,10 +117,12 @@ export function addrs6(t: Topology, d: Device, i: Iface): Addr6[] {
   if (isHost(d) && i.slaac !== false && operUp(t, d.id, i.name)) {
     for (const ra of raSources(t, d, i))
       for (const p of ra.prefixes) {
+        if (!p.auto) continue; // A flag cleared: no SLAAC for this prefix
         const a = withEui(p.net, i.mac);
         if (!out.some((x) => x.addr === a)) out.push({ addr: a, prefix: 64, scope: 'global', origin: 'slaac' });
       }
   }
+  if (isHost(d) && i.dhcp6?.addr && operUp(t, d.id, i.name) && !out.some((x) => x.addr === i.dhcp6!.addr)) out.push({ addr: i.dhcp6.addr, prefix: 128, scope: 'global', origin: 'dhcpv6' });
   return out;
 }
 
@@ -171,6 +177,10 @@ export function routes6(t: Topology, d: Device): Route6[] {
       if (i && operUp(t, d.id, i) && !out.some((r) => r.prefix === 0)) out.push({ code: 'S', net: '::', prefix: 0, nextHop: norm6(d.gw6.ip), iface: i, ad: 1, metric: 1024 });
     }
     for (const i of d.ifaces) {
+      if (i.slaac === false || !operUp(t, d.id, i.name)) continue;
+      for (const ra of raSources(t, d, i)) for (const p of ra.prefixes) if (!out.some((r) => r.net === p.net && r.prefix === 64)) out.push({ code: 'C', net: p.net, prefix: 64, iface: i.name, ad: 0, metric: 256 });
+    }
+    for (const i of d.ifaces) {
       if (i.slaac === false || !operUp(t, d.id, i.name) || out.some((r) => r.prefix === 0)) continue;
       const ra = raSources(t, d, i)[0];
       if (ra) out.push({ code: 'ND', net: '::', prefix: 0, nextHop: ra.ll, iface: i.name, ad: 1, metric: 1024 });
@@ -207,21 +217,56 @@ export function source6(t: Topology, d: Device, ifn: string, dst: string): strin
   return (as.find((x) => x.scope === 'global' && in6(dst, x.addr, x.prefix)) ?? as.find((x) => x.scope === 'global') ?? as[0])?.addr;
 }
 
-export function deliver6(t: Topology, srcId: string, dstRaw: string, opts: { srcIp?: string; outIface?: string } = {}): DeliveryResult {
+export interface Deliver6Opts {
+  srcIp?: string;
+  outIface?: string;
+  pkt?: Pkt6;
+  hopLimit?: number;
+  count?: boolean; // count ACL matches (CLI only; validators work on clones)
+}
+
+const aclMsg = (d: Device, ifn: string, name: string, dir: 'in' | 'out', r: { seq?: number; implicit?: string }, what: string) =>
+  `Denied by IPv6 ACL ${name} ${dir === 'in' ? 'inbound' : 'outbound'} on ${d.hostname} ${ifn} (${r.implicit ? 'implicit "deny ipv6 any any" at the end of every IPv6 ACL' : 'sequence ' + r.seq}). ${what}.`;
+const pktWhat = (p: Pkt6, src: string, dst: string) => (p.proto === 'icmp' ? `ICMPv6 ${p.icmpType ?? ''} ${src} → ${dst}` : `${p.proto.toUpperCase()} [${src}]:${p.sport ?? 49152} → [${dst}]:${p.dport ?? '?'}${p.reply ? ' (reply)' : ''}`);
+
+/** Neighbor Discovery runs over ICMPv6, so a router's inbound IPv6 ACL can block it (explicit deny before the implicit nd permits). */
+function ndBlocked(t: Topology, from: Device, fromIf: Iface, to: Device, toIf: Iface, target: string, count: boolean): string | undefined {
+  const fromLl = linkLocal(from, fromIf) ?? '::';
+  if (to.kind === 'router' && toIf.acl6In) {
+    const r = evalAcl6(to, toIf.acl6In, fromLl, target, { proto: 'icmp', icmpType: 'nd-ns' }, count);
+    if (!r.permit) return `Neighbor Solicitation from ${from.hostname} for ${target} was dropped by IPv6 ACL ${toIf.acl6In} inbound on ${to.hostname} ${toIf.name} (sequence ${r.seq}) – an explicit deny matches ND before the implicit "permit icmp any any nd-ns". Neighbour resolution fails.`;
+  }
+  if (from.kind === 'router' && fromIf.acl6In) {
+    const r = evalAcl6(from, fromIf.acl6In, target, fromLl, { proto: 'icmp', icmpType: 'nd-na' }, count);
+    if (!r.permit) return `The Neighbor Advertisement for ${target} was dropped by IPv6 ACL ${fromIf.acl6In} inbound on ${from.hostname} ${fromIf.name} (sequence ${r.seq}) – an explicit deny matches ND before the implicit "permit icmp any any nd-na".`;
+  }
+  void t;
+  return undefined;
+}
+
+export function deliver6(t: Topology, srcId: string, dstRaw: string, opts: Deliver6Opts = {}): DeliveryResult {
   const dst = norm6(dstRaw);
+  const pkt = opts.pkt ?? ECHO6;
+  const count = !!opts.count;
   const steps: TraceStep[] = [];
   const path: string[] = [];
   const links: string[] = [];
   let cur = getDevice(t, srcId);
   let src = opts.srcIp ? norm6(opts.srcIp) : undefined;
-  let hl = 64;
+  let hl = opts.hopLimit ?? 64;
   let first = true;
-  const fail = (reason: string): DeliveryResult => {
+  let ingress: Iface | undefined;
+  const fail = (reason: string, extra: Partial<DeliveryResult> = {}): DeliveryResult => {
     steps.push({ device: cur.hostname, deviceId: cur.id, action: 'drop', detail: reason, ok: false, srcIp: src, dstIp: dst, ttl: hl });
-    return { ok: false, steps, path, reason, lastDeviceId: cur.id, srcIp: src, finalSrcIp: src, finalDst: dst, links };
+    return { ok: false, steps, path, reason, lastDeviceId: cur.id, srcIp: src, finalSrcIp: src, finalDst: dst, links, ...extra };
   };
   for (let guard = 0; guard < 40; guard++) {
     path.push(cur.id);
+    // inbound ACL (applies to transit traffic and traffic to the router itself)
+    if (!first && cur.kind === 'router' && ingress?.acl6In && src) {
+      const r = evalAcl6(cur, ingress.acl6In, src, dst, pkt, count);
+      if (!r.permit) return fail(aclMsg(cur, ingress.name, ingress.acl6In, 'in', r, pktWhat(pkt, src, dst)));
+    }
     if (owns6(t, cur, dst)) {
       steps.push({ device: cur.hostname, deviceId: cur.id, action: 'deliver', detail: `${cur.hostname} owns ${dst} and accepts the packet.`, ok: true, srcIp: src, dstIp: dst, ttl: hl });
       return { ok: true, steps, path, links, lastDeviceId: cur.id, srcIp: src, finalSrcIp: src, finalDst: dst };
@@ -230,7 +275,11 @@ export function deliver6(t: Topology, srcId: string, dstRaw: string, opts: { src
       if (cur.kind !== 'router') return fail(`${cur.hostname} received a packet for ${dst} but is an end host, so it does not forward it.`);
       if (!cur.v6routing) return fail(`${cur.hostname} does not forward IPv6: "ipv6 unicast-routing" is not enabled (an IOS router without it behaves like an IPv6 host).`);
       hl -= 1;
-      if (hl <= 0) return fail('Hop limit exceeded');
+      if (hl <= 0) {
+        const at = (ingress && (addrs6(t, cur, ingress).find((a) => a.scope === 'global') ?? addrs6(t, cur, ingress)[0])?.addr) ?? '';
+        steps.push({ device: cur.hostname, deviceId: cur.id, action: 'time-exceeded', detail: `Hop limit reached 0 at ${cur.hostname}; it returns ICMPv6 Time Exceeded from ${at}.`, ok: false, srcIp: src, dstIp: dst, ttl: hl });
+        return { ok: false, steps, path, links, reason: 'Hop limit exceeded', lastDeviceId: cur.id, ttlExpiredAt: { deviceId: cur.id, ip: at }, srcIp: src, finalSrcIp: src, finalDst: dst };
+      }
     }
     let egress: string;
     let nh: string;
@@ -247,21 +296,29 @@ export function deliver6(t: Topology, srcId: string, dstRaw: string, opts: { src
     if (!operUp(t, cur.id, egress)) return fail(`${cur.hostname} ${egress} is down.`);
     if (first && !src) src = source6(t, cur, egress, dst);
     if (!src) return fail(`${cur.hostname} has no IPv6 address on ${egress}.`);
+    const egIf = getIface(cur, egress)!;
+    if (!first && cur.kind === 'router' && egIf.acl6Out) {
+      const r = evalAcl6(cur, egIf.acl6Out, src, dst, pkt, count);
+      if (!r.permit) return fail(aclMsg(cur, egress, egIf.acl6Out, 'out', r, pktWhat(pkt, src, dst)));
+    }
     const nd = ndResolve(t, cur, egress, nh);
     if ('storm' in nd && nd.storm !== undefined) return fail(`Broadcast storm in VLAN ${nd.storm}: neighbour discovery cannot complete.`);
     if (!nd.dev) return fail(`Neighbour discovery for ${nh} on ${cur.hostname} ${egress} got no Neighbor Advertisement – nothing on that link owns the address.`);
+    const blocked = ndBlocked(t, cur, egIf, nd.dev, nd.iface!, nh, count);
+    if (blocked) return fail(blocked);
     steps.push({ device: cur.hostname, deviceId: cur.id, action: 'forward', detail: `${first ? 'Sends' : 'Routes'} to ${nh === dst ? dst + ' (on-link)' : 'next hop ' + nh} out ${egress} (NDP resolved ${nh} → ${nd.iface!.mac}).`, ok: true, srcIp: src, dstIp: dst, ttl: hl, egress });
     links.push(...(nd.links ?? []));
     cur = nd.dev;
+    ingress = nd.iface;
     first = false;
   }
   return fail('Routing loop.');
 }
 
-export function ping6(t: Topology, srcId: string, dst: string, outIface?: string) {
-  const forward = deliver6(t, srcId, dst, { outIface });
+export function ping6(t: Topology, srcId: string, dst: string, outIface?: string, count = false) {
+  const forward = deliver6(t, srcId, dst, { outIface, count });
   if (!forward.ok) return { ok: false, forward, reason: forward.reason, srcIp: forward.srcIp };
-  const back = deliver6(t, forward.lastDeviceId!, forward.finalSrcIp!, { srcIp: forward.finalDst, outIface: isLinkLocal(forward.finalSrcIp!) ? ndBackIface(t, forward) : undefined });
+  const back = deliver6(t, forward.lastDeviceId!, forward.finalSrcIp!, { srcIp: forward.finalDst, outIface: isLinkLocal(forward.finalSrcIp!) ? ndBackIface(t, forward) : undefined, pkt: { proto: 'icmp', icmpType: 'echo-reply' }, count });
   if (!back.ok) return { ok: false, forward, reply: back, srcIp: forward.srcIp, reason: `Echo request reached ${getDevice(t, forward.lastDeviceId!).hostname}, but the reply failed: ${back.reason}` };
   return { ok: true, forward, reply: back, srcIp: forward.srcIp };
 }
@@ -269,6 +326,55 @@ function ndBackIface(t: Topology, f: DeliveryResult) {
   const d = getDevice(t, f.lastDeviceId!);
   return d.ifaces.find((i) => addrs6(t, d, i).some((a) => a.addr === f.finalDst))?.name;
 }
+
+/** Is a TCP/UDP service listening on this host (IPv6 shares the host's services)? */
+function listening6(d: Device, proto: 'tcp' | 'udp', port: number): boolean {
+  if (d.sys) return d.sys.units.some((u) => u.active === 'active' && u.port === port && (u.proto ?? 'tcp') === proto) || (d.services ?? []).some((x) => x.running && x.port === port && x.proto === proto);
+  return (d.services ?? []).some((x) => x.running && x.port === port && x.proto === proto);
+}
+
+/** TCP connect / UDP request over IPv6: forward path (with ACLs), a listening service, and the reply path. */
+export function connect6(t: Topology, srcId: string, dst: string, proto: 'tcp' | 'udp', port: number, count = false) {
+  const sport = 49152 + (port % 1000);
+  const forward = deliver6(t, srcId, dst, { pkt: { proto, dport: port, sport }, count });
+  if (!forward.ok) return { ok: false, refused: false, forward, reason: forward.reason };
+  const server = getDevice(t, forward.lastDeviceId!);
+  if (!listening6(server, proto, port)) return { ok: false, refused: true, forward, server, reason: `${server.hostname} is reachable over IPv6 but nothing listens on ${proto}/${port}.` };
+  const reply = deliver6(t, server.id, forward.finalSrcIp!, { srcIp: forward.finalDst, pkt: { proto, sport: port, dport: sport, reply: true }, count });
+  if (!reply.ok) return { ok: false, refused: false, forward, reply, server, reason: `The request reached ${server.hostname}, but the reply failed: ${reply.reason}` };
+  return { ok: true, refused: false, forward, reply, server };
+}
+export const canConnect6 = (t: Topology, a: string, dst: string, proto: 'tcp' | 'udp', port: number) => connect6(JSON.parse(JSON.stringify(t)), a, dst, proto, port);
+
+export interface Trace6Hop {
+  hop: number;
+  ip?: string;
+  reached?: boolean;
+}
+/** traceroute -6: probes with increasing hop limit; each router where it expires answers with Time Exceeded. */
+export function traceroute6(t: Topology, srcId: string, dstRaw: string, probe: 'udp' | 'icmp' = 'udp', max = 30): { hops: Trace6Hop[]; reason?: string } {
+  const dst = norm6(dstRaw);
+  const hops: Trace6Hop[] = [];
+  for (let h = 1; h <= max; h++) {
+    const pkt: Pkt6 = probe === 'udp' ? { proto: 'udp', dport: 33433 + h, sport: 50000 + h } : { proto: 'icmp', icmpType: 'echo-request' };
+    const f = deliver6(t, srcId, dst, { pkt, hopLimit: h });
+    if (f.ttlExpiredAt) {
+      const back = deliver6(t, f.ttlExpiredAt.deviceId, f.finalSrcIp!, { srcIp: f.ttlExpiredAt.ip, pkt: { proto: 'icmp', icmpType: 'time-exceeded' } });
+      hops.push({ hop: h, ip: back.ok ? f.ttlExpiredAt.ip : undefined });
+      continue;
+    }
+    if (f.ok) {
+      const back = deliver6(t, f.lastDeviceId!, f.finalSrcIp!, { srcIp: f.finalDst, pkt: probe === 'udp' ? { proto: 'icmp', icmpType: 'unreachable' } : { proto: 'icmp', icmpType: 'echo-reply' } });
+      hops.push({ hop: h, ip: back.ok ? dst : undefined, reached: back.ok });
+      return { hops, reason: back.ok ? undefined : back.reason };
+    }
+    // dropped silently (ACL, no route further on …): the probe gets no answer from this hop onward
+    hops.push({ hop: h });
+    if (hops.length >= 3 && hops.slice(-3).every((x) => !x.ip)) return { hops, reason: f.reason };
+  }
+  return { hops };
+}
+
 export const canReach6 = (t: Topology, a: string, b: string) => ping6(JSON.parse(JSON.stringify(t)), a, b);
 
 // ---------------- OSPFv3 ----------------

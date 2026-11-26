@@ -37,7 +37,7 @@ Ways to build the interface ID (last 64 bits):
 Neighbour Discovery (NDP, ICMPv6) replaces ARP. There is no broadcast in IPv6.
 
 Linux: ip -6 addr, ip -6 route, ping -6 / ping ADDR%eth0 for link-local. Windows: ipconfig, ping -6.
-Simulated: SLAAC uses EUI-64 on every OS (real Windows uses random IDs by default); no DAD, no DHCPv6.`,
+Simulated: SLAAC uses EUI-64 on every OS (real Windows uses random IDs by default); no DAD. DHCPv6 is covered in ADV-016.`,
   takeaways: ['Every IPv6 interface has a link-local address; routers use it as the next hop.', 'SLAAC needs a /64 and a router that sends RAs (ipv6 unicast-routing).', 'EUI-64 = flip bit 7 of the MAC and insert FFFE in the middle.'],
   related: ['NET-005', 'ADV-005', 'NET-003'],
   generate(seed, mode) {

@@ -54,7 +54,7 @@ export const CERT_MAPS: CertMap[] = [
           o('1.5', 'Compare and contrast transmission media and transceivers', ['NET-001']),
           o('1.6', 'Compare and contrast network topologies, architectures and types', ['NET-006', 'ADV-014', 'ADV-015', 'CAP-001']),
           o('1.7', 'Given a scenario, use appropriate IPv4 network addressing', ['NET-002', 'NET-005', 'NET-004', 'ADV-003']),
-          o('1.8', 'Summarize evolving use cases for modern network environments (incl. IPv6)', ['ADV-004', 'ADV-005']),
+          o('1.8', 'Summarize evolving use cases for modern network environments (incl. IPv6)', ['ADV-004', 'ADV-005', 'ADV-016']),
         ],
       },
       {
@@ -70,7 +70,7 @@ export const CERT_MAPS: CertMap[] = [
           o('3.1', 'Explain the purpose of organizational processes and procedures', ['ADV-014', 'NET-020']),
           o('3.2', 'Given a scenario, use network monitoring technologies', ['NET-019', 'ADV-012']),
           o('3.3', 'Explain disaster recovery (DR) concepts', ['ADV-010']),
-          o('3.4', 'Given a scenario, implement IPv4 and IPv6 network services', ['NET-015', 'ADV-011', 'NET-016']),
+          o('3.4', 'Given a scenario, implement IPv4 and IPv6 network services', ['NET-015', 'ADV-011', 'NET-016', 'ADV-016']),
           o('3.5', 'Compare and contrast network access and management methods', ['ADV-013']),
         ],
       },
@@ -78,16 +78,16 @@ export const CERT_MAPS: CertMap[] = [
         id: '4.0', title: 'Network Security', weight: 14, objectives: [
           o('4.1', 'Explain the importance of basic network security concepts', ['ADV-013', 'ADV-014', 'NET-017']),
           o('4.2', 'Summarize various types of attacks and their impact to the network', ['NET-021']),
-          o('4.3', 'Given a scenario, apply network security features, defense techniques and solutions', ['NET-018', 'ADV-009', 'ADV-014', 'ADV-007', 'NET-013', 'CAP-001', 'NET-021']),
+          o('4.3', 'Given a scenario, apply network security features, defense techniques and solutions', ['NET-018', 'ADV-009', 'ADV-014', 'ADV-007', 'NET-013', 'CAP-001', 'NET-021', 'ADV-017']),
         ],
       },
       {
         id: '5.0', title: 'Network Troubleshooting', weight: 24, objectives: [
-          o('5.1', 'Explain the troubleshooting methodology', ['NET-004', 'NET-010', 'NET-020', 'ADV-015']),
+          o('5.1', 'Explain the troubleshooting methodology', ['NET-004', 'NET-010', 'NET-020', 'ADV-015', 'ADV-018']),
           o('5.2', 'Given a scenario, troubleshoot common cabling and physical interface issues', ['NET-001', 'NET-008', 'ADV-012']),
-          o('5.3', 'Given a scenario, troubleshoot common issues with network services', ['NET-014', 'NET-015', 'NET-016', 'ADV-011', 'ADV-002']),
+          o('5.3', 'Given a scenario, troubleshoot common issues with network services', ['NET-014', 'NET-015', 'NET-016', 'ADV-011', 'ADV-002', 'ADV-018']),
           o('5.4', 'Given a scenario, troubleshoot common performance issues', ['ADV-012', 'ADV-007']),
-          o('5.5', 'Given a scenario, use the appropriate tool or protocol to solve networking issues', ['NET-003', 'NET-010', 'NET-016', 'NET-019', 'LNX-006', 'WIN-003']),
+          o('5.5', 'Given a scenario, use the appropriate tool or protocol to solve networking issues', ['NET-003', 'NET-010', 'NET-016', 'NET-019', 'LNX-006', 'WIN-003', 'ADV-018']),
         ],
       },
     ],
@@ -118,7 +118,7 @@ export const CERT_MAPS: CertMap[] = [
       {
         id: '3.0', title: 'Security Architecture', weight: 18, objectives: [
           o('3.1', 'Compare and contrast security implications of different architecture models', ['ADV-014', 'SEC-007', 'CAP-001']),
-          o('3.2', 'Given a scenario, apply security principles to secure enterprise infrastructure', ['SEC-005', 'SEC-006', 'SEC-009', 'NET-017', 'ADV-013', 'LNX-013', 'WIN-010', 'CAP-001']),
+          o('3.2', 'Given a scenario, apply security principles to secure enterprise infrastructure', ['SEC-005', 'SEC-006', 'SEC-009', 'NET-017', 'ADV-013', 'LNX-013', 'WIN-010', 'CAP-001', 'ADV-017']),
           o('3.3', 'Compare and contrast concepts and strategies to protect data', ['SEC-010', 'SEC-011', 'LNX-004', 'WIN-002']),
           o('3.4', 'Explain the importance of resilience and recovery in security architecture', ['SEC-018', 'SEC-019']),
         ],
