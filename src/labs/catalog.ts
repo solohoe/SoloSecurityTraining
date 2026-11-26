@@ -1,4 +1,4 @@
-// The 149-lab core curriculum (147 domain labs + 2 final capstones) (cybersecurity focus; the former Cloud/Azure module was removed). Compact pipe-delimited rows keep this easy to edit/extend:
+// The 152-lab curriculum (150 domain labs + 2 final capstones). Compact pipe-delimited rows keep this easy to edit/extend:
 // ID | Title | Difficulty(B/I/A/E) | minutes | Env(s=browser sim, v=real VM, c=real container, x=external guided) | certs | prereqs | objectives (;-separated)
 // Labs listed in FUNCTIONAL_IDS are implemented; everything else is clearly marked "planned".
 
@@ -29,11 +29,12 @@ export const ROADMAP: { phase: number; title: string; cert: string }[] = [
   { phase: 10, title: 'IPv6 completion: DHCPv6 (ADV-016), IPv6 ACLs (ADV-017), IPv6 troubleshooting with traceroute (ADV-018)', cert: 'Network+' },
   { phase: 11, title: 'Network+ attack pack: VLAN hopping and rogue STP roots (NET-022), DHCP starvation and DNS cache poisoning (NET-023)', cert: 'Network+ / Security+' },
   { phase: 12, title: 'ICS/OT depth: DNP3 and IEC 104 analysis (ICS-017), 62443 zones and security levels (ICS-018), SIS segmentation and physical security (ICS-019), secure vendor remote access (ICS-020)', cert: 'GICSP / GRID' },
+  { phase: 14, title: 'Network+ gaps: wireless (NET-024), cloud networking (NET-025) and physical installation (NET-026)', cert: 'Network+' },
 ];
 
-const PHASE_OVERRIDE: Record<string, number> = { 'ICS-012': 7, 'ICS-013': 7, 'ICS-014': 7, 'ICS-015': 7, 'NET-021': 9, 'SEC-021': 9, 'ICS-016': 9, 'ADV-016': 10, 'ADV-017': 10, 'ADV-018': 10, 'NET-022': 11, 'NET-023': 11, 'ICS-017': 12, 'ICS-018': 12, 'ICS-019': 12, 'ICS-020': 12 };
+const PHASE_OVERRIDE: Record<string, number> = { 'ICS-012': 7, 'ICS-013': 7, 'ICS-014': 7, 'ICS-015': 7, 'NET-021': 9, 'SEC-021': 9, 'ICS-016': 9, 'ADV-016': 10, 'ADV-017': 10, 'ADV-018': 10, 'NET-022': 11, 'NET-023': 11, 'ICS-017': 12, 'ICS-018': 12, 'ICS-019': 12, 'ICS-020': 12, 'NET-024': 14, 'NET-025': 14, 'NET-026': 14 };
 
-export const FUNCTIONAL_IDS = [...Array.from({ length: 23 }, (_, i) => `NET-${String(i + 1).padStart(3, '0')}`), 'ADV-001', 'ADV-002', 'ADV-003', 'ADV-004', 'ADV-005', 'ADV-006', 'ADV-007', 'ADV-008', 'ADV-009', 'ADV-010', 'ADV-011', 'ADV-012', 'ADV-013', 'ADV-014', 'ADV-015', 'ADV-016', 'ADV-017', 'ADV-018', ...Array.from({ length: 15 }, (_, i) => `LNX-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `WIN-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 21 }, (_, i) => `SEC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `SOC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `ETH-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `ICS-${String(i + 1).padStart(3, '0')}`), 'CAP-001', 'CAP-002'];
+export const FUNCTIONAL_IDS = [...Array.from({ length: 26 }, (_, i) => `NET-${String(i + 1).padStart(3, '0')}`), 'ADV-001', 'ADV-002', 'ADV-003', 'ADV-004', 'ADV-005', 'ADV-006', 'ADV-007', 'ADV-008', 'ADV-009', 'ADV-010', 'ADV-011', 'ADV-012', 'ADV-013', 'ADV-014', 'ADV-015', 'ADV-016', 'ADV-017', 'ADV-018', ...Array.from({ length: 15 }, (_, i) => `LNX-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `WIN-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 21 }, (_, i) => `SEC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `SOC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 15 }, (_, i) => `ETH-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 20 }, (_, i) => `ICS-${String(i + 1).padStart(3, '0')}`), 'CAP-001', 'CAP-002'];
 
 const ROWS = `
 NET-001|Connect two computers|B|20|s|NETP||Cable two hosts with a crossover-equivalent link;Assign IPv4 addresses in a common subnet;Verify Layer 3 connectivity with ping
@@ -59,6 +60,9 @@ NET-020|Comprehensive network troubleshooting challenge|A|60|s|NETP|NET-010;NET-
 NET-021|Defend against Layer 2 attacks|A|50|s|NETP;SECP|NET-015;NET-012|Identify a rogue DHCP server, ARP spoofing and MAC flooding from switch and client evidence;Configure DHCP snooping and Dynamic ARP Inspection with correct trusted ports;Apply port security and verify every attack is contained while users keep working
 NET-022|Stop VLAN hopping and rogue root bridges|A|50|s|NETP;SECP|NET-013;ADV-006;NET-021|Recognise DTP switch spoofing, double tagging and a rogue STP root from switch evidence;Harden access ports (static access, nonegotiate, BPDU guard / root guard) and trunk native VLANs;Pin the root bridge and verify users still work
 NET-023|Defend against DHCP starvation and DNS cache poisoning|A|50|s|NETP;SECP|NET-021;NET-016|Recognise DHCP pool exhaustion and a poisoned DNS resolver cache;Stop starvation with port security or DHCP snooping rate limits and recover the pool;Harden the resolver (DNSSEC validation, no open recursion), flush the cache and verify
+NET-024|Configure staff and guest wireless|I|35|s|NETP|NET-012;NET-013|Choose Wi-Fi bands and channels from a survey;Configure WPA3 and VLAN mappings;Verify association, access and guest isolation
+NET-025|Build a vendor-neutral cloud network|I|45|s|NETP|NET-017;NET-018|Explain cloud models, connectivity and elasticity;Configure public ingress and private NAT egress;Apply a stateless ACL and a stateful workload policy
+NET-026|Plan a physical network installation|I|25|s|NETP|NET-001|Select an IDF and size rack power and runtime;Apply environmental requirements;Specify compliant cabling and patch-panel labels
 ADV-001|Configure OSPF|I|45|s|NETP|NET-010|Enable single-area OSPF;Verify neighbor adjacencies;Compare OSPF and static routes
 ADV-002|Troubleshoot OSPF neighbors|A|50|s|NETP|ADV-001|Diagnose area, timer and network-type mismatches;Use FRR/IOS show commands;Restore adjacency
 ADV-003|Route summarization|A|40|s|NETP|ADV-001|Calculate summary routes;Configure summarization;Verify smaller routing tables

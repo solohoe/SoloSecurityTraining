@@ -33,6 +33,9 @@ import { ICS017, ICS018, ICS019, ICS020 } from './functional/ics5';
 import { SOC001, SOC002, SOC003, SOC004, SOC005, SOC006, SOC007, SOC008, SOC009, SOC010 } from './functional/soc1';
 import { SOC011, SOC012, SOC013, SOC014, SOC015, SOC016, SOC017, SOC018, SOC019, SOC020 } from './functional/soc2';
 import { LNX009, LNX010, LNX011, LNX012, LNX013, LNX014, LNX015 } from './functional/linux2';
+import { NET024 } from './functional/netWireless';
+import { NET025 } from './functional/netCloud';
+import { NET026 } from './functional/netPhysical';
 
 export * from './catalog';
 export * from './types';
@@ -62,6 +65,9 @@ export const FUNCTIONAL: Record<string, FunctionalLab> = {
   'NET-021': NET021,
   'NET-022': NET022,
   'NET-023': NET023,
+  'NET-024': NET024,
+  'NET-025': NET025,
+  'NET-026': NET026,
   'ADV-001': ADV001,
   'ADV-002': ADV002,
   'ADV-004': ADV004,

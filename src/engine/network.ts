@@ -12,6 +12,7 @@ import { icsfwDecide, parseIcsfw, FC_NAMES } from '../os/ics/model';
 import { errDisabled, portCarries, stp, stpBlocked } from './l2';
 import { arpBlockedAt, effMode, l2secActive, pathVlan } from './l2sec';
 import { speedMismatch } from './linkq';
+import { wirelessAssociated } from './wireless';
 import { hsrpOwner, hsrpVipOf, ospfRoutes } from './l3proto';
 import { evalTunnel } from './vpn';
 import type { Rng } from './rng';
@@ -101,7 +102,7 @@ export function linkFor(topo: Topology, dev: string, iface: string): Link | unde
 
 export function peerOf(topo: Topology, dev: string, iface: string): LinkEnd | undefined {
   const l = linkFor(topo, dev, iface);
-  if (!l) return undefined;
+  if (!l || (l.wireless && !wirelessAssociated(topo, l))) return undefined;
   return l.a.dev === dev && l.a.iface === iface ? l.b : l.a;
 }
 

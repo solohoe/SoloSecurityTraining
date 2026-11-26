@@ -246,6 +246,8 @@ export interface Link {
   id: string;
   a: LinkEnd;
   b: LinkEnd;
+  /** Simulated radio link, with AP at end a and station at end b. */
+  wireless?: { controller: string; ssid: string; bands: string[]; radiusIdentity?: string };
   damaged?: boolean; // physical fault: CRC errors and packet loss until the cable is replaced
 }
 

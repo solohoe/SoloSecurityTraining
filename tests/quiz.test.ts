@@ -121,9 +121,10 @@ describe('question engine', () => {
     expect(all.readiness).toBe(100);
     const labsOnly = readiness('NETP', BANK, emptyData(), () => 'completed').find((r) => r.obj === '1.4')!;
     expect(labsOnly.readiness).toBe(50);
-    const gap = readiness('NETP', BANK, emptyData(), () => 'completed').find((r) => r.obj === '2.3')!;
-    expect(gap.labsTotal).toBe(0); // wireless is a gap: needs question evidence
-    expect(gap.readiness).toBe(null);
+    const wireless = readiness('NETP', BANK, emptyData(), (lab) => lab === 'NET-024' ? 'completed' : 'not-started')
+      .find((r) => r.obj === '2.3')!;
+    expect(wireless.labsTotal).toBe(1);
+    expect(wireless.readiness).toBe(50);
   });
 });
 

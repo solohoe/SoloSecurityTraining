@@ -98,7 +98,7 @@ Use `hard(mode)` (challenge or exam) to add extra tasks.
 ### Catalog rows (`src/labs/catalog.ts`)
 Each row is `ID|title|difficulty(B/I/A/E)|minutes|env|certs(;)|prereqs(;)|objectives(;)`. For a browser lab,
 `env` is `s`. A lab is "functional" only if its ID is in `FUNCTIONAL_IDS`, which **must list labs in catalog
-order**. `tests/labs.test.ts` asserts the total lab count (currently 149), so update that number when adding a
+order**. `tests/labs.test.ts` asserts the total lab count (currently 152), so update that number when adding a
 row.
 
 ---
@@ -122,53 +122,17 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 | 11 | 0.16.0 | DTP/VLAN hopping, native VLAN, root guard, DHCP starvation, BIND/DNSSEC; NET-022/023 |
 | 12 | 0.17.0 | IEC 104/DNP3 captures, ISA/IEC 62443 zones/SL-T, SIS keyswitch + cabinet walk-down, SSH MFA; ICS-017–020 |
 | 13 | 0.18.0 | Question Bank: 300 original MCQs (≥3 per objective), practice, missed review, timed mocks by domain weight, readiness per objective (60% questions + 40% labs) |
+| 14 | 0.19.0 | NET-024 wireless, NET-025 vendor-neutral cloud networking, NET-026 physical installation; Network+ objectives and practical exam pools, 25 flashcards |
 
-**Current totals:** 149 functional labs (every catalog row), 14 practical exams, 300 questions, about 1,440
-flashcards, and **764 passing tests**.
+**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 300 questions and **785 automated tests**.
 
 ---
 
 ## 4. Remaining phases and implementation checklist
 
-The owner agreed this roadmap on 2026-11-26. Build the phases **in order**. The next version is **0.19.0**.
+The owner agreed this roadmap on 2026-11-26. Build the phases **in order**. The next version is **0.20.0**.
 
-### Phase 14 – Network+ gaps (NEXT – start here)
-These three Network+ objectives currently have **no labs**. In `src/data/objectives.ts` they are
-`o('1.3', …)`, `o('2.3', …)` and `o('2.4', …)` with no lab list, and the tracker shows them as "gap · theory
-only".
-
-- [ ] **Wireless (N10-009 2.3)**, for example lab NET-024. Suggested engine model: access points/WLAN
-      controller as devices with SSIDs, 802.11 band/channel/width, security (WPA2/WPA3-Personal/Enterprise
-      with 802.1X/RADIUS), guest isolation, and SSID → VLAN mapping. Tasks could include:
-      - choosing non-overlapping 2.4 GHz channels (1/6/11) from a site survey with co-channel interference
-      - moving clients to 5/6 GHz
-      - replacing WPA2-PSK/TKIP with WPA3 or 802.1X
-      - isolating guests in their own VLAN
-
-      Validate the configured state, and validate client association/connectivity through the engine.
-- [ ] **Cloud concepts (1.3), vendor-neutral, NO Azure**, for example NET-025. A design/scenario lab with a
-      generic "cloud console" model: a VPC/VNet-style network with public/private subnets, internet gateway,
-      NAT gateway, security groups (stateful) vs network ACLs (stateless), and a VPN/direct-connect option.
-      Cover the service models (IaaS/PaaS/SaaS), deployment models and elasticity. Validate reachability
-      through the engine (private subnet egress via NAT, no inbound from the internet, etc.). Use generic names
-      only; no AWS/Azure/GCP branding.
-- [ ] **Physical installation (2.4)**, for example NET-026. A design/scenario lab covering:
-      - rack/power planning: U space, PDU/UPS load and runtime, redundant power
-      - environment: HVAC, hot/cold aisles, humidity, fire suppression
-      - cabling: plenum vs PVC, patch panel labelling, distance limits per media
-      - IDF/MDF placement
-
-      Validate a design file/answers against generated constraints. Every rule must be computable from the
-      seed, never by matching keywords.
-- [ ] Register each lab (see §5.3), add it to the objective map (replacing the gap), and add it to the
-      PXN-001 / PXC-NETP pools in `src/labs/exams.ts` where appropriate.
-- [ ] Wrong-approach / valid-alternative tests in `tests/phase14.test.ts`.
-- [ ] Flashcards (Wireless, Cloud Concepts, Physical Installation decks) and command-library entries for any
-      new commands.
-- [ ] More questions for 1.3 / 2.3 / 2.4 are welcome (the minimum of 3 each already exists).
-- [ ] Docs + verification (§7).
-
-### Phase 15 – Study-guide wrapper
+### Phase 15 – Study-guide wrapper (next)
 - [ ] Week-by-week study plan per cert, in the order Network+ → Security+ → GICSP → CySA+ → GRID. The plan
       combines labs, question-bank objectives and flashcard decks, uses the owner's weekly schedule from
       Settings, and tracks progress.
@@ -273,7 +237,7 @@ as `CERT-OBJ-n` in file order, so **append new questions at the end of an object
 existing IDs stable** (saved answers reference them).
 
 ### 5.5 Git
-- Work on a feature branch and commit with descriptive messages (`Phase 14 (0.19.0): …`). Don't commit secrets.
+- Work on a feature branch and commit with descriptive messages (`Phase 15 (0.20.0): …`). Don't commit secrets.
 - Commit the rebuilt `dist/index.html` together with source changes.
 
 ---
@@ -284,7 +248,7 @@ existing IDs stable** (saved answers reference them).
 npm install                                   # first time only
 npm run dev                                   # dev server, http://localhost:5173
 npx tsc --noEmit -p .                         # type check – must be clean
-npx vitest run                                # full suite – 764 tests, ~20–25 min (every lab × 200 seeds × 4 modes)
+npx vitest run                                # full suite – 785 tests, ~32 min on Windows (every lab × 200 seeds × 4 modes)
 npx vitest run tests/labs.test.ts -t "NET-02" # only some labs
 npx vitest run tests/quiz.test.ts             # question bank (fast)
 npx vite build                                # produces dist/index.html
@@ -299,7 +263,7 @@ Test suites:
 - `sync.test.ts` – cloud sync.
 - Engine/domain suites: `engine`, `linux`, `windows`, `security`, `eth`, `ics`, `ics7`, `soc`, `l2sec`,
   `ipv6x`.
-- Per-phase wrong-approach suites: `phase2*`, `phase9`, `phase11`, `phase12`.
+- Per-phase wrong-approach suites: `phase2*`, `phase9`, `phase11`, `phase12`, `phase14`.
 
 The full suite is slow. Run targeted suites while developing, and run the full suite once per phase (in the
 background is fine).
@@ -311,7 +275,7 @@ background is fine).
 2. Browser check: open `dist/index.html` (e.g. with Playwright/Chromium), solve a couple of the new labs in the
    UI, and confirm there are **no console errors**.
 3. Update `README.md` (status block + "Simulator scope (honest limits)"), `CHANGELOG.md` (new version entry,
-   next is **0.19.0**), `IMPLEMENTATION_CHECKLIST.md`, and the Status/Remaining sections of **both**
+   next is **0.20.0**), `IMPLEMENTATION_CHECKLIST.md`, and the Status/Remaining sections of **both**
    `CLAUDE.md` and this `AGENTS.md`, including the test count.
 4. Report to the owner:
    - what was completed and what is functional
@@ -323,7 +287,7 @@ background is fine).
 ---
 
 ## 8. Current features (all functional)
-- **Lab Library / Master Lab Checklist:** 149 hands-on labs across 9 modules: NET, ADV, LNX, WIN, SEC, ETH,
+- **Lab Library / Master Lab Checklist:** 152 hands-on labs across 9 modules: NET, ADV, LNX, WIN, SEC, ETH,
   ICS, SOC and CAP.
 - **Lab workspace:** topology view, a terminal per device (IOS, Linux bash subset, Windows PowerShell subset,
   PLC tools), and a packet inspector. It also has tasks, answer fields, the 4 modes, timers, hints, the
@@ -346,11 +310,8 @@ background is fine).
 
 ## 9. Known issues and limitations
 - **Stale docs/labels to fix in Phase 15:**
-  - README status paragraph and architecture section (137 labs, ~400 KB).
   - The "Cybersecurity Sandbox" nav item and page are still labelled planned, although the SOC/SEC labs exist.
   - `package.json` version is still `0.1.0`; app versions are tracked in `CHANGELOG.md`.
-- **Network+ gaps 1.3 / 2.3 / 2.4** have no labs yet (Phase 14). They are covered by questions and flashcards
-  only.
 - Simulation simplifications are documented in README "Simulator scope (honest limits)". The main ones:
   - OSPF/STP/IKE converge instantly; there is no ECMP; there is no TLS on the wire.
   - IPv6 has no NAT/DAD/RA Guard, and ufw is IPv4 only.
@@ -359,6 +320,7 @@ background is fine).
   - DNP3/IEC 104 exist only in captures and SIEM data (no live server).
   - TOTP entry is simulated.
   - SIMPCAP is a text capture format.
+  - Wireless uses seeded survey data and simplified association profiles. Cloud service models, site connectivity and elasticity are design choices. Physical installation checks a saved plan against seeded constraints.
   - The SIEM query language is a subset.
   - Windows GUI consoles are not simulated.
 - The question bank is small (about 3 questions per objective), so mocks repeat questions. Mocks are shorter
@@ -371,16 +333,4 @@ background is fine).
 
 ## 10. Exactly where to resume
 
-**Start Phase 14 (Network+ gaps), version 0.19.0.** Phases 1–13 are complete and committed. The last commit is
-"Phase 13 (0.18.0): Question Bank …", and the tree is clean apart from this documentation.
-
-Suggested order:
-1. Read `src/labs/functional/l2attacks2.ts` (a recent NET lab), `src/labs/functional/common.ts`,
-   `src/engine/types.ts` and `tests/phase11.test.ts` to learn the lab and test patterns.
-2. Design the wireless model (engine + CLI) and build **NET-024** (wireless, N10-009 2.3). Register it (§5.3),
-   then map it to objective 2.3 in `src/data/objectives.ts`.
-3. Build **NET-025** (vendor-neutral cloud networking, 1.3) and **NET-026** (physical installation, 2.4) the
-   same way.
-4. Update the exam pools, flashcards, command library, `tests/phase14.test.ts` and docs, then complete the
-   Definition of Done (§7).
-5. Then Phase 15 (§4).
+**Start Phase 15 (study-guide wrapper), version 0.20.0.** Phases 1–14 are complete. See §4 for the ordered roadmap. The current Network+ practical coverage includes NET-024, NET-025 and NET-026, with regression checks in tests/phase14.test.ts.

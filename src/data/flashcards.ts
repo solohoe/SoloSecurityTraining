@@ -1444,6 +1444,31 @@ Exam Strategy|How should you use mock exam results?|Review every missed question
 Exam Strategy|When are you "ready to book"? (academy rule of thumb)|Consistently ≥80% on fresh mocks and the mapped labs done – a study aid, not a guarantee
 Exam Strategy|Spaced practice|Short daily sessions beat cramming – revisit missed questions after a few days
 Exam Strategy|Verify the exam version before booking|Objectives change between versions (e.g. CySA+ CS0-003 → CS0-004) – check the vendor site
+Wireless|Why prefer channels 1, 6 and 11 at 2.4 GHz?|Their 20 MHz channels are commonly used together without overlap.
+Wireless|What is co-channel contention?|Devices on the same channel share airtime. Use survey evidence to assign channels.
+Wireless|When is a narrower channel useful?|It leaves more non-overlapping channels and can reduce interference in dense deployments.
+Wireless|What does WPA3-Personal use for password-based authentication?|Simultaneous Authentication of Equals (SAE).
+Wireless|What does 802.1X with RADIUS provide?|Per-user or per-device authentication and central policy.
+Wireless|Why map a guest SSID to a separate VLAN?|It separates guest broadcasts from staff and lets routing policy control cross-network access.
+Wireless|Why can a client see an SSID yet fail to associate?|The band, security mode or credentials may be incompatible.
+Wireless|What changes when moving from 2.4 GHz to 5 or 6 GHz?|Channel availability and typical propagation change. Confirm client capability and surveyed coverage.
+Cloud Concepts|What makes a subnet public?|Its routing provides a path through an internet gateway. Inbound access still depends on addressing and policy.
+Cloud Concepts|Why use a NAT gateway for private egress?|It translates private sources so replies can return without exposing an unsolicited inbound path.
+Cloud Concepts|How does a stateful security group handle replies?|It permits return traffic for allowed flows based on connection state.
+Cloud Concepts|Why do stateless subnet ACLs need return rules?|Each packet is evaluated independently in its own direction.
+Cloud Concepts|Which model lets you deploy code without managing the OS?|PaaS, a managed platform or runtime.
+Cloud Concepts|How do IaaS and SaaS differ?|IaaS supplies infrastructure you configure. SaaS supplies a finished application.
+Cloud Concepts|What makes a deployment hybrid?|Integrated private or on-premises and public cloud resources.
+Cloud Concepts|How does elasticity differ from fixed capacity?|Resources are added and removed as demand changes.
+Cloud Concepts|How do a site-to-site VPN and a dedicated circuit differ?|The VPN can encrypt traffic over an existing network. A dedicated circuit provides a separate carrier path.
+Physical Installation|What is the purpose of the MDF and IDF?|The MDF is the main distribution point. An IDF serves a local floor or area.
+Physical Installation|What does 1U mean?|A rack height of 1.75 inches, or 44.45 mm.
+Physical Installation|How do you size A/B power in a redundant rack?|Each independent feed must carry the required load on its own after a failure.
+Physical Installation|How do you estimate UPS runtime from usable energy?|Multiply usable watt-hours by 60 and divide by the load in watts for minutes.
+Physical Installation|Which way should rack air intakes face?|The cold aisle. Exhaust should travel toward the hot aisle.
+Physical Installation|What determines whether a cable is suitable for a plenum?|Its listing and jacket rating for the pathway, as required by the site and applicable code.
+Physical Installation|What is included in an Ethernet channel length?|The permanent link plus the patch leads at both ends.
+Physical Installation|Why label both patch-panel ends?|A technician can trace and document the circuit without guessing or unplugging live links.
 `;
 
 export const BUILTIN_CARDS: FlashCard[] = RAW.trim()

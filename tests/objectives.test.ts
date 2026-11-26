@@ -33,10 +33,14 @@ describe('Objective-level certification mapping', () => {
     }
   });
 
-  it('keeps gaps visible as objectives without labs (never invented coverage)', () => {
-    const gaps = CERT_MAPS.flatMap((m) => m.domains.flatMap((d) => d.objectives.filter((o) => !o.labs.length).map((o) => `${m.cert} ${o.id}`)));
-    expect(gaps).toContain('NETP 2.3'); // wireless – no simulator support
-    expect(gaps).toContain('NETP 1.3'); // cloud – out of scope
+  it('maps all three Phase 14 Network+ objectives to their labs and practical exam pools', () => {
+    const netp = CERT_MAPS.find((map) => map.cert === 'NETP')!;
+    const objectives = netp.domains.flatMap((domain) => domain.objectives);
+    const pools = CERT_EXAMS.find((exam) => exam.cert === 'NETP')!.sections.flatMap((section) => section.pool);
+    for (const [objective, lab] of [['1.3', 'NET-025'], ['2.3', 'NET-024'], ['2.4', 'NET-026']]) {
+      expect(objectives.find((item) => item.id === objective)?.labs).toContain(lab);
+      expect(pools).toContain(lab);
+    }
   });
 
   it('lists the objectives a lab practises', () => {

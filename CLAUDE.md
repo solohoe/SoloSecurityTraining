@@ -12,7 +12,7 @@ Build output is one self-contained file: `dist/index.html`.
 - `npm install` – first time only
 - `npm run dev` – local dev server
 - `npx tsc --noEmit -p .` – type check (must be clean)
-- `npx vitest run` – full suite (~10 min; every lab is solved for 200 seeds × 4 modes)
+- `npx vitest run` – full suite (~32 min on the Windows verification host; every lab is solved for 200 seeds × 4 modes)
 - `npx vitest run tests/labs.test.ts -t "ICS-01"` – test only some labs
 - `npx vite build` – produces dist/index.html
 
@@ -103,20 +103,19 @@ Build output is one self-contained file: `dist/index.html`.
     `- wrong :: why`, pickPractice, mockPlan/buildMock/gradeMock, readiness), questions in `src/data/questions/*.ts`
     (≥3 per objective – tests/quiz.test.ts enforces it, so a new objective needs questions), store actions
     `src/store/quiz.ts`, page `src/ui/pages/QuestionBank.tsx` (#questions). AppData.quiz {answers, mocks}.
-- 149 functional labs (all), 14 practical exams, 300 questions. 764 tests passing.
+  - Phase 14 (0.19.0): NET-024 wireless (2.3), NET-025 vendor-neutral cloud networking (1.3) and NET-026 physical installation (2.4). All three are mapped to PXN-001 and PXC-NETP. Regression tests: `tests/phase14.test.ts`.
+- 152 functional labs (all), 14 practical exams, 300 questions. The full suite contains 785 tests.
 
 ## Remaining
 - Agreed roadmap (owner, 2026-11-26) – build in order:
-  - Phase 14: Network+ gaps – wireless (2.3), cloud concepts (1.3, vendor-neutral, no Azure), physical installation
-    (2.4) as design/scenario labs.
   - Phase 15: study-guide wrapper – week-by-week plan per cert (Network+ → Security+ → GICSP → CySA+ → GRID),
     "ready to book?" dashboard, command practice mode, tidy stale "planned" labels, project portfolio.
 
 ## After every phase (always)
 1. Full tests pass, tsc is clean, `npx vite build` succeeds.
 2. Do a browser check of a couple of the new labs (open dist/index.html, solve a lab, check the console for errors).
-3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.19.0), and
-   `IMPLEMENTATION_CHECKLIST.md`.
+3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.20.0), and
+   `IMPLEMENTATION_CHECKLIST.md`, `AGENTS.md` and this file.
 4. Report to the owner:
    - what was completed and what is functional
    - limitations
