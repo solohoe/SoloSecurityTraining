@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.19.0 – Phase 14: Network+ gaps (2026-11-26)
+- **NET-024 (Wireless, 2.3):** use a site survey, choose clear channels, apply WPA3 and SSID-to-VLAN mappings, and verify association, connectivity and guest isolation.
+- **NET-025 (Cloud concepts, 1.3):** configure public HTTPS and private PAT egress, apply a stateless edge ACL and a stateful workload policy, and select service, deployment and connectivity models and an elasticity strategy.
+- **NET-026 (Physical installation, 2.4):** choose an IDF and validate rack units, redundant PDU capacity, UPS runtime, environment, plenum media, channel length and patch-panel labels.
+- Mapped all three labs to Network+ and the PXN-001 and PXC-NETP exam pools. Added 25 flashcards and nine focused regression tests.
+- 152 functional labs, 14 practical exams, 300 questions and 785 automated tests.
+
 ## 0.18.0 – Phase 13: Question Bank (2026-11-26)
 - New **Question Bank** page: 300 original exam-style scenario questions – Network+ 75, Security+ 84, CySA+ 45, GICSP 57, GRID 39 – at least 3 per objective/topic area of the objective map (including the lab gaps: cloud, wireless, physical installation), each option with an explanation. Single-answer and "Choose TWO" items.
 - Practice: sets of 10 by certification, domain or objective; unseen questions and weak objectives first; "only questions I last got wrong" review.

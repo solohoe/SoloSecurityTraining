@@ -49,7 +49,7 @@ export const CERT_MAPS: CertMap[] = [
         id: '1.0', title: 'Networking Concepts', weight: 23, objectives: [
           o('1.1', 'Explain concepts related to the OSI reference model', ['NET-003', 'NET-019', 'NET-004']),
           o('1.2', 'Compare and contrast networking appliances, applications and functions', ['NET-006', 'NET-018', 'NET-017', 'ADV-013']),
-          o('1.3', 'Summarize cloud concepts and connectivity options'),
+          o('1.3', 'Summarize cloud concepts and connectivity options', ['NET-025']),
           o('1.4', 'Explain common networking ports, protocols, services and traffic types', ['NET-019', 'NET-015', 'NET-016', 'NET-018']),
           o('1.5', 'Compare and contrast transmission media and transceivers', ['NET-001']),
           o('1.6', 'Compare and contrast network topologies, architectures and types', ['NET-006', 'ADV-014', 'ADV-015', 'CAP-001']),
@@ -61,8 +61,8 @@ export const CERT_MAPS: CertMap[] = [
         id: '2.0', title: 'Network Implementation', weight: 20, objectives: [
           o('2.1', 'Explain characteristics of routing technologies', ['NET-007', 'NET-009', 'ADV-001', 'ADV-002', 'ADV-003', 'ADV-005', 'ADV-010', 'NET-017']),
           o('2.2', 'Given a scenario, configure switching technologies and features', ['NET-011', 'NET-012', 'NET-013', 'NET-014', 'ADV-006', 'ADV-008', 'NET-021', 'NET-022']),
-          o('2.3', 'Given a scenario, select and configure wireless devices and technologies'),
-          o('2.4', 'Explain important factors of physical installations'),
+          o('2.3', 'Given a scenario, select and configure wireless devices and technologies', ['NET-024']),
+          o('2.4', 'Explain important factors of physical installations', ['NET-026']),
         ],
       },
       {

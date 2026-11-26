@@ -51,13 +51,13 @@ export const EXAMS: ExamDef[] = [
     phase: 2,
     passPct: 80,
     minSectionPct: 50,
-    blurb: 'Five randomized hands-on sections across switching, routing, IPv6, services/security and troubleshooting. Each section is a full lab scenario in exam mode (no hints, auto-graded).',
+    blurb: 'Five randomized hands-on sections across switching/wireless, routing, IPv6, services/security and troubleshooting/installation. Each section is a full lab scenario in exam mode (no hints, auto-graded).',
     sections: [
-      { area: 'Switching', pool: ['NET-013', 'ADV-007', 'ADV-008', 'ADV-006', 'NET-022'] },
+      { area: 'Switching & wireless', pool: ['NET-013', 'ADV-007', 'ADV-008', 'ADV-006', 'NET-022', 'NET-024'] },
       { area: 'Routing', pool: ['ADV-002', 'NET-010', 'ADV-003'] },
       { area: 'IPv6', pool: ['ADV-004', 'ADV-005', 'ADV-016', 'ADV-017', 'ADV-018'] },
-      { area: 'Services & security', pool: ['ADV-011', 'ADV-009', 'ADV-013', 'NET-017', 'NET-021', 'NET-023'] },
-      { area: 'Troubleshooting', pool: ['ADV-012', 'NET-020', 'ADV-010'] },
+      { area: 'Services & security', pool: ['ADV-011', 'ADV-009', 'ADV-013', 'NET-017', 'NET-021', 'NET-023', 'NET-025'] },
+      { area: 'Troubleshooting & installation', pool: ['ADV-012', 'NET-020', 'ADV-010', 'NET-026'] },
     ],
   },
   {

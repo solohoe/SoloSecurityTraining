@@ -2,6 +2,17 @@
 
 Legend: [x] done & tested · [~] partial · [ ] planned
 
+## Phase 14 (0.19.0)
+- [x] NET-024 wireless survey, WPA3/enterprise identity, SSID-to-VLAN mapping, live association and guest isolation (Network+ 2.3)
+- [x] NET-025 vendor-neutral cloud model, public HTTPS and private PAT, stateless ACL and stateful workload policy (1.3)
+- [x] NET-026 seeded rack, UPS, environmental and cabling constraints with alternate valid plans (2.4)
+- [x] Register all three labs and update Network+ objectives and both practical exam pools
+- [x] Wireless, Cloud Concepts and Physical Installation flashcard decks
+- [x] Nine wrong-approach and valid-alternative tests, plus four generic lab tests per new lab
+
+## Phase 15 (next)
+- [ ] Study plans, readiness dashboard, command practice, stale planned labels and project portfolio
+
 ## Phase 7
 - [x] ICS-012 anomalous industrial traffic (allowlist baseline, deviations, SIEM index=ot detection, IDS triage with change records)
 - [x] ICS-013 OT incident investigation (safe state via HMI, hashed ring-buffer evidence, IT↔OT correlation, surgical containment)
@@ -89,7 +100,7 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [ ] CySA+ objective-level wording for CS0-004 (needs the final official objectives document)
 
 ## Phase 1
-- [x] 149-lab curriculum catalog (planned labs clearly marked)
+- [x] 152-lab curriculum catalog (planned labs clearly marked)
 - [x] Master lab checklist (all columns, filters, module & total %, status legend, self-reported distinction)
 - [x] Persistent progress (IndexedDB, autosave, refresh-safe)
 - [x] Unlimited replay: start / resume / restart / repeat original / randomized / timed / untimed / challenge / exam / history / previous solutions

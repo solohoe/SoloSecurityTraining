@@ -1,10 +1,12 @@
 # Cyber Training Academy
 
-A personal, hands-on cybersecurity and networking training platform: a 149-lab curriculum catalog, a
+A personal, hands-on cybersecurity and networking training platform: a 152-lab curriculum catalog, a
 state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
 timers, attempt history, mastery tracking and spaced review.
 
-> **Status: Phase 7 complete – the full curriculum is built.** Networking (NET-001 – NET-020,
+> **Status: Phase 14 complete (0.19.0).** The academy has 152 functional labs, 14 practical exams and 300 practice questions. Phase 15 is next.
+>
+> **Phase 7 milestone:** Networking (NET-001 – NET-020,
 > ADV-001 – ADV-015), Linux administration (LNX-001 – LNX-015), Windows / Active Directory (WIN-001 – WIN-015),
 > Security fundamentals (SEC-001 – SEC-020), Ethical hacking / assessment (ETH-001 – ETH-015), ICS/OT security
 > (ICS-001 – ICS-015, including OT anomaly detection, OT incident response, the industrial IR plan and the
@@ -33,6 +35,7 @@ timers, attempt history, mastery tracking and spaced review.
 > **Phase 13 (0.18.0):** Question Bank – 300 original exam-style scenario questions (3+ per objective for Network+,
 > Security+, CySA+, GICSP and GRID, every option explained), practice by domain/objective with missed-question review,
 > timed mock exams weighted by domain, and readiness per objective (questions + labs) in the Certification Tracker.
+> **Phase 14 (0.19.0):** NET-024 wireless, NET-025 vendor-neutral cloud networking and NET-026 physical installation close Network+ objectives 2.3, 1.3 and 2.4. All three are eligible for Network+ practical exams.
 >
 > **Ethics note:** the ethical-hacking labs are authorized assessments against isolated, in-scope training
 > hosts. The tools are defensive/assessment-oriented (discovery, scanning, finding, scoring, remediation,
@@ -44,11 +47,11 @@ timers, attempt history, mastery tracking and spaced review.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 764 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
+npm test           # 785 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
-`dist/index.html` is one file (~400 KB) with no external requests. Open it in any modern browser
+`dist/index.html` is one file (~2.4 MB) with no external requests. Open it in any modern browser
 (desktop or iPad Safari) or host it anywhere static.
 
 ## Architecture
@@ -81,8 +84,8 @@ src/
     hostCli.ts     Linux (ip/ifconfig/ping/traceroute/arp) and Windows (ipconfig/netsh/ping/tracert/arp) shells
     iosCli.ts      Cisco IOS-style CLI with abbreviations, modes and real-style errors; FRR CIDR forms
   labs/          Lab definitions
-    catalog.ts     137-lab curriculum (pipe-delimited rows – easy to edit)
-    functional/    NET-001 … ADV-015 – scenario generator, tasks with state-based checks,
+    catalog.ts     152-lab curriculum (pipe-delimited rows – easy to edit)
+    functional/    Functional labs – scenario generator, tasks with state-based checks,
                    guided steps, 5-level hints, solution, reference solver (tests only)
     exams.ts       Practical exam definitions (sections drawn from lab pools)
   core/          Validation, timer, progress/mastery/review, data model
@@ -120,8 +123,9 @@ exports are also in Settings. Account-based sync is planned (needs a backend).
 Certification mapping limits: Network+ and Security+ use the official objective numbering. CySA+ uses the
 CS0-004 domains and weights, but the objectives under them use the CS0-003 wording (V4 objective numbering not
 verified; the 16% weight comes from the draft objectives). GICSP and GRID use academy topic areas, because GIAC
-publishes outcome statements, not numbered objectives. Objectives the simulator cannot teach (wireless, cloud,
-physical installation, the Network+ attack-type list beyond Layer 2, SIS/physical security) are shown as gaps. Exam and tracker lab percentages measure lab work only. They do not predict a certification result.
+publishes outcome statements, not numbered objectives. The Phase 14 labs provide practical coverage for Network+ wireless, cloud and physical installation. The tracker shows mapped lab coverage by objective. Exam and tracker lab percentages measure lab work only. They do not predict a certification result.
+
+Phase 14 simulation scope: Wi-Fi association uses simplified band, channel, VLAN and authentication profiles. Survey results are seeded, with no RF or cryptographic handshake simulation. Cloud networking uses the IPv4 engine for route, PAT, ACL and workload policy checks. Cloud service models, site connectivity and elasticity are design choices. Physical installation uses a seeded site survey and checks a saved plan against its stated constraints. UPS runtime uses usable watt-hours at fixed load.
 
 Question Bank limits (Phase 13): the questions are original practice items written for this academy, not real or
 leaked exam questions, and there are about 3 per objective (300 in total), so mocks repeat questions sooner than a
