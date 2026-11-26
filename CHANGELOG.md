@@ -1,0 +1,102 @@
+# Changelog
+
+## 0.12.0 – Phase 7 (part 2): final capstones (2026-11-25)
+- New CAP module with two capstone labs on one enterprise-to-plant network (internet, corporate LAN, IDMZ, control network, cell behind a five-legged ZONE-FW):
+  - CAP-001 build and harden: zones and conduits with default deny, firewall management from IT-ADMIN only, cell Modbus DPI, an EWS host firewall (only the jump host may SSH in) and a passive asset inventory.
+  - CAP-002 live IT→OT intrusion on the production plant: restore safety through the HMI, preserve and hash the sensor ring buffer, trace phishing → C2 → LSASS dump → jump host → EWS → PLC across every SIEM index, contain each layer (EDR, C2 block, rescoped jump conduit, the abused account on both hosts), restore tampered controller logic from golden images, triage and report.
+- Two new practical exams: PXG-001 OT detection and response (GRID-style) and PXF-001 Final cross-domain practical (six sections, one per domain).
+- 12 capstone flashcards and 2 command-library entries; capstone wrong-approach tests in tests/ics7.test.ts (635 tests in total).
+- Catalog: 137 labs (135 domain labs + 2 capstones), all functional; 9 practical exams.
+
+## 0.11.0 – Phase 7 (part 1): ICS/OT detection, incident response and defence (2026-11-25)
+- Labs ICS-012 – ICS-015 functional (all 15 ICS labs now work):
+  - ICS-012 anomalous industrial traffic: build a talker/function-code allowlist from a known-good capture, list every deviation in today's capture, turn the new-talker finding into a SIEM detection (index=ot) and triage OT IDS alerts against approved changes.
+  - ICS-013 OT incident investigation: restore the process through the HMI first, preserve and hash the sensor ring buffer, correlate IT and OT evidence (email, EDR, firewall, Linux auth, OT index, EWS shell history) and contain at the endpoint, the IT/OT firewall and the abused account without touching the control loop.
+  - ICS-014 industrial incident response plan: write a plant-specific plan (roles with operations, communication and reporting, containment, safety/SIS, recovery, exercise), build island-mode and reconnect scripts that are validated by actually running them on a copy of the plant, and run a golden-image recovery drill.
+  - ICS-015 comprehensive industrial defence challenge: restore safety, investigate an intruder on the control network, contain it surgically (firewall, switch port or host firewall), build zone/conduit segmentation and Modbus function-code DPI, triage alerts and write an incident report with process impact.
+- SIEM store helper (`siemStore`) so any analyst host can carry a SIEM/EDR console (used by the OT monitor and SOC workstation).
+- Shell: `grep -f FILE` (patterns from a file) and `grep -x` (whole-line match), so `grep -vxFf allowlist today` works; `wc` with several files prints each file plus a total.
+- Catalog: the Phase 7 ICS labs are labelled Phase 7 when functional, too.
+- 88 new flashcards (OT anomaly detection, OT incident response, OT IR planning, IEC 62443, OT defence); 6 new command-library entries.
+- Tests: 625 (new `tests/ics7.test.ts` proves wrong approaches fail and valid alternatives pass); the sync test now has a 30 s timeout (it re-imports the app twice and took ~7 s, over the 5 s default).
+- The final capstones are not built yet: they are proposed to the owner first.
+
+## 0.10.0 – Phase 6: SOC operations and incident response (2026-11-25)
+- SOC engine: a simulated SIEM (indexes under /var/siem, SPL-like search language with filters, OR groups, IN, NOT, time ranges and the stats/top/rare/sort/head/tail/table/dedup/where/eval/delta/rename pipes, CSV output, saved searches, alert queue with status/owner/disposition/notes, dashboard), an EDR console (hosts, alerts, process trees, isolate/release enforced by the network engine, kill, quarantine, action log), a threat-intel lookup (ti), defang/refang, and date -d/-u/+FORMAT for timestamp conversion.
+- Labs SOC-001 – SOC-020 functional: SIEM navigation, search and filtering, firewall logs, Windows and Linux authentication (spraying, brute force), impossible travel and MFA fatigue, misconfiguration vs attack, rogue privileged accounts, phishing triage and scoping, e-mail header analysis (SPF/DKIM/DMARC), IOC extraction and sweeps, EDR process-tree triage and response, beaconing, DNS tunnelling and bulk exfiltration, threat hunting, multi-format timeline normalisation, MITRE ATT&CK mapping, containment with business-impact checks, incident reporting, and a full multi-stage investigation challenge.
+- PXO-001 SOC analyst practical exam (5 sections).
+- 173 new SOC flashcards; 4 new command-library entries.
+
+## 0.9.0 – Phase 5: ICS/OT security foundations (2026-11-25)
+- ICS engine: simulated PLCs/RTUs (Modbus data model, identity, limits, diagnostic buffer), Modbus/TCP routed through the network engine, icsfw protocol-aware Modbus firewall enforced on forwarding Linux hosts, live SPAN/TAP capture, SIMPCAP capture files with a tshark display-filter compiler, HMI and historian runtimes, OPC UA and DNP3 server models; nmap -sV and modbus-discover recognise industrial services; PLCs report "no command shell" in the terminal.
+- Tools: mbpoll, tshark, capinfos, hmi, historian, icsfw, uaclient, dnp3-master.
+- Labs ICS-001 – ICS-011 functional: component identification, SCADA architecture with DNP3 polling, HMI/PLC polling analysis, commissioning a three-tier industrial network, Purdue mapping, Modbus incident traffic analysis, OPC UA/DNP3 hardening, IT/OT segmentation with safe validation, an industrial DMZ on a three-legged firewall, a function-code Modbus policy, and passive asset inventory.
+- PXI-001 ICS cybersecurity defense practical exam (5 sections).
+- 142 new ICS/OT flashcards; 7 new command-library entries.
+- Fix: bash redirections are applied as fd assignments in order, so `cmd > file 2>&1` now captures stderr in the file.
+
+## 0.8.0 – Phase 4B: Ethical hacking / assessment (2026-11-25)
+- Assessment tooling on Linux: nmap (discovery, TCP/UDP scans with real open/closed/filtered states through firewalls and ACLs, -sV/-sC/-A/-O/-Pn, output files, engagement logging), a full curl (methods, data, headers, cookie jars, -i/-I/-L/-o) driving the ShopLab training web app, pwaudit (defensive weak-password screen), and a CVSS v3.1 base-score calculator.
+- ShopLab: an intentionally vulnerable TRAINING web app configured via /opt/webapp/app.conf (reloaded on restart) – SQL injection, reflected XSS, IDOR, trusted-role-cookie privilege escalation, debug secret leakage, directory listing, missing security headers, verbose banner and insecure cookies, each toggleable so a host can be exploited and then fixed and retested.
+- Labs ETH-001 – ETH-015 functional: scope/authorization, asset discovery, authorized port scanning, service enumeration, config review, scanner-finding validation, insecure authentication, OWASP web flaws, broken access control, insecure app configuration, password-policy assessment, CVSS scoring, remediation, remediation validation (retest), and the final assessment report.
+- PXE-001 Ethical hacking / assessment practical exam (5 sections).
+- 72 new assessment flashcards; 5 new command-library entries.
+- Ethics: all ETH labs are authorized tests of isolated, in-scope training hosts; tooling is assessment/defense-oriented; the vulnerable app is a clearly-labelled simulation confined to the lab.
+
+## 0.7.0 – Phase 4A: Security fundamentals (2026-11-25)
+- Linux security tooling: iptables (stateful filter table enforced on forwarded and inbound packets, LOG to kern.log, save/restore/persistence), sysctl with sysctl.d, real SHA-256/SHA-1/MD5 and TOTP, openssl (symmetric encryption, key pairs, public-key encryption, signatures, CSRs, CA signing, verification, s_client), CA trust store, nginx TLS with chain/date/SAN/key checks (curl https now verifies), restic with local and append-only rest-server repositories, a simulated vulnerability scanner, versioned packages and apt changelog; awk gained -v, field assignment and next; Linux hosts honour /etc/hosts.
+- Labs SEC-001 – SEC-020 functional: risk register, CIA, least privilege, RBAC/SoD, zone firewall policy, firewall troubleshooting (5 fault types), IoT segmentation with VLANs and ACLs, IDS alert triage and tuning, bastion access, encryption, hashing/FIM, PKI repair, TOTP MFA, insecure configurations, vulnerability scanning with false-positive validation, risk-based prioritisation (KEV/EPSS), kernel and service hardening, 3-2-1 immutable backups, ransomware restore with RPO, and a comprehensive challenge.
+- PXS-001 Security administrator practical exam (5 sections).
+- 131 new security flashcards; 13 new Linux security command-library entries.
+
+## 0.6.0 – Phase 3B: Windows and Active Directory (2026-11-24)
+- New simulated Windows OS (src/os/windows): local SAM accounts and groups, NTFS ACLs with inheritance and deny/explicit precedence, SMB shares with share permissions, Windows Defender Firewall (profiles, default action, rule precedence, enforced in the network engine), Security/System event logs, services, Defender + ASR rules, registry-based policy, hosts file and DNS client.
+- Active Directory model: forest/domain creation (Install-ADDSForest), DNS SRV records, users, groups with scope rules (AGDLP), OUs with protection, computers, domain join with real failure modes (DNS, delegated rights, stale object), delegation (dsacls), password/lockout policy, account flags (SPN, preauth, delegation), krbtgt.
+- Group Policy: GPOs with registry-based settings, links, link order, enforced, block inheritance, security filtering, GPO status; LSDOU resultant policy; gpupdate and gpresult with real filtering reasons.
+- PowerShell-subset interpreter: pipelines of objects, script blocks, $_, variables, hashtables, arrays, if/foreach, comparison operators, string interpolation with $(...), Format-Table/List, Import/Export-Csv, Group/Sort/Measure/Select/Where-Object; CMD tools (net, icacls, whoami, gpupdate, gpresult, netsh advfirewall, dsacls) inside the same shell.
+- Labs WIN-001 – WIN-015 functional (local accounts, NTFS/share access, Windows networking and the hosts file, building a DC, AD users/groups, OUs and delegation, domain join, GPOs, GP troubleshooting with 5 fault types, firewall, event-log intrusion investigation, bulk administration from CSV, lockouts vs password spraying, endpoint hardening with an audit, AD security assessment).
+- PXW-001 Windows and Active Directory practical exam (5 sections).
+- 120 new Windows/AD flashcards (548 total), 21 new PowerShell command-library entries.
+
+## 0.5.0 – Phase 3A: Linux administration (2026-11-24)
+- Scope: the Cloud/Azure module (CLD-001 – 015), AZ-900/Azure certifications, the cloud exam and Azure cards were removed – the curriculum is now 135 cybersecurity labs.
+- New simulated Linux OS (src/os/linux): virtual filesystem with permissions and special bits, accounts and groups, sudoers parsing and enforcement, su, systemd units/processes/journal, auth.log and syslog, cron, SSH key login with StrictModes, netplan, apt, a Lynis-style audit, and a bash-subset shell (pipes, redirects, globs, variables, $(...), arithmetic, if/elif/else, for, while read, test, scripts with arguments). Phase 1–2 networking commands keep working inside the new shell.
+- In-app editor for nano/vi, visudo (rejects broken syntax) and crontab -e (rejects invalid schedules).
+- Labs LNX-001 – LNX-015 functional (navigation, files, users, permissions, sudo, netplan networking, SSH hardening, processes/services, log analysis, log pipelines, cron and persistence hunting, scripting graded on unseen input, ufw, server hardening, multi-fault troubleshooting challenge).
+- PXL-001 Linux administrator practical exam.
+- 152 new Linux flashcards (428 total after removing the Azure cards), 15 new command-library entries. Flashcard answers may now contain shell pipes.
+- Fixes: grep -o returned nothing after a match test; sed now honours escaped delimiters and \t/\n in replacements.
+
+## 0.4.0 – Phase 2C: Advanced Networking complete (2026-11-24)
+- Engine: link quality (speed/duplex negotiation, duplex mismatch, damaged cables, loss/latency, interface error counters); IPsec site-to-site VPN (crypto maps, phase 1/2 matching, mirrored ACLs, NAT-before-crypto, encaps/decaps); full IPv6 stack (RFC 5952 formatting, EUI-64, link-local, SLAAC, NDP, static routes, OSPFv3 incl. router-ID requirement and default-information originate); sandbox fault injection engine.
+- CLI: IOS `duplex`, `speed`, `show interfaces <if>`, `crypto isakmp policy/key`, `crypto ipsec transform-set`, `crypto map`, `show crypto isakmp sa / ipsec sa / map`, `debug crypto isakmp`, ACL sequence numbers (`5 deny …` inserts), `ipv6 unicast-routing`, `ipv6 address [eui-64|link-local]`, `ipv6 enable`, `ipv6 route`, `ipv6 ospf`, `ipv6 router ospf`, `show ipv6 interface [brief] / route / ospf [neighbor] / neighbors`, `ping ipv6`; Linux `ethtool`, `ip -6 addr/route/neigh`, `ping -6`/`ping6`, link-local `%eth0`; Windows IPv6 in `ipconfig`, `ping -6`, `netsh interface ipv6`.
+- Labs ADV-004, 005, 012, 013, 014, 015 functional – all 35 Phase 2 labs now work.
+- PXN-001 Network engineer practical exam: five randomized sections (switching, routing, IPv6, services & security, troubleshooting), overall timer, per-section exam attempts, pass rule (80% overall, ≥ 50% per section), results history and practice recommendations.
+- Sandbox: inject 1–3 hidden faults into your own working network (11 fault types), hints, reveal, check repair against the recorded baseline, automatic "Before fault injection" snapshot. Cabling dialog: "Replace cable".
+- 86 new flashcards (279 total), 10 new command-library entries. Tests: 189.
+- Fix: interface error counters were attributed to the wrong end of a link with a duplex mismatch; topology memo key now includes speed and IPv6 settings.
+
+## 0.3.0 – Phase 2B: Advanced Networking, part 1 (2026-11-24)
+- Engine: OSPFv2 (multi-area, DR/BDR election, passive, router-id, area range summarisation, default-information originate, AD 110), spanning tree per VLAN with storm detection, PortFast/BPDU guard (err-disabled), LACP/static EtherChannel, HSRP with preempt/tracking/virtual MAC, ACL hit counters.
+- CLI: router ospf mode, network/area/passive/router-id, ip ospf cost/hello/dead, show ip ospf neighbor/interface brief/protocols, debug ip ospf adj; spanning-tree vlan priority/root, show spanning-tree, show interfaces status; channel-group, interface port-channel, show etherchannel summary; standby ip/priority/preempt/track, show standby brief; show access-lists with matches, clear access-list counters. Global commands now work from sub-modes like real IOS; (config-subif) prompt.
+- Labs ADV-001, 002, 003, 006, 007, 008, 009, 010, 011 functional.
+- Topology view: STP-blocked links (amber, "STP BLK"), bundled links (thick), err-disabled (red), parallel links drawn side by side.
+- 45 new flashcards (193 total), 6 new command-library entries.
+- Fix: IOS log-style output (e.g. %LINK-5-CHANGED after shutdown) is no longer mistaken for an error when recording configuration changes.
+
+## 0.2.0 – Phase 2A: Networking Fundamentals complete (2026-11-24)
+- Engine: router-on-a-stick sub-interfaces, ACLs (standard/extended/named, in/out), NAT/PAT incl. static NAT with proxy ARP, DHCP server/relay/APIPA, DNS server and client tools, ufw host firewall, TCP/UDP services, packet capture per device, OS-specific TTLs.
+- CLI: ~45 new IOS commands (dot1Q, access-list, ip nat, ip dhcp, ip dns/host, show access-lists / ip nat translations / ip dhcp binding / hosts); Linux dhclient, resolvectl, nslookup, dig, curl, nc, ss, systemctl, apt install, ufw, tcpdump; Windows ipconfig /renew /release, nslookup, curl, netsh dns/dhcp.
+- Labs NET-006 – NET-020 functional (routing, router interfaces, static routes, routing troubleshooting, VLANs, access ports, trunks, inter-VLAN routing, DHCP, DNS, NAT/PAT, host firewall, packet analysis, comprehensive challenge), each with 4 modes, seeded randomisation and reference solvers.
+- Tests: 109; every lab solved for 200 seeds × 4 modes through the real CLI, and proven unsolved for 60 seeds × 4 modes even with correct answers typed.
+- Sandbox: Enterprise template (VLANs, router-on-a-stick, DHCP, DNS, intranet server). 56 new flashcards (148 total – earlier notes overstated this). 14 new command-library entries.
+- Fix: two built-in flashcards were split incorrectly by a stray delimiter.
+
+## 0.1.0 – Phase 1 core platform (2026-11-24)
+- Network simulation engine: L2 broadcast domains with VLAN/trunk handling, routing tables with longest-prefix match, ARP, TTL, ping/traceroute with bidirectional checks and failure explanations.
+- CLI: Linux & Windows host shells; Cisco IOS-style router/switch CLI with modes, abbreviations, `do`, FRR CIDR syntax; unsupported commands return explicit errors.
+- Labs NET-001 – NET-005 fully functional with guided/practice/challenge/exam modes, deterministic seeds, randomized faults (NET-004), 5-level hints, solutions, takeaways.
+- 150-lab catalog with IDs, difficulty, prerequisites, duration, objectives, cert mapping, environment type, completion requirements; planned labs labelled.
+- Timer engine (untimed/stopwatch/countdown/exam), active vs elapsed time, refresh recovery, auto-pause in background.
+- Attempt history, personal records (equivalent-attempt comparison), mastery levels 0–5, spaced review queue, mistake journal.
+- Dashboard, analytics, master checklist, library, learning paths, daily planner, cert tracker, command library, flashcards (92 cards), knowledge base, network sandbox with snapshots, settings with JSON backup/restore and CSV/Markdown export.

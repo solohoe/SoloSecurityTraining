@@ -1,0 +1,597 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CATALOG, CERTS, FUNCTIONAL, MODULES, labById } from '../../labs';
+import { activityByDay, labRows, minutesInRange, nextRecommendedLab, startOfWeek, DAY, MASTERY_LABELS, isIndependent } from '../../core/progress';
+import { dayKey, uid, DEFAULT_SETTINGS, emptyData, type FlashCard, type Note } from '../../core/model';
+import { getData, replaceData, update, useData } from '../../store/store';
+import { attemptsCsv, download, exportJson, parseBackup, storageMode } from '../../store/db';
+import { syncState } from '../../store/cloud';
+import { BUILTIN_CARDS } from '../../data/flashcards';
+import { COMMANDS } from '../../data/commands';
+import { EXAMS } from '../../labs/exams';
+import { abandonExam, examResults, openSection, settleExams, startExam } from '../../store/exams';
+import { ask, tell } from '../components/dialogs';
+import { Bar, ConfirmDanger, fmtDate, MasteryBar, Modal, navigate, Planned, toast } from '../components/common';
+
+const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const dowIdx = (t: number) => (new Date(t).getDay() + 6) % 7;
+
+// ---------------------------------------------------------------- Daily training
+export function DailyTraining() {
+  const data = useData();
+  const now = Date.now();
+  const rows = labRows(data, now);
+  const s = data.settings;
+  const todayH = s.schedule[dowIdx(now)];
+  const theoryMin = Math.round(todayH * 60 * (s.theoryPct / 100));
+  const practicalMin = todayH * 60 - theoryMin;
+  const due = rows.filter((r) => r.reviewDue);
+  const next = nextRecommendedLab(data, rows);
+  const allCards = [...BUILTIN_CARDS, ...data.customCards];
+  const cardsDue = allCards.filter((c) => (data.flash[c.id]?.due ?? 0) <= now).length;
+  const byDay = activityByDay(data);
+  const plan: { what: string; min: number; link?: string; note?: string }[] = [];
+  let budget = practicalMin;
+  for (const r of due) {
+    if (budget <= 0) break;
+    const m = Math.min(budget, labById(r.id)!.durationMin);
+    plan.push({ what: `Review ${r.id} ${labById(r.id)!.title} (randomized, practice mode)`, min: m, link: `lab/${r.id}` });
+    budget -= m;
+  }
+  if (next && budget > 0) {
+    const l = labById(next)!;
+    const unmet = l.prereqs.filter((p) => !['completed', 'independent', 'mastered'].includes(rows.find((x) => x.id === p)!.status) && labById(p)!.status === 'functional');
+    plan.push({ what: `New lab: ${l.id} ${l.title}`, min: Math.min(budget, l.durationMin), link: `lab/${l.id}`, note: unmet.length ? `Do prerequisites first: ${unmet.join(', ')}` : undefined });
+    budget -= Math.min(budget, l.durationMin);
+  }
+  const tsLab = ['NET-020', 'NET-010', 'NET-004'].find((id) => rows.find((r) => r.id === id)!.successful > 0);
+  if (budget > 0 && tsLab) {
+    plan.push({ what: `Troubleshooting challenge: ${tsLab} randomized, challenge mode`, min: Math.min(budget, 30), link: `lab/${tsLab}` });
+    budget -= Math.min(budget, 30);
+  }
+  if (budget > 0) plan.push({ what: 'Free practice in the Network Sandbox (build and break something)', min: budget, link: 'sandbox' });
+  const theory: typeof plan = [
+    { what: `Flashcards (${cardsDue} due)`, min: Math.min(theoryMin, 15), link: 'flashcards' },
+    { what: 'Read concept notes for the next lab / write a knowledge-base note', min: Math.max(0, theoryMin - 15), link: 'kb' },
+  ].filter((x) => x.min > 0);
+
+  // completion estimates
+  const completed = rows.filter((r) => ['completed', 'independent', 'mastered'].includes(r.status)).length;
+  const first = data.attempts.length ? Math.min(...data.attempts.map((a) => a.startedAt)) : undefined;
+  const days = first ? Math.max(1, (now - first) / DAY) : undefined;
+  const pace = first && completed ? completed / days! : undefined;
+  const remainingMin = CATALOG.filter((l) => !['completed', 'independent', 'mastered'].includes(rows.find((r) => r.id === l.id)!.status)).reduce((x, l) => x + l.durationMin, 0);
+  const weeklyMin = s.schedule.reduce((x, h) => x + h, 0) * 60 * (1 - s.theoryPct / 100);
+  const actualWeekMin = first ? (Object.values(byDay).reduce((x, v) => x + v, 0) / days!) * 7 : 0;
+
+  const ws = startOfWeek(now);
+  const monthStart = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1);
+  const daysInMonth = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate();
+  const lead = (monthStart.getDay() + 6) % 7;
+
+  return (
+    <div className="col" style={{ gap: 14, maxWidth: 1100 }}>
+      <h1>Daily training – {new Date(now).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</h1>
+      <div className="small muted">Today's budget: {todayH}h · {s.theoryPct}% theory ({theoryMin} min) / {100 - s.theoryPct}% hands-on ({practicalMin} min). Edit in Settings.</div>
+      <div className="grid g2">
+        <div className="card col">
+          <h2>Hands-on ({practicalMin} min)</h2>
+          {plan.map((p, i) => (
+            <div key={i} className="row small" style={{ borderBottom: '1px solid var(--border)', paddingBottom: 6 }}>
+              <span className="mono" style={{ width: 48 }}>{p.min}m</span>
+              <span className="grow">{p.what}{p.note && <div className="tiny" style={{ color: 'var(--warn)' }}>{p.note}</div>}</span>
+              {p.link && <button className="btn sm" onClick={() => navigate(p.link!)}>Go</button>}
+            </div>
+          ))}
+        </div>
+        <div className="card col">
+          <h2>Theory ({theoryMin} min)</h2>
+          {theory.map((p, i) => (
+            <div key={i} className="row small"><span className="mono" style={{ width: 48 }}>{p.min}m</span><span className="grow">{p.what}</span>{p.link && <button className="btn sm" onClick={() => navigate(p.link!)}>Go</button>}</div>
+          ))}
+          <div className="tiny muted">Command practice mode and knowledge assessments: planned (Phase 2).</div>
+        </div>
+      </div>
+      <div className="card">
+        <h2>This week</h2>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(7, 1fr)', gap: 6 }}>
+          {DOW.map((d, i) => {
+            const t = ws + i * DAY;
+            const actual = byDay[dayKey(t)] ?? 0;
+            const planned = s.schedule[i] * 60;
+            return (
+              <div key={d} className="card" style={{ padding: 8, borderColor: dayKey(t) === dayKey(now) ? 'var(--accent2)' : undefined }}>
+                <b className="small">{d}</b>
+                <div className="tiny muted">plan {s.schedule[i]}h</div>
+                <div className="tiny">done {(actual / 60).toFixed(1)}h</div>
+                <Bar pct={(actual / Math.max(1, planned)) * 100} />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="grid g2">
+        <div className="card">
+          <h2>{monthStart.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(7, 1fr)', gap: 3 }}>
+            {DOW.map((d) => <div key={d} className="tiny muted" style={{ textAlign: 'center' }}>{d}</div>)}
+            {Array.from({ length: lead }, (_, i) => <div key={'l' + i} />)}
+            {Array.from({ length: daysInMonth }, (_, i) => {
+              const t = new Date(monthStart.getFullYear(), monthStart.getMonth(), i + 1).getTime();
+              const m = byDay[dayKey(t)] ?? 0;
+              const op = m ? Math.min(1, 0.25 + m / (s.schedule[dowIdx(t)] * 60 || 60)) : 0;
+              return <div key={i} title={`${(m / 60).toFixed(1)}h`} className="tiny" style={{ textAlign: 'center', padding: '6px 0', borderRadius: 4, border: '1px solid var(--border)', background: m ? `color-mix(in srgb, var(--accent) ${Math.round(op * 100)}%, transparent)` : undefined }}>{i + 1}</div>;
+            })}
+          </div>
+        </div>
+        <div className="card col">
+          <h2>Curriculum completion estimate</h2>
+          <div className="small">Remaining: {CATALOG.length - completed} labs (~{Math.round(remainingMin / 60)}h of lab time).</div>
+          <div className="small">By your schedule ({(weeklyMin / 60).toFixed(1)}h hands-on/week): ~{Math.ceil(remainingMin / Math.max(1, weeklyMin))} weeks → {fmtDate(now + Math.ceil(remainingMin / Math.max(1, weeklyMin)) * 7 * DAY)}</div>
+          <div className="small">By your actual pace: {pace ? `${(pace * 7).toFixed(1)} labs/week (${(actualWeekMin / 60).toFixed(1)}h/week) → ${fmtDate(now + ((CATALOG.length - completed) / pace) * DAY)}` : 'needs at least one completed lab'}</div>
+          <div className="tiny muted">Estimates only. {CATALOG.filter((l) => l.status === 'planned').length} labs are not built yet, so the real date also depends on development phases.</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Review queue
+export function ReviewQueue() {
+  const data = useData();
+  const now = Date.now();
+  const rows = labRows(data, now);
+  const today = rows.filter((r) => r.dueAt && r.dueAt <= now && r.dueAt > now - DAY);
+  const overdue = rows.filter((r) => r.dueAt && r.dueAt <= now - DAY);
+  const weakest = rows.filter((r) => r.attempts.length).sort((a, b) => a.level - b.level).slice(0, 5);
+  const failed = rows.filter((r) => r.attempts.some((a) => a.status === 'failed' || a.status === 'expired'));
+  const stale = rows.filter((r) => r.last && now - r.last > 14 * DAY);
+  const upcoming = rows.filter((r) => r.dueAt && r.dueAt > now).sort((a, b) => a.dueAt! - b.dueAt!).slice(0, 8);
+  const List = ({ title, items, extra }: { title: string; items: typeof rows; extra?: (r: (typeof rows)[0]) => string }) => (
+    <div className="card">
+      <h2>{title} ({items.length})</h2>
+      {!items.length && <div className="small muted">Nothing here.</div>}
+      {items.map((r) => (
+        <div key={r.id} className="row small" style={{ padding: '4px 0', borderBottom: '1px solid var(--border)' }}>
+          <b className="mono">{r.id}</b><span className="grow">{labById(r.id)!.title}</span>
+          <MasteryBar level={r.level} />{extra && <span className="tiny muted">{extra(r)}</span>}
+          <button className="btn sm" onClick={() => navigate(`lab/${r.id}`)}>Review</button>
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <div className="col" style={{ gap: 12, maxWidth: 1100 }}>
+      <h1>Review queue</h1>
+      <div className="small muted">Spaced repetition: {data.settings.reviewIntervals.join(' → ')} days. Strong independent reviews advance the interval; failures step it back. You can review any lab at any time from its page.</div>
+      <div className="grid g2">
+        <List title="Due today" items={today} />
+        <List title="Overdue" items={overdue} extra={(r) => `due ${fmtDate(r.dueAt)}`} />
+        <List title="Weakest skills" items={weakest} extra={(r) => MASTERY_LABELS[r.level]} />
+        <List title="Previously failed / expired" items={failed} />
+        <List title="Not practised in 14+ days" items={stale} extra={(r) => `last ${fmtDate(r.last)}`} />
+        <List title="Coming up" items={upcoming} extra={(r) => fmtDate(r.dueAt)} />
+      </div>
+      <div className="card small">Recommended refreshers: for each due lab, start a <b>randomized</b> scenario in <b>practice</b> or <b>challenge</b> mode – repeating the original scenario tests memory, not skill.</div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Certification tracker
+export function CertTracker() {
+  const data = useData();
+  const rows = labRows(data, Date.now());
+  const [edit, setEdit] = useState<string | null>(null);
+  return (
+    <div className="col" style={{ gap: 12, maxWidth: 1100 }}>
+      <h1>Certification tracker</h1>
+      <div className="card small">
+        Practical lab coverage and theoretical preparation are tracked separately. Percentages show <b>how much of the mapped lab work you have done</b> – they are not a prediction or guarantee of passing any exam.
+        Lab-to-certification mapping is currently at the certification level; mapping to individual official exam objectives (with version and source) is <span className="badge b-planned">planned · Phase 2+</span>.
+      </div>
+      {CERTS.map((c) => {
+        const labs = CATALOG.filter((l) => l.certs.includes(c.id));
+        const lr = labs.map((l) => rows.find((r) => r.id === l.id)!);
+        const done = lr.filter((r) => ['completed', 'independent', 'mastered'].includes(r.status));
+        const mastered = lr.filter((r) => r.status === 'mastered');
+        const exams = data.attempts.filter((a) => a.mode === 'exam' && labs.some((l) => l.id === a.labId) && a.status !== 'in-progress');
+        const weakest = lr.filter((r) => r.attempts.length).sort((a, b) => a.level - b.level).slice(0, 3);
+        const version = data.settings.certVersions[c.id] ?? c.exam;
+        const flashTopicAcc = (() => {
+          const seen = Object.values(data.flash);
+          const tot = seen.reduce((x, p) => x + p.correct + p.wrong, 0);
+          return tot ? Math.round((seen.reduce((x, p) => x + p.correct, 0) / tot) * 100) : null;
+        })();
+        return (
+          <div key={c.id} className="card col">
+            <div className="row">
+              <h2 className="grow" style={{ margin: 0 }}>{c.name}</h2>
+              <span className="badge">{version}</span>
+              <button className="btn sm" onClick={() => setEdit(c.id)}>Edit version</button>
+            </div>
+            <div className="tiny muted">Source: <a href={c.source} target="_blank" rel="noreferrer">{c.source}</a> · {c.note}</div>
+            <div className="grid g4">
+              <div className="stat"><div className="k">Mapped labs</div><div className="v">{labs.length}</div><div className="tiny muted">{labs.filter((l) => l.status === 'functional').length} functional</div></div>
+              <div className="stat"><div className="k">Completed</div><div className="v">{done.length}</div></div>
+              <div className="stat"><div className="k">Mastered</div><div className="v">{mastered.length}</div></div>
+              <div className="stat"><div className="k">Remaining</div><div className="v">{labs.length - done.length}</div></div>
+              <div className="stat"><div className="k">Practical exams</div><div className="v">{exams.length ? `${Math.round(exams.reduce((x, a) => x + (a.score ?? 0), 0) / exams.length)}%` : '—'}</div><div className="tiny muted">{exams.length} exam-mode attempts</div></div>
+              <div className="stat"><div className="k">Knowledge (flashcards, all topics)</div><div className="v">{flashTopicAcc === null ? '—' : flashTopicAcc + '%'}</div><div className="tiny muted">theory – separate from practical</div></div>
+            </div>
+            <div className="small">Practical coverage</div>
+            <Bar pct={(done.length / Math.max(1, labs.length)) * 100} color="var(--info)" />
+            {weakest.length > 0 && <div className="small">Weakest mapped labs: {weakest.map((w) => <a key={w.id} href={`#lab-${w.id}`} style={{ marginRight: 8 }}>{w.id} (L{w.level})</a>)}</div>}
+            <details><summary className="small">Relevant labs ({labs.length})</summary><div className="row" style={{ marginTop: 6 }}>{labs.map((l) => <a key={l.id} href={`#lab-${l.id}`} className={`badge ${l.status === 'functional' ? 'b-functional' : 'b-planned'}`}>{l.id}</a>)}</div></details>
+          </div>
+        );
+      })}
+      {edit && <CertVersionModal id={edit} onClose={() => setEdit(null)} />}
+    </div>
+  );
+}
+
+function CertVersionModal({ id, onClose }: { id: string; onClose: () => void }) {
+  const data = useData();
+  const c = CERTS.find((x) => x.id === id)!;
+  const [v, setV] = useState(data.settings.certVersions[id] ?? c.exam);
+  return (
+    <Modal title={`Exam version – ${c.name}`} onClose={onClose}>
+      <div className="small muted">Record the exam version you are targeting. Changing it never deletes lab progress.</div>
+      <input value={v} onChange={(e) => setV(e.target.value)} style={{ width: '100%', marginTop: 8 }} />
+      <div className="row" style={{ justifyContent: 'flex-end', marginTop: 10 }}><button className="btn primary" onClick={() => { update((d) => ({ ...d, settings: { ...d.settings, certVersions: { ...d.settings.certVersions, [id]: v } } })); onClose(); }}>Save</button></div>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------- Command library
+export function CommandLibrary() {
+  const [q, setQ] = useState('');
+  const [plat, setPlat] = useState('');
+  const list = COMMANDS.filter((c) => (!plat || c.platform === plat) && (!q || `${c.cmd} ${c.purpose} ${c.syntax}`.toLowerCase().includes(q.toLowerCase())));
+  return (
+    <div className="col" style={{ gap: 12, maxWidth: 1100 }}>
+      <h1>Command library</h1>
+      <div className="row">
+        <input className="grow" placeholder="Search commands…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select value={plat} onChange={(e) => setPlat(e.target.value)}><option value="">All platforms</option>{[...new Set(COMMANDS.map((c) => c.platform))].map((p) => <option key={p}>{p}</option>)}</select>
+      </div>
+      {list.map((c) => (
+        <details key={c.cmd} className="card">
+          <summary className="row" style={{ cursor: 'pointer' }}>
+            <b className="mono">{c.cmd}</b><span className="badge">{c.platform}</span>
+            {c.simulated ? <span className="badge b-functional">in simulator</span> : <span className="badge b-planned">reference only</span>}
+            <span className="grow small muted">{c.purpose}</span>
+          </summary>
+          <div className="col small" style={{ marginTop: 8 }}>
+            <div><b>Syntax:</b> <code>{c.syntax}</code></div>
+            <div><b>Parameters:</b> {c.params}</div>
+            <div><b>Example:</b><pre className="cmd" style={{ marginTop: 4 }}>{c.example}</pre></div>
+            <div><b>Example output:</b><pre className="card tiny" style={{ marginTop: 4 }}>{c.output}</pre></div>
+            <div><b>Common mistakes:</b> {c.mistakes}</div>
+            <div><b>Related:</b> {c.related.join(', ') || '—'} · <b>Labs:</b> {c.labs.map((l) => <a key={l} href={`#lab-${l}`} style={{ marginRight: 6 }}>{l}</a>)}</div>
+          </div>
+        </details>
+      ))}
+      <Planned phase={2} title="Command practice mode">Timed terminal tasks validated by outcome (e.g. "give eth0 the third usable address in 10.20.30.64/27").</Planned>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Flashcards
+const BOX_DAYS = [0, 1, 3, 7, 14, 30];
+
+export function Flashcards() {
+  const data = useData();
+  const now = Date.now();
+  const all = [...BUILTIN_CARDS, ...data.customCards];
+  const topics = [...new Set(all.map((c) => c.topic))];
+  const [topic, setTopic] = useState('');
+  const [mode, setMode] = useState<'due' | 'missed' | 'all'>('due');
+  const [flip, setFlip] = useState(false);
+  const [idx, setIdx] = useState(0);
+  const [editing, setEditing] = useState<FlashCard | null>(null);
+  const pool = all.filter((c) => (!topic || c.topic === topic) && (mode === 'all' || (mode === 'due' ? (data.flash[c.id]?.due ?? 0) <= now : (data.flash[c.id]?.wrong ?? 0) > 0 && (data.flash[c.id]?.box ?? 0) <= 1)));
+  const card = pool[idx % Math.max(1, pool.length)];
+  const grade = (ok: boolean) => {
+    if (!card) return;
+    const p = data.flash[card.id] ?? { box: 0, due: 0, correct: 0, wrong: 0 };
+    const box = ok ? Math.min(5, p.box + 1) : 0;
+    const k = dayKey(now);
+    update((d) => ({ ...d, flash: { ...d.flash, [card.id]: { box, due: now + BOX_DAYS[box] * DAY, correct: p.correct + (ok ? 1 : 0), wrong: p.wrong + (ok ? 0 : 1), lastAt: now } }, activity: { ...d.activity, [k]: (d.activity[k] ?? 0) + 0.5 } }));
+    setFlip(false);
+    if (mode === 'all') setIdx((i) => i + 1);
+  };
+  const seen = Object.values(data.flash);
+  return (
+    <div className="col" style={{ gap: 12, maxWidth: 900 }}>
+      <div className="row"><h1 className="grow">Flashcards</h1><button className="btn" onClick={() => setEditing({ id: uid('card'), topic: topic || 'Custom', front: '', back: '', custom: true })}>+ Custom card</button></div>
+      <div className="small muted">{all.length} cards · {all.filter((c) => (data.flash[c.id]?.due ?? 0) <= now).length} due · theory score kept separate from practical mastery ({seen.reduce((x, p) => x + p.correct, 0)} correct / {seen.reduce((x, p) => x + p.wrong, 0)} missed).</div>
+      <div className="row">
+        <select value={topic} onChange={(e) => { setTopic(e.target.value); setIdx(0); }}><option value="">All topics</option>{topics.map((t) => <option key={t}>{t}</option>)}</select>
+        {(['due', 'missed', 'all'] as const).map((m) => <button key={m} className={`btn sm ${mode === m ? 'primary' : ''}`} onClick={() => { setMode(m); setIdx(0); setFlip(false); }}>{m === 'due' ? 'Due' : m === 'missed' ? 'Missed' : 'Browse all'}</button>)}
+        <span className="small muted">{pool.length} in this set</span>
+      </div>
+      {card ? (
+        <div className="card">
+          <div className="row tiny muted"><span className="grow">{card.topic}{card.custom ? ' · custom' : ''}</span><span>box {data.flash[card.id]?.box ?? 0}</span>{card.custom && <button className="btn sm" onClick={() => setEditing(card)}>Edit</button>}</div>
+          <div className="flash" onClick={() => setFlip(!flip)}>{flip ? <div><div className="tiny muted">{card.front}</div><div style={{ marginTop: 8 }}>{card.back}</div></div> : card.front}</div>
+          <div className="row" style={{ justifyContent: 'center' }}>
+            {!flip ? <button className="btn" onClick={() => setFlip(true)}>Show answer</button> : <><button className="btn danger" onClick={() => grade(false)}>Missed it</button><button className="btn primary" onClick={() => grade(true)}>Got it</button></>}
+            {mode === 'all' && <button className="btn ghost" onClick={() => { setIdx(idx + 1); setFlip(false); }}>Skip →</button>}
+          </div>
+        </div>
+      ) : <div className="card small muted">No cards in this set. {mode === 'due' ? 'Nothing due – come back later or browse all.' : ''}</div>}
+      {editing && <CardEditor card={editing} onClose={() => setEditing(null)} />}
+      <Planned phase={2} title="Scenario-based quizzes">Short scenario questions per module. Labs remain the primary training method.</Planned>
+    </div>
+  );
+}
+
+function CardEditor({ card, onClose }: { card: FlashCard; onClose: () => void }) {
+  const [c, setC] = useState(card);
+  const exists = getData().customCards.some((x) => x.id === card.id);
+  const save = () => {
+    if (!c.front.trim() || !c.back.trim()) return;
+    update((d) => ({ ...d, customCards: exists ? d.customCards.map((x) => (x.id === c.id ? c : x)) : [...d.customCards, c] }));
+    onClose();
+  };
+  return (
+    <Modal title={exists ? 'Edit card' : 'New card'} onClose={onClose}>
+      <div className="col">
+        <label className="f">Topic<input value={c.topic} onChange={(e) => setC({ ...c, topic: e.target.value })} /></label>
+        <label className="f">Front<textarea rows={2} value={c.front} onChange={(e) => setC({ ...c, front: e.target.value })} /></label>
+        <label className="f">Back<textarea rows={3} value={c.back} onChange={(e) => setC({ ...c, back: e.target.value })} /></label>
+        <div className="row" style={{ justifyContent: 'flex-end' }}>
+          {exists && <button className="btn danger" onClick={async () => { if (await ask('Delete this card?', { ok: 'Delete', danger: true })) { update((d) => ({ ...d, customCards: d.customCards.filter((x) => x.id !== c.id) })); onClose(); } }}>Delete</button>}
+          <button className="btn primary" onClick={save}>Save</button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------- Mistake journal
+export function MistakeJournal() {
+  const data = useData();
+  const [q, setQ] = useState('');
+  const counts = new Map<string, number>();
+  for (const m of data.mistakes) counts.set(`${m.labId}|${m.taskId}`, (counts.get(`${m.labId}|${m.taskId}`) ?? 0) + 1);
+  const recurring = [...counts.entries()].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]);
+  const list = [...data.mistakes].reverse().filter((m) => !q || `${m.labId} ${m.text} ${m.detail}`.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div className="col" style={{ gap: 12, maxWidth: 1000 }}>
+      <h1>Mistake journal</h1>
+      <div className="small muted">Recorded automatically when an exam is submitted or a timed attempt expires with objectives failing. Validation checks during practice are treated as normal troubleshooting, not mistakes.</div>
+      {recurring.length > 0 && (
+        <div className="card"><h2>Recurring</h2>{recurring.map(([k, n]) => { const [lab, task] = k.split('|'); const m = data.mistakes.find((x) => x.labId === lab && x.taskId === task)!; return <div key={k} className="small">🔁 ×{n} <b className="mono">{lab}</b> {m.text}</div>; })}</div>
+      )}
+      <input placeholder="Search mistakes…" value={q} onChange={(e) => setQ(e.target.value)} />
+      {!list.length && <div className="card small muted">No mistakes recorded.</div>}
+      {list.map((m) => {
+        const lab = FUNCTIONAL[m.labId];
+        return (
+          <div key={m.id} className="card col" style={{ gap: 4 }}>
+            <div className="row"><b className="mono">{m.labId}</b><span className="small grow">{m.text}</span><span className="tiny muted">{fmtDate(m.at)}</span></div>
+            <div className="small"><b>What went wrong:</b> {m.detail}</div>
+            <div className="small"><b>Why it matters / concept:</b> {m.explain}</div>
+            {lab && <div className="small"><b>How to diagnose:</b> {lab.generate(lab.canonicalSeed, 'practice').hints[1]}</div>}
+            {lab && <div className="small"><b>Prevent it:</b> {lab.takeaways[0]}</div>}
+            {lab && <div className="small"><b>Practice:</b> <a href={`#lab-${m.labId}`}>{m.labId} (randomized)</a>{lab.related.map((r) => <a key={r} href={`#lab-${r}`} style={{ marginLeft: 8 }}>{r}</a>)}</div>}
+            <textarea rows={2} placeholder="Your reflection…" value={m.note} onChange={(e) => update((d) => ({ ...d, mistakes: d.mistakes.map((x) => (x.id === m.id ? { ...x, note: e.target.value } : x)) }))} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Knowledge base
+function renderMd(md: string) {
+  // deliberately small renderer: headings, code fences, inline code, bullets, links to labs
+  const out: JSX.Element[] = [];
+  const blocks = md.split(/```/);
+  blocks.forEach((b, i) => {
+    if (i % 2 === 1) out.push(<pre key={i} className="cmd" style={{ display: 'block', whiteSpace: 'pre-wrap' }}>{b.replace(/^\w*\n/, '')}</pre>);
+    else
+      b.split('\n').forEach((line, j) => {
+        const k = `${i}-${j}`;
+        const inline = (s: string) => s.split(/(`[^`]+`|\b[A-Z]{3}-\d{3}\b)/).map((p, x) => (p.startsWith('`') ? <code key={x}>{p.slice(1, -1)}</code> : /^[A-Z]{3}-\d{3}$/.test(p) && labById(p) ? <a key={x} href={`#lab-${p}`}>{p}</a> : p));
+        if (/^### /.test(line)) out.push(<h3 key={k}>{inline(line.slice(4))}</h3>);
+        else if (/^## /.test(line)) out.push(<h2 key={k}>{inline(line.slice(3))}</h2>);
+        else if (/^# /.test(line)) out.push(<h1 key={k}>{inline(line.slice(2))}</h1>);
+        else if (/^[-*] /.test(line)) out.push(<div key={k} style={{ paddingLeft: 12 }}>• {inline(line.slice(2))}</div>);
+        else out.push(<div key={k} style={{ minHeight: '1em' }}>{inline(line)}</div>);
+      });
+  });
+  return out;
+}
+
+export function KnowledgeBase() {
+  const data = useData();
+  const [q, setQ] = useState('');
+  const [sel, setSel] = useState<string | null>(null);
+  const [preview, setPreview] = useState(false);
+  const note = data.notes.find((n) => n.id === sel);
+  const list = data.notes.filter((n) => !q || `${n.title} ${n.body} ${n.tags.join(' ')}`.toLowerCase().includes(q.toLowerCase())).sort((a, b) => b.updatedAt - a.updatedAt);
+  const save = (patch: Partial<Note>) => update((d) => ({ ...d, notes: d.notes.map((n) => (n.id === sel ? { ...n, ...patch, updatedAt: Date.now() } : n)) }));
+  const add = () => {
+    const n: Note = { id: uid('note'), title: 'Untitled note', body: '', tags: [], labIds: [], createdAt: Date.now(), updatedAt: Date.now() };
+    update((d) => ({ ...d, notes: [...d.notes, n] }));
+    setSel(n.id);
+    setPreview(false);
+  };
+  const exportMd = () => download('knowledge-base.md', data.notes.map((n) => `# ${n.title}\n\nTags: ${n.tags.join(', ')}\n\n${n.body}\n`).join('\n---\n\n'), 'text/markdown');
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <div className="row"><h1 className="grow">Knowledge base</h1><button className="btn" onClick={exportMd} disabled={!data.notes.length}>Export Markdown</button><button className="btn primary" onClick={add}>+ New note</button></div>
+      <div className="grid" style={{ gridTemplateColumns: 'minmax(220px, 300px) 1fr' }}>
+        <div className="col">
+          <input placeholder="Search notes, tags…" value={q} onChange={(e) => setQ(e.target.value)} />
+          {list.map((n) => (
+            <div key={n.id} className="card" style={{ padding: 8, cursor: 'pointer', borderColor: n.id === sel ? 'var(--accent2)' : undefined }} onClick={() => setSel(n.id)}>
+              <b className="small">{n.title}</b>
+              <div className="tiny muted">{n.tags.map((t) => '#' + t).join(' ')} · {fmtDate(n.updatedAt)}</div>
+            </div>
+          ))}
+          {!list.length && <div className="small muted">No notes yet. Notes support Markdown headings, bullets, `code`, ``` blocks and lab links like NET-004.</div>}
+        </div>
+        {note ? (
+          <div className="card col">
+            <div className="row"><input className="grow" value={note.title} onChange={(e) => save({ title: e.target.value })} /><button className="btn sm" onClick={() => setPreview(!preview)}>{preview ? 'Edit' : 'Preview'}</button><button className="btn sm danger" onClick={async () => { if (await ask('Delete this note?', { ok: 'Delete', danger: true })) { update((d) => ({ ...d, notes: d.notes.filter((n) => n.id !== note.id) })); setSel(null); } }}>Delete</button></div>
+            <input placeholder="tags, comma separated" value={note.tags.join(', ')} onChange={(e) => save({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} />
+            {preview ? <div className="small">{renderMd(note.body)}</div> : <textarea rows={22} value={note.body} onChange={(e) => save({ body: e.target.value })} placeholder="# Title&#10;- bullet&#10;```&#10;show ip route&#10;```" />}
+          </div>
+        ) : <div className="card small muted">Select or create a note.</div>}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Settings
+export function Settings() {
+  const data = useData();
+  const s = data.settings;
+  const file = useRef<HTMLInputElement>(null);
+  const [reset, setReset] = useState(false);
+  const set = (patch: Partial<typeof s>) => update((d) => ({ ...d, settings: { ...d.settings, ...patch } }));
+  const importFile = async (f: File) => {
+    try {
+      const next = parseBackup(await f.text());
+      if (!(await ask(`Restore backup with ${next.attempts.length} attempts? This replaces ALL current training data (and the cloud copy, if sync is on).`, { title: 'Restore backup', ok: 'Replace my data', danger: true }))) return;
+      await replaceData(next);
+      toast('Backup restored');
+    } catch (e) {
+      await tell(`Import failed: ${(e as Error).message}`, 'Import failed');
+    }
+  };
+  return (
+    <div className="col" style={{ gap: 12, maxWidth: 900 }}>
+      <h1>Settings</h1>
+      <div className="card col">
+        <h2>Appearance</h2>
+        <div className="row"><button className={`btn ${s.theme === 'dark' ? 'primary' : ''}`} onClick={() => set({ theme: 'dark' })}>Dark</button><button className={`btn ${s.theme === 'light' ? 'primary' : ''}`} onClick={() => set({ theme: 'light' })}>Light</button></div>
+      </div>
+      <div className="card col">
+        <h2>Study schedule (hours per day)</h2>
+        <div className="row">{DOW.map((d, i) => <label key={d} className="f" style={{ width: 70 }}>{d}<input type="number" min={0} max={16} step={0.5} value={s.schedule[i]} onChange={(e) => set({ schedule: s.schedule.map((h, j) => (j === i ? Math.max(0, Number(e.target.value)) : h)) })} /></label>)}</div>
+        <label className="f">Theory share: {s.theoryPct}% theory / {100 - s.theoryPct}% hands-on<input type="range" min={0} max={80} step={5} value={s.theoryPct} onChange={(e) => set({ theoryPct: Number(e.target.value) })} /></label>
+      </div>
+      <div className="card col">
+        <h2>Mastery requirements</h2>
+        <div className="grid g3">
+          {([['independentRequired', 'Independent successes'], ['randomizedRequired', 'Randomized successes'], ['delayedReviewRequired', 'Delayed review successes'], ['reviewMinDays', 'Delay for review (days)'], ['minAccuracy', 'Min average score %']] as const).map(([k, l]) => (
+            <label key={k} className="f">{l}<input type="number" min={0} value={s.mastery[k]} onChange={(e) => set({ mastery: { ...s.mastery, [k]: Math.max(0, Number(e.target.value)) } })} /></label>
+          ))}
+          <label className="f">Written explanation required<select value={String(s.mastery.requireReflection)} onChange={(e) => set({ mastery: { ...s.mastery, requireReflection: e.target.value === 'true' } })}><option value="true">Yes</option><option value="false">No</option></select></label>
+        </div>
+        <label className="f">Review intervals (days, comma separated)<input value={s.reviewIntervals.join(', ')} onChange={(e) => { const v = e.target.value.split(',').map((x) => Number(x.trim())).filter((x) => x > 0); if (v.length) set({ reviewIntervals: v }); }} /></label>
+        <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => set({ mastery: DEFAULT_SETTINGS.mastery, reviewIntervals: DEFAULT_SETTINGS.reviewIntervals })}>Restore defaults</button>
+      </div>
+      <div className="card col">
+        <h2>Data, backup and export</h2>
+        <div className="small">Local storage: <b>{storageMode === 'indexeddb' ? 'IndexedDB (this browser on this device)' : 'memory only – IndexedDB unavailable!'}</b>. Cloud sync: <b>{syncState().state === 'synced' || syncState().state === 'syncing' ? 'on – mirrored to your private per-person store on this Claude artifact, so it follows you to other devices where you open the same artifact signed in' : syncState().state === 'error' ? `problem – ${syncState().msg}` : 'off – only when opened as the published Claude artifact while signed in'}</b>. Keep exporting backups regardless.</div>
+        <div className="small muted">{data.attempts.length} attempts · {data.notes.length} notes · {data.sandboxes.length} sandboxes · {data.mistakes.length} mistakes</div>
+        <div className="row">
+          <button className="btn primary" onClick={() => download(`cyber-academy-backup-${dayKey(Date.now())}.json`, exportJson(getData()), 'application/json')}>Export JSON backup</button>
+          <button className="btn" onClick={() => navigator.clipboard?.writeText(exportJson(getData())).then(() => toast('Backup JSON copied to clipboard'), () => toast('Clipboard not available here'))}>Copy backup JSON</button>
+          <button className="btn" onClick={() => file.current?.click()}>Restore from backup…</button>
+          <input ref={file} type="file" accept="application/json,.json" style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }} />
+          <button className="btn" onClick={() => download(`attempts-${dayKey(Date.now())}.csv`, attemptsCsv(data.attempts), 'text/csv')}>Export performance CSV</button>
+          <button className="btn" onClick={() => download('notes.md', data.notes.map((n) => `# ${n.title}\n\n${n.body}`).join('\n\n---\n\n'), 'text/markdown')}>Export notes (.md)</button>
+        </div>
+        <button className="btn danger" style={{ alignSelf: 'flex-start' }} onClick={() => setReset(true)}>Delete all training data…</button>
+      </div>
+      {reset && <ConfirmDanger title="Delete all training data" message="This permanently deletes every attempt, note, sandbox, flashcard progress and setting stored in this browser. Export a backup first if you might want it." phrase="DELETE ALL" onConfirm={async () => { await replaceData(emptyData()); toast('All data deleted'); }} onClose={() => setReset(false)} />}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Planned sections
+export function PracticalExams() {
+  const data = useData();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => settleExams(now), [now, data.attempts]);
+  const fmtLeft = (ms: number) => (ms <= 0 ? '0:00' : `${Math.floor(ms / 3600000) ? Math.floor(ms / 3600000) + ':' : ''}${String(Math.floor((ms % 3600000) / 60000)).padStart(2, '0')}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
+  return (
+    <div className="col" style={{ gap: 12, maxWidth: 960 }}>
+      <h1>Practical exams and capstones</h1>
+      <div className="card small">Every functional lab also has its own <b>Exam mode</b>. A practical exam combines several randomized lab scenarios into one timed sitting. Each section is a normal exam-mode attempt (no pause, no hints, graded on submit), so it also counts towards that lab's history. Scores show practical performance in this simulator only – they do not predict a certification result.</div>
+      {EXAMS.filter((e) => e.status === 'functional').map((def) => {
+        const sessions = data.exams.filter((e) => e.examId === def.id).sort((a, b) => b.startedAt - a.startedAt);
+        const cur = sessions.find((e) => e.status === 'in-progress');
+        const past = sessions.filter((e) => e.status !== 'in-progress');
+        const best = past.reduce((m, e) => Math.max(m, e.score ?? 0), 0);
+        return (
+          <div key={def.id} className="card col" style={{ gap: 10 }}>
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <div><span className="badge b-ok">{def.id}</span> <b>{def.title}</b></div>
+              <span className="small muted">Pass: {def.passPct}% overall and ≥ {def.minSectionPct}% in every section · {past.length} sitting(s){past.length ? ` · best ${best}%` : ''}</span>
+            </div>
+            <div className="small">{def.blurb}</div>
+            <div className="small muted">Areas: {def.sections.map((x) => `${x.area} (${x.pool.join(' / ')})`).join(' · ')}</div>
+            {!cur && (
+              <div><button className="btn primary" onClick={async () => { if (await ask(`Start ${def.id}? The overall timer starts now and keeps running even if you close the app. Each section also has its own exam timer once opened.`)) startExam(def.id); }}>Start a new sitting</button></div>
+            )}
+            {cur && (() => {
+              const r = examResults(data, cur, now);
+              return (
+                <div className="col" style={{ gap: 6 }}>
+                  <div className="row" style={{ justifyContent: 'space-between' }}><b>Sitting in progress</b><span className="mono">Time left {fmtLeft(cur.deadline - now)}</span></div>
+                  {r.sections.map((sec, i) => (
+                    <div key={i} className="row small" style={{ borderBottom: '1px solid var(--border)', padding: '6px 0', justifyContent: 'space-between' }}>
+                      <span><b>{i + 1}. {sec.area}</b> – {sec.labId} {sec.title}</span>
+                      <span className="row" style={{ gap: 8 }}>
+                        <span className="muted">{sec.state === 'done' ? `${sec.score}%` : sec.state}</span>
+                        {sec.state !== 'done' && <button className="btn sm primary" onClick={() => { const id = openSection(cur.id, i); navigate(`lab/${id}/work`); }}>{sec.state === 'in progress' ? 'Resume' : 'Open section'}</button>}
+                      </span>
+                    </div>
+                  ))}
+                  <div><button className="btn sm danger" onClick={async () => { if (await ask('Abandon this sitting? Unfinished sections score 0.')) abandonExam(cur.id); }}>Abandon sitting</button></div>
+                </div>
+              );
+            })()}
+            {past.slice(0, 5).map((e) => {
+              const r = examResults(data, e, e.endedAt ?? now);
+              return (
+                <details key={e.id} className="small">
+                  <summary>{fmtDate(e.startedAt)} – <b style={{ color: e.passed ? 'var(--ok)' : 'var(--bad)' }}>{e.score ?? 0}% {e.passed ? 'PASS' : 'NOT PASSED'}</b> ({e.status})</summary>
+                  <div className="col" style={{ gap: 4, marginTop: 6 }}>
+                    {r.sections.map((sec, i) => <div key={i} className="row"><span style={{ width: 170 }}>{sec.area}</span><span className="grow">{sec.labId} {sec.title}</span><span className="mono">{sec.score}%</span></div>)}
+                    {r.recommend.length > 0 && <div>Recommended practice: {r.recommend.map((id) => <a key={id} href={`#lab-${id}`} style={{ marginRight: 8 }}>{id}</a>)}</div>}
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+        );
+      })}
+      {EXAMS.filter((e) => e.status === 'planned').map((e) => <Planned key={e.id} phase={e.phase} title={`${e.id} ${e.title}`}>Multi-section practical exam with randomized scenarios, objective-based scoring and unlimited retakes, built from that phase's labs.</Planned>)}
+    </div>
+  );
+}
+
+export function CyberSandbox() {
+  return (
+    <div className="col" style={{ gap: 12, maxWidth: 900 }}>
+      <h1>Cybersecurity sandbox</h1>
+      <Planned phase={6} title="SOC investigation simulator">Fictional incidents with alerts, Windows/Linux/firewall logs, network records and endpoint alerts; search and filtering; timeline building; containment decisions evaluated against scenario evidence.</Planned>
+      <Planned phase={4} title="Security hardening and firewall sandbox">Firewall policy, segmentation and hardening exercises on simulated hosts, validated by state.</Planned>
+      <div className="small muted">Until then, the <a href="#sandbox">Network Sandbox</a> is fully functional for network-layer practice.</div>
+    </div>
+  );
+}
+
+export function Portfolio() {
+  return (
+    <div className="col" style={{ gap: 12, maxWidth: 900 }}>
+      <h1>Project portfolio</h1>
+      <Planned phase={3} title="Portfolio and skills reports">Project write-ups, diagrams, configs, reports and lessons learned, each labelled as simulated training, real lab experience or self-reported external experience – never as production experience. Exportable skills report.</Planned>
+      <div className="small muted">Meanwhile: your attempt history (Settings → Export performance CSV) and Knowledge Base notes are the raw material for portfolio entries.</div>
+    </div>
+  );
+}
+
+export { isIndependent, minutesInRange };

@@ -1,0 +1,218 @@
+# Cyber Training Academy
+
+A personal, hands-on cybersecurity and networking training platform: a 135-lab curriculum catalog, a
+state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
+timers, attempt history, mastery tracking and spaced review.
+
+> **Status: Phase 7 complete – the full curriculum is built.** Networking (NET-001 – NET-020,
+> ADV-001 – ADV-015), Linux administration (LNX-001 – LNX-015), Windows / Active Directory (WIN-001 – WIN-015),
+> Security fundamentals (SEC-001 – SEC-020), Ethical hacking / assessment (ETH-001 – ETH-015), ICS/OT security
+> (ICS-001 – ICS-015, including OT anomaly detection, OT incident response, the industrial IR plan and the
+> comprehensive defence challenge) and SOC operations / incident response (SOC-001 – SOC-020) are fully
+> functional, plus two final capstones on one enterprise-to-plant network (CAP-001 build and harden,
+> CAP-002 live IT→OT intrusion) – all 137 labs – and nine practical exams (PXN-001, PXL-001, PXW-001,
+> PXS-001, PXE-001, PXI-001, PXO-001, PXG-001 OT detection and response, PXF-001 final cross-domain)
+> plus sandbox fault injection.
+>
+> **Ethics note:** the ethical-hacking labs are authorized assessments against isolated, in-scope training
+> hosts. The tools are defensive/assessment-oriented (discovery, scanning, finding, scoring, remediation,
+> validation, reporting); the one intentionally vulnerable web app (ShopLab) is a simulation that exists
+> only inside the lab and is clearly labelled as such.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173 – development server
+npm test           # 635 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~25 min
+npm run build      # type-check + single self-contained dist/index.html
+```
+
+`dist/index.html` is one file (~400 KB) with no external requests. Open it in any modern browser
+(desktop or iPad Safari) or host it anywhere static.
+
+## Architecture
+
+```
+src/
+  engine/        Simulation engine (pure TypeScript, no UI)
+    ip.ts          IPv4 maths (masks, CIDR, network/broadcast)
+    network.ts     Devices, links, L2 broadcast domains (VLANs/trunks), routing tables,
+                   longest-prefix match, ARP, packet delivery, ping, traceroute
+    rng.ts         Seeded PRNG (mulberry32) for reproducible scenarios
+    acl.ts, services.ts, l2.ts, l3proto.ts   ACLs, DHCP/DNS, STP/EtherChannel, OSPF/HSRP
+    linkq.ts       Speed/duplex negotiation, damaged cables, loss/latency, interface counters
+    vpn.ts         IKEv1 / IPsec crypto-map tunnels
+    ipv6.ts        IPv6 addressing (EUI-64, link-local, SLAAC), NDP, static routes, OSPFv3, delivery
+    faults.ts      Sandbox fault injection against a reachability baseline
+  os/linux/      Simulated Linux OS: virtual filesystem with Unix permissions, users/groups, sudoers,
+                 systemd units, processes, journal/auth.log, cron, sshd, netplan, and a bash-subset shell
+                 (pipes, redirects, globbing, $(...), if/for/while, scripts)
+  os/windows/    Simulated Windows OS + Active Directory: local SAM accounts, NTFS ACLs with inheritance,
+                 SMB shares, Windows Defender Firewall, event logs, services, Defender/ASR, registry policy,
+                 an AD domain model (OUs, users, groups, computers, GPOs with LSDOU/enforced/block/filtering,
+                 delegation, password policy, DNS records) and a PowerShell-subset interpreter
+    model.ts       Data model, resultant policy (RSoP), NTFS/share effective access, firewall evaluation
+    ps.ts          PowerShell tokenizer/parser/interpreter (pipelines, script blocks, $_, hashtables, …)
+    cmdlets.ts     Local cmdlets + CMD tools (net, icacls, whoami, netsh advfirewall, gpupdate, …)
+    adcmdlets.ts   ActiveDirectory/GroupPolicy modules, domain promotion, domain join, gpresult, dsacls
+  cli/           Command parser – separate from the engine
+    hostCli.ts     Linux (ip/ifconfig/ping/traceroute/arp) and Windows (ipconfig/netsh/ping/tracert/arp) shells
+    iosCli.ts      Cisco IOS-style CLI with abbreviations, modes and real-style errors; FRR CIDR forms
+  labs/          Lab definitions
+    catalog.ts     137-lab curriculum (pipe-delimited rows – easy to edit)
+    functional/    NET-001 … ADV-015 – scenario generator, tasks with state-based checks,
+                   guided steps, 5-level hints, solution, reference solver (tests only)
+    exams.ts       Practical exam definitions (sections drawn from lab pools)
+  core/          Validation, timer, progress/mastery/review, data model
+  store/         IndexedDB persistence (db.ts) and app store with diff-based autosave (store.ts)
+  ui/            React UI (components + pages)
+  data/          Flashcards and command reference
+tests/           Vitest suites
+```
+
+### Key design rules
+
+* **No canned results.** Every ping/traceroute/show command is computed from the topology. A packet is
+  delivered only if cabling, interface state, address/mask, VLANs, routes, ARP and the *return path* work.
+* **Validation checks state, not keystrokes.** Any configuration method (netsh, ip, ifconfig, GUI panel)
+  that produces the right state passes; tests prove alternative solutions are accepted.
+* **Every scenario is solvable.** Each lab ships a reference solver that drives the real CLI; tests solve
+  200 random seeds × 4 modes per lab.
+* **History is append-only.** Starting a new attempt closes an unfinished one as *abandoned*; nothing is deleted
+  except via Settings → Delete all (typed confirmation).
+
+### Adding a lab
+
+1. Create `src/labs/functional/xxx.ts` exporting a `FunctionalLab` (see `net001.ts` for the smallest example).
+2. Register it in `src/labs/index.ts` and add the ID to `FUNCTIONAL_IDS` in `catalog.ts`.
+3. `npm test` automatically checks determinism, unsolved-start-fails and 200-seed solvability.
+
+## Data & devices
+
+Progress is stored in IndexedDB **in the browser where you use it**. It does not sync between desktop and
+iPad. Use **Settings → Export JSON backup / Restore** to move data. CSV (attempts) and Markdown (notes)
+exports are also in Settings. Account-based sync is planned (needs a backend).
+
+## Simulator scope (honest limits)
+
+Simulated: IPv4 addressing, connected/static/default routing, multi-router forwarding with OS-specific TTLs,
+ARP, duplicate-IP conflicts, access/trunk VLANs (802.1Q, native VLAN 1, allowed lists), router-on-a-stick
+sub-interfaces, interface admin/oper state, host gateways, DHCP (IOS pools, exclusions, relay, APIPA),
+DNS (IOS `ip dns server`/`ip host`, nslookup/dig/resolvectl), NAT/PAT (overload + static, proxy-ARP for
+static globals), standard/extended/named ACLs (in/out, implicit deny, `established`, ICMP types),
+Linux ufw (ordered, stateful), services (nginx/ssh/bind9/mysql via apt/systemctl), curl/nc/ss, and
+tcpdump over frames captured by each device; OSPFv2 (multi-area, passive interfaces, router IDs, ABR
+summarisation, default origination, adjacency mismatch detection with `debug ip ospf adj`), per-VLAN rapid
+spanning tree (root election, costs, alternate ports, broadcast storms when disabled), PortFast/BPDU guard,
+LACP/static EtherChannel with suspended members, HSRP (priority, preempt, tracking, virtual MAC) and ACL
+hit counters; speed/duplex negotiation with duplex-mismatch and damaged-cable faults (deterministic loss,
+added latency, CRC/runts/late-collision counters, `show interfaces`, `ethtool`); policy-based IPsec
+site-to-site VPN (ISAKMP policies, pre-shared keys, transform sets, mirrored crypto ACLs, NAT exemption,
+UDP 500 reachability, encaps/decaps counters); IPv6 (global/EUI-64/link-local addresses, SLAAC from router
+advertisements, NDP over the L2 domain, static routes, OSPFv3 with router-ID rules and default origination,
+dual stack, Linux `ip -6`/`ping -6`, Windows `ipconfig`/`netsh interface ipv6`).
+Simplifications: OSPF/STP/IKE converge instantly (no timers), one best path (no ECMP), inter-area SPF is
+computed on the whole graph; no IKEv2/NAT-T/DPD; IPv6 has no ACLs/NAT/DHCPv6/DAD/traceroute, and SLAAC uses
+EUI-64 on every OS (real Windows randomizes). Not yet: SVIs, TLS.
+
+Linux hosts (Phase 3) run a simulated Ubuntu-like OS: files and directories with owner/group/mode
+(incl. setuid/setgid/sticky, umask), users/groups/shadow state (useradd/usermod/userdel/passwd/chage),
+sudo with real sudoers parsing (least-privilege rules, NOPASSWD, syntax errors that break sudo), su,
+systemd services that really fail for real reasons (missing execute bit, bad sshd_config), processes
+(ps/top/kill), journal and /var/log/auth.log, cron (user and system crontabs, validation), SSH logins
+between hosts with keys, StrictModes and sshd_config, netplan, ufw, apt for a set of packages, a Lynis-
+style audit, and a bash-subset shell with text tools (grep, awk, sed, sort, uniq, cut, find, …) and
+scripts. An in-app editor stands in for nano/vi, visudo (syntax-checked) and crontab -e.
+Not simulated: real binaries, compilers, kernel, mounts, SELinux/AppArmor, interactive programs
+(top refreshes once, less prints the file), real password hashing. Hosts simulate networking commands only; filesystem/user
+commands return a clear "not available yet" message. **This is not a real operating system.**
+
+Windows hosts (Phase 3B) run a simulated Windows 11 / Windows Server with a PowerShell-subset shell
+(`PS C:\>` prompt; CMD tools like ipconfig, net, icacls, gpupdate, gpresult, netsh advfirewall, whoami and
+dsacls work inside it). Implemented: ~130 cmdlets – LocalAccounts, NTFS/Get-Acl, SMB shares (effective
+access = most restrictive of share and NTFS), NetTCPIP/DnsClient, NetSecurity firewall (profiles, rule
+precedence, enforced on packets in the network engine), event logs with FilterHashtable, services,
+Defender/ASR, registry policy, ActiveDirectory (users, groups with scope rules, OUs, computers, account
+control flags, Search-ADAccount, password policy, krbtgt) and GroupPolicy (GPOs, links, order, enforced,
+block inheritance, security filtering, registry-based settings, RSoP via gpresult). Domain controllers are
+built with Install-WindowsFeature + Install-ADDSForest; workstations join with Add-Computer (DNS, rights and
+stale-object errors are real). Pipelines pass objects: Where-Object, ForEach-Object, Select/Sort/Group/
+Measure-Object, Import/Export-Csv, Format-Table/List, string interpolation including $($_.Prop).
+Not simulated: the GUI consoles (ADUC, GPMC, Event Viewer – the PowerShell equivalents are used), Kerberos
+on the wire, replication/multiple DCs, WMI/CIM, .NET method calls beyond common string methods, real
+Defender scanning, and most of the thousands of real policy settings (the labs use a documented set).
+Invoke-HardeningKitty is a simulated audit covering the items in WIN-014.
+
+Security tooling on Linux hosts (Phase 4A): **iptables** (filter table: INPUT/FORWARD/OUTPUT, policies,
+-A/-I/-D/-R/-F/-L -n -v --line-numbers/-S, multiport, conntrack NEW vs ESTABLISHED, LOG to kern.log,
+iptables-save/-restore, netfilter-persistent) enforced by the network engine for packets to and through
+Linux hosts (forwarding needs net.ipv4.ip_forward=1); **sysctl** (-w, -p, --system, sysctl.d);
+**sha256sum/sha1sum/md5sum** with real hash implementations (-c manifests); **openssl** enc, dgst
+(-sign/-verify), rand, genpkey/pkey, pkeyutl, req, x509 (-req, -copy_extensions, -extfile), verify,
+s_client; **update-ca-certificates**; nginx TLS (nginx -t, reload) with real chain building, date,
+SAN and key-match checks also used by curl https; **google-authenticator** + **oathtool** (real RFC 6238
+TOTP); **restic** (init/backup/snapshots/ls/restore/forget/check; local and rest-server repositories,
+--append-only enforced); **vulnscan**, a simulated Greenbone-style scanner that probes reachable ports
+and reads package versions/configs (banner-based false positives from backports, credentialed checks);
+versioned packages with apt changelog / list --upgradable / install --only-upgrade.
+
+Assessment tooling on Linux hosts (Phase 4B): **nmap** (host discovery -sn, TCP/UDP port scans with real
+open/closed/filtered states derived from the topology and its firewalls/ACLs, -sV version strings, -sC NSE-
+style scripts, -A, -O, -Pn, -p/-p-/-F, -iL, --exclude, -oN/-oG/-oX/-oA; every run is written to the
+scanner's journal as an engagement log, used to check scope compliance); a full **curl** (-X, -d/--data-
+urlencode, -H, -b/-c cookie jars, -i/-I, -L, -o) that drives the **ShopLab** training web app; **pwaudit**,
+a defensive weak-password screen; and a **cvss** v3.1 base-score calculator. ShopLab is an intentionally
+vulnerable TRAINING app whose behaviour is set by /opt/webapp/app.conf (loaded on service restart): SQL
+injection, reflected XSS, IDOR, trusted-role-cookie privilege escalation, debug-mode secret leakage,
+directory listing, missing security headers, verbose banners and insecure cookies can each be turned on or
+off, so the same host is used to find a flaw and then to fix and retest it.
+Simulation limits: nmap/curl/the app model realistic states, banners and responses but are not the real
+tools or a real HTTP stack; the ShopLab "SQL" is a small UNION/boolean interpreter over fixed tables, not a
+database; CVSS is base-score only (no temporal/environmental sub-scores); pwaudit screens a fixed common-
+weak list, not a full dictionary.
+ICS/OT on the simulated plant (Phase 5): **PLCs/RTUs** are devices without a shell that hold a Modbus data
+model (coils, discrete inputs, input and holding registers), identity (vendor/model/firmware, FC 17/43), run
+mode, setpoint limits and a diagnostic request buffer; Modbus/TCP requests travel through the normal network
+engine (routing, ACLs, iptables) and an optional **icsfw** Modbus DPI policy (allow/deny by source,
+destination, unit and function code; kernel-log DENY entries). Linux tools: **mbpoll**, **hmi** / **historian**
+runtimes (tag quality GOOD / BAD / COMM FAIL), **tshark** and **capinfos** over SIMPCAP captures (a display-
+filter subset with Modbus fields, -T fields, -V, -z conv,ip) and live SPAN taps, **uaclient** (OPC UA
+GetEndpoints) and **dnp3-master** (integrity poll) against configurable OPC UA and DNP3 server models.
+Simulation limits: SIMPCAP is a text capture format, not pcap/pcapng; protocol payloads are modelled at field
+level (no byte-level decoding); the tank process is static between requests (no continuous physics);
+OPC UA/DNP3 security is modelled by configuration (modes, policies, SAv5, allowed masters), not real
+cryptographic handshakes; S7comm/EtherNet/IP are listed as services only. Labs keep a strict safety rule:
+observation is read-only and segmentation is validated without aggressive scans.
+OT detection and response (Phase 7): the OT monitoring sensor carries a SIEM with an **index=ot** (Modbus
+talker/function-code summaries, HMI alarms, PLC write events) and an OT IDS alert queue; OT investigations
+correlate it with the IT indexes (email, edr, fw, linux) and the SOC EDR console, which can also contain Linux
+engineering workstations. Sensors keep a live capture ring buffer that can be saved with `tshark -i eth0 -w`;
+PLCs keep a diagnostic buffer of recent requests, so validation can tell operator restores through the HMI
+from writes by any other host. Incident-response scripts (island mode/reconnect) are validated by really
+running them on a copy of the plant, and controller projects are checked against hash-verified golden images.
+Simulation limits: the OT IDS is a set of generated alerts plus your own saved searches (there is no live
+detection engine); PLC "projects" are short structured-text files, not real vendor project formats; the
+plan check in ICS-014 looks for plant-specific facts and decisions in each section, it cannot judge writing
+quality.
+Capstones: one five-legged zone firewall stands in for the usual pair of firewalls (corporate edge and
+IT/OT); Windows workstations are represented by their EDR telemetry and agent, as in the SOC labs.
+SOC tooling on the analyst workstation (Phase 6): a **SIEM** whose indexes (fw, proxy, dns, vpn, signin,
+wineventlog, edr, email, linux) are JSON-lines files under /var/siem, queried with an SPL-like language
+(field filters with wildcards, comparisons, IN, NOT, OR groups, earliest/latest; pipes stats/top/rare/sort/
+head/tail/table/dedup/where/eval/delta/rename; --csv), saved searches, and an alert queue with status,
+owner, disposition and notes; an **EDR** console (process trees from telemetry, isolate/release – enforced by
+the network engine so an isolated host can only reach the console – kill, quarantine; every action is
+logged to /var/siem/actions.log); **ti** (local threat-intel feed), **defang/refang**, and **date -d** for
+timestamp normalisation. Labs check real state: saved searches are re-run against the data and must return
+exactly the relevant events (or rank the right entity first), alerts must carry the right disposition,
+containment is verified with live connections (attacker paths fail, business paths work).
+Simulation limits: the query language is a documented subset (no subsearches, joins, regex extraction or
+timecharts); events are generated per scenario (hundreds, not millions); Windows endpoints are represented by
+their telemetry and EDR agent (their own consoles are not part of SOC labs); `date` is UTC-only apart from
+explicit offsets in -d strings.
+Simulation limits: ciphertext, keys and certificates use a documented PEM-wrapped format, not real
+AES/RSA/DER (keys, passphrases and failure modes behave faithfully); only the iptables filter table (no
+NAT/custom chains/IPv6); conntrack is simplified to "reply of an allowed flow"; the vulnerability database
+covers the ~10 CVEs used in labs; EPSS values in SEC-016 are training values; Suricata is represented by
+its log and threshold files, not a running engine.

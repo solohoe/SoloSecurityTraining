@@ -1,0 +1,95 @@
+# Cyber Training Academy – project guide for Claude Code
+
+Owner: Nisael. IT support professional working toward ICS/OT security. Cert targets: Network+, Security+,
+CySA+, GICSP, GRID. **No Azure content.** Learns best hands-on, and uses the app on desktop and iPad.
+
+## What this is
+A hands-on cybersecurity training academy: a single-page React + TypeScript app (Vite) with a simulated
+network/OS engine. Every lab runs against simulated devices in the browser, with no real hosts.
+Build output is one self-contained file: `dist/index.html`.
+
+## Commands
+- `npm install` – first time only
+- `npm run dev` – local dev server
+- `npx tsc --noEmit -p .` – type check (must be clean)
+- `npx vitest run` – full suite (~10 min; every lab is solved for 200 seeds × 4 modes)
+- `npx vitest run tests/labs.test.ts -t "ICS-01"` – test only some labs
+- `npx vite build` – produces dist/index.html
+
+## Non-negotiable rules
+- **No fake results.** Validation checks real simulated state (configs, files, live connections via the
+  network engine, alert state, saved searches re-run against the data). Never check that a command was
+  typed. Accept any correct solution.
+- **Start state must fail** even with the correct answers typed in, so every lab needs real hands-on work.
+  tests/labs.test.ts enforces this.
+- **Randomized and replayable.** `generate(seed, mode)` gives different IPs, names and values per seed.
+  Unlimited replay. There are 4 modes: guided / practice / challenge / exam. Exam mode has a timer, and
+  history is kept. `hard(mode)` adds extra tasks in challenge and exam modes.
+- **Each lab** has a concept, takeaways, tasks with checks, answers, guided steps, 5 hints (the last one is
+  the full solution), a solution, and a `solve()` that really solves it. solve() is used by the tests.
+- **Planned features are clearly labelled as planned.** Never present unimplemented things as working.
+- **Ethics.** ETH labs are authorized assessments of isolated, in-scope training hosts. Tooling is
+  defensive/assessment-oriented (e.g. `pwaudit`, not a password cracker). Do not add cracking or
+  exploitation tooling.
+- **OT safety.** ICS labs are read-only and safety-first: no writes or aggressive scans against PLCs
+  unless the task requires it. Passive methods are preferred, and validation must be gentle.
+- **Lots of flashcards** for every new topic (the owner studies with them). Add them to
+  `src/data/flashcards.ts` (`Deck|Front|Back` lines). Also add command-library entries in
+  `src/data/commands.ts`.
+
+## Code map
+- `src/engine/` – topology, network delivery (routing, ACLs, iptables, icsfw DPI, EDR isolation).
+- `src/os/linux/` – Linux shell and commands. Newer tool sets:
+  - `seccmds.ts` (Phase 4A)
+  - `ethcmds.ts`, `nmap.ts`, `webapp.ts` (4B)
+  - `icscmds.ts` (5)
+  - `soccmds.ts` (6): `siem`, `edr`, `ti`, `defang`, `date -d`
+- `src/os/ics/` – PLC model and Modbus (`model.ts`), Modbus over the network (`net.ts`), SIMPCAP captures
+  and the tshark filter compiler (`pcap.ts`).
+- `src/os/soc/siem.ts` – SIEM event store and the SPL-like query language.
+- `src/labs/catalog.ts` – the curriculum table. Rows look like `ID|title|level|min|status|certs|prereqs|objectives`,
+  with status `s`. `FUNCTIONAL_IDS` must list functional labs **in catalog order**.
+- `src/labs/index.ts` – the map from lab ID to its FunctionalLab.
+- `src/labs/exams.ts` – practical exams (sections that draw from pools of lab IDs).
+- `src/labs/functional/*.ts` – the labs, plus helpers:
+  - `common.ts`, `linuxCommon.ts`, `windowsCommon.ts`, `secCommon.ts`
+  - `ethCommon.ts`, `icsCommon.ts` (`plc`, `icsHost`, `otFirewall`, `writeCapture`, `readValues`)
+  - `socCommon.ts` (`socEnv`, noise generators, `savedEvents`, `savedTop`, `alertState`, `actions`, `reach`)
+- `tests/` – vitest. Engine tests per domain (`ics.test.ts`, `soc.test.ts`, …) and `labs.test.ts`
+  (solvability + start-state-fails).
+
+## Registering a new lab
+1. Write the FunctionalLab in `src/labs/functional/<file>.ts` (copy the structure of ics2.ts or soc2.ts).
+2. Import it and add it to the map in `src/labs/index.ts`.
+3. Add its ID to `FUNCTIONAL_IDS` in `catalog.ts` (catalog order!) and make sure the catalog row status is `s`.
+4. Run `npx vitest run tests/labs.test.ts -t "<ID>"`.
+
+## Status
+- Done:
+  - Phase 2 Networking (NET-001–020, ADV-001–015)
+  - Phase 3 Linux (LNX), Windows/AD (WIN)
+  - Phase 4 Security fundamentals (SEC-001–020), Ethical hacking (ETH-001–015)
+  - Phase 5 ICS/OT (ICS-001–011, PXI-001)
+  - Phase 6 SOC (SOC-001–020, PXO-001)
+  - Phase 7 labs ICS-012–015 (`src/labs/functional/ics3.ts`): OT anomaly detection, OT incident investigation,
+    industrial IR plan, comprehensive defence challenge. OT labs host a SIEM on any analyst box via
+    `siemStore()` in socCommon (device id must be `ws`); `tests/ics7.test.ts` holds the wrong-approach /
+    valid-alternative checks.
+  - Final capstones (`src/labs/functional/cap.ts`, module CAP): CAP-001 build and harden, CAP-002 live IT→OT
+    intrusion, on one enterprise-to-plant network (`plantNet()`, five-legged ZONE-FW). Exams PXG-001, PXF-001.
+- 137 functional labs (all), 9 practical exams. 635 tests passing.
+
+## Remaining
+- The planned curriculum is complete. Ask the owner before starting anything new.
+
+## After every phase (always)
+1. Full tests pass, tsc is clean, `npx vite build` succeeds.
+2. Do a browser check of a couple of the new labs (open dist/index.html, solve a lab, check the console for errors).
+3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.13.0), and
+   `IMPLEMENTATION_CHECKLIST.md`.
+4. Report to the owner:
+   - what was completed and what is functional
+   - limitations
+   - how to run and test
+   - which labs to practise
+   - what the next phase is
