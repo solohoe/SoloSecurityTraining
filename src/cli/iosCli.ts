@@ -12,6 +12,7 @@ import { hsrpActive, hsrpGroup, ospfState, parseOspfNetwork } from '../engine/l3
 import { broadcastDomain, getIface, ifaceStatus, operUp, ping, resolveIfaceName, routingTable, shortIfName, traceroute, linkFor, lookupRoute } from '../engine/network';
 import type { CliCtx, IosMode } from './types';
 import { L2SEC_PATTERNS, l2secRunGlobal, l2secRunIface } from './iosL2sec';
+import { operTrunk } from '../engine/l2sec';
 import { IOS6_PATTERNS, iosTrace6, run6Global, run6Iface } from './ios6';
 
 type Kind = 'router' | 'switch';
@@ -188,8 +189,10 @@ function showRun(ctx: CliCtx) {
         if (Array.isArray(i.allowedVlans)) out.push(` switchport trunk allowed vlan ${i.allowedVlans.join(',')}`);
       } else {
         if ((i.accessVlan ?? 1) !== 1) out.push(` switchport access vlan ${i.accessVlan}`);
-        out.push(' switchport mode access');
+        out.push(i.dtp ? ` switchport mode dynamic ${i.dtp}` : ' switchport mode access');
       }
+      if (i.nativeVlan && i.nativeVlan !== 1) out.push(` switchport trunk native vlan ${i.nativeVlan}`);
+      if (i.nonegotiate) out.push(' switchport nonegotiate');
     } else {
       if (i.vlan) out.push(` encapsulation dot1Q ${i.vlan}`);
       out.push(i.ip ? ` ip address ${i.ip} ${prefixToMask(i.prefix!)}` : ' no ip address');
@@ -207,6 +210,7 @@ function showRun(ctx: CliCtx) {
     if (i.channelGroup) out.push(` channel-group ${i.channelGroup.id} mode ${i.channelGroup.mode}`);
     if (i.portfast) out.push(' spanning-tree portfast');
     if (i.bpduguard) out.push(' spanning-tree bpduguard enable');
+    if (i.rootGuard) out.push(' spanning-tree guard root');
     if (d.kind === 'switch') out.push(...l2secRunIface(i));
     if (i.ospfCost) out.push(` ip ospf cost ${i.ospfCost}`);
     if (i.ospfHello) out.push(` ip ospf hello-interval ${i.ospfHello}`);
@@ -281,10 +285,17 @@ function showVlanBrief(ctx: CliCtx) {
 }
 
 function showTrunk(ctx: CliCtx) {
-  const trunks = ctx.dev.ifaces.filter((i) => i.mode === 'trunk');
+  const trunks = ctx.dev.ifaces.filter((i) => operTrunk(ctx.topo, ctx.dev, i));
   if (!trunks.length) return '';
   const lines = ['Port        Mode         Encapsulation  Status        Native vlan'];
-  for (const t of trunks) lines.push(`${shortIfName(t.name).padEnd(12)}on           802.1q         ${ifaceStatus(ctx.topo, ctx.dev.id, t.name).protocol === 'up' ? 'trunking' : 'not-trunking'}      1`);
+  for (const t of trunks) lines.push(`${shortIfName(t.name).padEnd(12)}${(t.mode === 'trunk' ? (t.nonegotiate ? 'on (nonegotiate)' : 'on') : t.dtp ?? 'on').padEnd(13)}802.1q         ${ifaceStatus(ctx.topo, ctx.dev.id, t.name).protocol === 'up' ? 'trunking' : 'not-trunking'}      ${t.nativeVlan ?? 1}`);
+  for (const t of trunks) {
+    const peer = linkFor(ctx.topo, ctx.dev.id, t.name);
+    const far = peer && (peer.a.dev === ctx.dev.id ? peer.b : peer.a);
+    const fd = far && ctx.topo.devices.find((d) => d.id === far.dev);
+    const fi = fd?.kind === 'switch' ? fd.ifaces.find((i) => i.name === far!.iface) : undefined;
+    if (fi?.mode === 'trunk' && (fi.nativeVlan ?? 1) !== (t.nativeVlan ?? 1)) lines.push(`%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on ${shortIfName(t.name)} (${t.nativeVlan ?? 1}), with ${fd!.hostname} ${shortIfName(fi.name)} (${fi.nativeVlan ?? 1}).`);
+  }
   lines.push('', 'Port        Vlans allowed on trunk');
   for (const t of trunks) lines.push(`${shortIfName(t.name).padEnd(12)}${t.allowedVlans === 'all' || !t.allowedVlans ? '1-4094' : t.allowedVlans.join(',')}`);
   return lines.join('\n');
@@ -408,8 +419,8 @@ const PATTERNS: Pat[] = [
       return up ? `%LINK-3-UPDOWN: Interface ${i.name}, changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface ${i.name}, changed state to up` : `%LINK-3-UPDOWN: Interface ${i.name}, changed state to down${linkFor(c.topo, c.dev.id, i.name) ? '' : '   (no cable connected)'}`;
     } },
   { p: 'description <rest>', modes: ['if'], changes: true, run: (c, [r]) => ((curIf(c).description = r), '') },
-  { p: 'switchport mode access', modes: ['if'], kinds: ['switch'], changes: true, run: (c) => ((curIf(c).mode = 'access'), '') },
-  { p: 'switchport mode trunk', modes: ['if'], kinds: ['switch'], changes: true, run: (c) => ((curIf(c).mode = 'trunk'), '') },
+  { p: 'switchport mode access', modes: ['if'], kinds: ['switch'], changes: true, run: (c) => ((curIf(c).mode = 'access'), delete curIf(c).dtp, '') },
+  { p: 'switchport mode trunk', modes: ['if'], kinds: ['switch'], changes: true, run: (c) => ((curIf(c).mode = 'trunk'), delete curIf(c).dtp, '') },
   { p: 'switchport access vlan <num>', modes: ['if'], kinds: ['switch'], changes: true, run: (c, [n]) => {
       const id = Number(n);
       if (!Number.isInteger(id) || id < 1 || id > 4094) return '% Invalid VLAN id';

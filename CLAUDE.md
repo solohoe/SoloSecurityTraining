@@ -92,7 +92,11 @@ Build output is one self-contained file: `dist/index.html`.
     `src/engine/dhcp6.ts` (DHCPv6 + relay), `connect6`/`traceroute6` in ipv6.ts, IOS commands in `src/cli/ios6.ts`
     (modes `acl6`, `dhcp6`), host commands in `src/cli/host6.ts`. Labs ADV-016/017/018 in `ipv6b.ts`;
     wrong-approach tests in `tests/ipv6x.test.ts`.
-- 143 functional labs (all), 14 practical exams. 704 tests passing.
+  - Phase 11 (0.16.0): Network+ attack pack – NET-022/NET-023 in `l2attacks2.ts`. Engine: DTP (`Iface.dtp`,
+    `nonegotiate`, `effMode`/`operTrunk` in l2sec.ts), `nativeVlan`, `rootGuard` (l2.ts `stp` → `solveStp`),
+    `vlanHopExposure`, DHCP starvation (`starvationActive` in services.ts), BIND resolver (`bindLive`, `dnsCache`,
+    `dnssecZones`; Linux `src/os/linux/dnscmds.ts`). Tests: `tests/phase11.test.ts`.
+- 145 functional labs (all), 14 practical exams. 725 tests passing.
 
 ## Remaining
 - The planned curriculum is complete. Ask the owner before starting anything new.
@@ -100,7 +104,7 @@ Build output is one self-contained file: `dist/index.html`.
 ## After every phase (always)
 1. Full tests pass, tsc is clean, `npx vite build` succeeds.
 2. Do a browser check of a couple of the new labs (open dist/index.html, solve a lab, check the console for errors).
-3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.16.0), and
+3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.17.0), and
    `IMPLEMENTATION_CHECKLIST.md`.
 4. Report to the owner:
    - what was completed and what is functional

@@ -34,6 +34,7 @@ export interface SwitchL2Sec {
   snooping?: boolean; // ip dhcp snooping (global)
   snoopVlans?: number[]; // ip dhcp snooping vlan X
   daiVlans?: number[]; // ip arp inspection vlan X
+  tagNative?: boolean; // vlan dot1q tag native
   bindings?: Binding[]; // learned from DHCP through this switch
   statics?: Binding[]; // ip source binding …
 }
@@ -42,7 +43,14 @@ export interface Attack {
   rogueDhcp?: { gateway: string; dns: string; prefix: number; network: string };
   arpSpoof?: string[]; // IP addresses this host claims with gratuitous ARP replies
   macFlood?: boolean; // sends frames from thousands of random source MACs
+  dtpSpoof?: boolean; // sends DTP "desirable" frames to turn its access port into a trunk (switch spoofing)
+  doubleTag?: number; // sends 802.1Q double-tagged frames aimed at this VLAN
+  dhcpStarve?: boolean; // DHCP DISCOVER flood from random source MACs (pool exhaustion)
+  dnsSpoof?: { name: string; ip: string }; // races forged DNS answers at resolvers that recurse for it
 }
+
+export const STARVE_MACS = 600; // random source MACs per minute from a DHCP starvation tool
+export const STARVE_PPS = 300; // DHCP packets per second from the starvation tool
 
 export const FLOOD_MACS = 12000; // more than the CAM table holds
 export const CAM_SIZE = 8192;
@@ -85,7 +93,7 @@ export function hostOnPort(t: Topology, sw: Device, port: string): { dev: Device
 export function macsHeard(t: Topology, sw: Device, port: string): { macs: string[]; flood: number } {
   const h = hostOnPort(t, sw, port);
   if (!h) return { macs: [], flood: 0 };
-  return { macs: [h.iface.mac], flood: h.dev.attack?.macFlood ? FLOOD_MACS : 0 };
+  return { macs: [h.iface.mac], flood: h.dev.attack?.macFlood ? FLOOD_MACS : h.dev.attack?.dhcpStarve ? STARVE_MACS : 0 };
 }
 
 export interface PortSecState {
@@ -112,6 +120,15 @@ export function portSecState(t: Topology, sw: Device, i: Iface): PortSecState {
 export function psecureErrDisabled(t: Topology, d: Device, i: Iface): boolean {
   if (d.kind !== 'switch' || !i.portSec || i.portSec.violation !== 'shutdown') return false;
   return portSecState(t, d, i).violation;
+}
+
+/** ip dhcp snooping limit rate: a port that receives more DHCP packets per second than the limit is err-disabled. */
+export function dhcpRateErrDisabled(t: Topology, d: Device, i: Iface): boolean {
+  if (d.kind !== 'switch' || !i.snoopRate || i.snoopTrust) return false;
+  const h = hostOnPort(t, d, i.name);
+  if (!h?.dev.attack?.dhcpStarve) return false;
+  const vlan = i.mode === 'trunk' ? 1 : i.accessVlan ?? 1;
+  return snoopOn(d, vlan) && STARVE_PPS > i.snoopRate;
 }
 
 /** MAC flooding without port security fills the CAM table; the switch then floods unicast like a hub. */
@@ -205,4 +222,63 @@ export function recordBinding(t: Topology, clientDev: string, linksFromClient: s
 /** Remove a client's learned bindings (DHCP release). */
 export function dropBindings(t: Topology, mac: string) {
   for (const d of t.devices) if (d.l2sec?.bindings) d.l2sec.bindings = d.l2sec.bindings.filter((b) => normMac(b.mac) !== normMac(mac));
+}
+
+// ---------------------------------------------------------------- VLAN hopping (Phase 11)
+// Exposure is computed from the live config. Simplification: DTP negotiation is modelled between an access
+// port and a DTP-spoofing host; links between switches use their configured mode.
+
+/** Does this switch port trunk (statically, or because DTP negotiated it with the attached device)? */
+export function operTrunk(t: Topology, sw: Device, p: Iface): boolean {
+  if (p.mode === 'trunk') return true;
+  if (!p.dtp || p.nonegotiate) return false;
+  if (hostOnPort(t, sw, p.name)?.dev.attack?.dtpSpoof) return true;
+  // DTP with another switch: trunk (sends DTP unless nonegotiate) or desirable on the far side makes an auto port trunk;
+  // desirable on this side trunks with any far side that negotiates.
+  const l = linkAt(t, sw.id, p.name);
+  if (!l) return false;
+  const far = l.a.dev === sw.id && l.a.iface === p.name ? l.b : l.a;
+  const fd = devOf(t, far.dev);
+  if (fd.kind !== 'switch') return false;
+  const fp = ifOf(fd, far.iface);
+  if (!fp || fp.nonegotiate) return false;
+  return fp.mode === 'trunk' && !fp.dtp ? true : fp.dtp === 'desirable' || (p.dtp === 'desirable' && !!fp.dtp);
+}
+/** Effective (operational) switchport mode – the configured mode, or the result of DTP negotiation. */
+export const effMode = (t: Topology, sw: Device, p: Iface): 'access' | 'trunk' => (p.dtp ? (operTrunk(t, sw, p) ? 'trunk' : 'access') : p.mode ?? 'access');
+
+export interface HopExposure {
+  kind: 'dtp' | 'double-tag';
+  attacker: string; // device id
+  sw: string;
+  port: string;
+  via?: string; // trunk used for double tagging
+  vlans: number[];
+}
+
+/** Which VLANs can an attacker host reach that it should not (switch spoofing / double tagging)? */
+export function vlanHopExposure(t: Topology, isUp: (sw: string, port: string) => boolean): HopExposure[] {
+  const out: HopExposure[] = [];
+  for (const sw of t.devices.filter((d) => d.kind === 'switch')) {
+    for (const p of sw.ifaces) {
+      const h = hostOnPort(t, sw, p.name);
+      const a = h?.dev.attack;
+      if (!a || !(a.dtpSpoof || a.doubleTag) || !isUp(sw.id, p.name)) continue;
+      if (a.dtpSpoof && operTrunk(t, sw, p) && p.mode !== 'trunk') {
+        const vlans = sw.vlans.map((v) => v.id).filter((v) => p.allowedVlans === 'all' || !p.allowedVlans || p.allowedVlans.includes(v));
+        out.push({ kind: 'dtp', attacker: h!.dev.id, sw: sw.id, port: p.name, vlans });
+      }
+      if (a.doubleTag !== undefined && !operTrunk(t, sw, p)) {
+        const own = p.accessVlan ?? 1;
+        for (const tr of sw.ifaces) {
+          if (tr.mode !== 'trunk' || tr.name === p.name || !isUp(sw.id, tr.name)) continue;
+          if ((tr.nativeVlan ?? 1) !== own || sw.l2sec?.tagNative) continue;
+          const target = a.doubleTag;
+          const carries = tr.allowedVlans === 'all' || !tr.allowedVlans || tr.allowedVlans.includes(target);
+          if (target !== own && carries) out.push({ kind: 'double-tag', attacker: h!.dev.id, sw: sw.id, port: p.name, via: tr.name, vlans: [target] });
+        }
+      }
+    }
+  }
+  return out;
 }

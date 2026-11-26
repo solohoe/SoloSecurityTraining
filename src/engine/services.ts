@@ -2,7 +2,7 @@
 import { broadcastAddr, inSubnet, intToIp, ipToInt, networkAddr } from './ip';
 import { broadcastDomain, connectService, deliver, getDevice, getIface } from './network';
 import type { Device, DhcpPool, Topology } from './types';
-import { dropBindings, l2secActive, offerBlockedAt, pathVlan, recordBinding } from './l2sec';
+import { dropBindings, hostOnPort, l2secActive, offerBlockedAt, pathVlan, recordBinding } from './l2sec';
 import { shortIfName } from './network';
 
 export interface DhcpResult {
@@ -41,6 +41,34 @@ function allocate(topo: Topology, server: Device, pool: DhcpPool, mac: string, h
 
 function poolFor(server: Device, giaddr: string) {
   return server.dhcp?.pools.find((p) => p.network && p.prefix !== undefined && inSubnet(giaddr, p.network, p.prefix));
+}
+
+/** A DHCP starvation tool in the client's broadcast domain whose random-MAC flood reaches the server. */
+export function starvationActive(topo: Topology, domain: { dev: string; iface: string }[]): Device | undefined {
+  for (const e of domain) {
+    const d = getDevice(topo, e.dev);
+    if (!d.attack?.dhcpStarve) continue;
+    // port security in restrict/protect mode drops the random source MACs; shutdown mode / rate limits err-disable the port
+    const sw = topo.devices.find((x) => x.kind === 'switch' && x.ifaces.some((p) => hostOnPort(topo, x, p.name)?.dev.id === d.id));
+    const port = sw?.ifaces.find((p) => hostOnPort(topo, sw, p.name)?.dev.id === d.id);
+    if (port?.portSec && port.portSec.violation !== 'shutdown') continue;
+    return d;
+  }
+  return undefined;
+}
+export const fakeMac = (ip: string) => '02:de:ad:' + ip.split('.').slice(1).map((x) => Number(x).toString(16).padStart(2, '0')).join(':');
+/** While a starvation tool runs, every free address in the pool is taken by a fake client (and stays leased). */
+function starve(topo: Topology, server: Device, pool: DhcpPool, domain: { dev: string; iface: string }[]) {
+  if (!starvationActive(topo, domain)) return;
+  const used = new Set(server.dhcp!.leases.map((l) => l.ip));
+  for (const dv of topo.devices) for (const i of dv.ifaces) if (i.ip) used.add(i.ip);
+  const start = ipToInt(pool.network!) + 1;
+  const end = ipToInt(broadcastAddr(pool.network!, pool.prefix!)) - 1;
+  for (let n = start; n <= end; n++) {
+    const ip = intToIp(n);
+    if (used.has(ip) || inExcluded(server, ip)) continue;
+    server.dhcp!.leases.push({ ip, mac: fakeMac(ip), host: '', pool: pool.name });
+  }
 }
 
 /** Run DORA for a host interface. Mutates the server's lease table; the caller applies the result to the host. */
@@ -87,6 +115,7 @@ export function dhcpRequest(topo: Topology, hostId: string, ifaceName: string): 
     // 1) the router itself is the DHCP server for this subnet
     const pool = poolFor(d, rif.ip);
     if ((pool || rif.helper?.length) && !offerOk(e)) continue;
+    if (pool && sec) starve(topo, d, pool, domain);
     if (pool) {
       const ip = allocate(topo, d, pool, iface.mac, host.hostname);
       if (!ip) return { ok: false, reason: `Pool ${pool.name} on ${d.hostname} is exhausted (check excluded ranges and pool size).` };
@@ -125,6 +154,53 @@ export interface DnsResult {
   serverName?: string;
   nx?: boolean;
   reason?: string;
+  refused?: boolean;
+  ad?: boolean; // DNSSEC-validated answer (AD flag)
+  cached?: boolean;
+}
+
+const inNets = (ip: string, list: string[]) => list.some((x) => x === 'any' || (x.includes('/') ? inSubnet(ip, x.split('/')[0], Number(x.split('/')[1])) : x === ip) || (x === 'localhost' && ip === '127.0.0.1'));
+const zoneOf = (name: string, zones: string[]) => zones.some((z) => name === z || name.endsWith('.' + z));
+
+/** Could this DNS spoofer poison the resolver for `name`? It must be able to make the resolver recurse
+ *  (reach udp/53 and be allowed recursion) and the resolver must not validate a signed zone. */
+export function spooferWins(topo: Topology, resolver: Device, name: string, signed: boolean): Device | undefined {
+  const live = resolver.sys?.bindLive;
+  if (!live || (live.validation && signed)) return undefined;
+  const rip = resolver.ifaces.find((i) => i.ip)?.ip;
+  for (const d of topo.devices) {
+    if (d.attack?.dnsSpoof?.name.toLowerCase() !== name || !rip) continue;
+    const aip = d.ifaces.find((i) => i.ip)?.ip;
+    if (!aip || !inNets(aip, live.recursion)) continue;
+    if (!connectService(JSON.parse(JSON.stringify(topo)), d.id, rip, 'udp', 53).ok) continue;
+    return d;
+  }
+  return undefined;
+}
+
+/** A BIND caching resolver: recursion ACL, cache, forwarders, DNSSEC validation. */
+function resolve(topo: Topology, srv: Device, clientIp: string, q: string): DnsResult {
+  const live = srv.sys!.bindLive!;
+  const base = { server: srv.ifaces.find((i) => i.ip)?.ip, serverName: srv.hostname };
+  if (!inNets(clientIp, live.recursion)) return { ok: false, refused: true, ...base, reason: `${srv.hostname} refused recursion for ${clientIp} (allow-recursion).` };
+  const own = srv.dnsRecords?.find((r) => r.name.toLowerCase().replace(/\.$/, '') === q);
+  if (own) return { ok: true, ip: own.ip, ...base };
+  const cache = (srv.sys!.dnsCache ??= []);
+  const hit = cache.find((c) => c.name === q);
+  if (hit) return { ok: true, ip: hit.ip, ad: hit.validated, cached: true, ...base };
+  for (const fwd of live.forwarders) {
+    const c = connectService(topo, srv.id, fwd, 'udp', 53);
+    if (!c.ok) continue;
+    const up = c.server!;
+    const rec = up.dnsRecords?.find((r) => r.name.toLowerCase().replace(/\.$/, '') === q);
+    if (!rec) return { ok: false, nx: true, ...base, reason: `${q}: NXDOMAIN from ${up.hostname}` };
+    const signed = zoneOf(q, up.dnssecZones ?? []);
+    const spoof = spooferWins(topo, srv, q, signed);
+    const entry = spoof ? { name: q, ip: spoof.attack!.dnsSpoof!.ip, forged: true } : { name: q, ip: rec.ip, validated: live.validation && signed };
+    cache.push(entry);
+    return { ok: true, ip: entry.ip, ad: !!entry.validated, ...base };
+  }
+  return { ok: false, ...base, reason: `${srv.hostname} could not reach any forwarder (${live.forwarders.join(', ') || 'none configured'}).` };
 }
 
 export function dnsLookup(topo: Topology, clientId: string, name: string, serverIp?: string): DnsResult {
@@ -134,6 +210,10 @@ export function dnsLookup(topo: Topology, clientId: string, name: string, server
   const c = connectService(topo, clientId, server, 'udp', 53);
   if (!c.ok) return { ok: false, server, reason: c.refused ? `${server} is reachable but is not running a DNS service (nothing on udp/53).` : `DNS query to ${server} failed: ${c.reason}` };
   const q = name.toLowerCase().replace(/\.$/, '');
+  if (c.server!.sys?.bindLive) {
+    const r = resolve(topo, c.server!, c.forward.finalSrcIp ?? c.forward.srcIp ?? '', q);
+    return { ...r, server };
+  }
   const rec = c.server!.dnsRecords?.find((r) => r.name.toLowerCase().replace(/\.$/, '') === q);
   if (!rec) return { ok: false, nx: true, server, serverName: c.server!.hostname, reason: `${c.server!.hostname} has no record for ${name} (NXDOMAIN).` };
   return { ok: true, ip: rec.ip, server, serverName: c.server!.hostname };

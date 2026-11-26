@@ -35,6 +35,12 @@ export interface Iface {
   portSec?: import('./l2sec').PortSec; // switchport port-security
   snoopTrust?: boolean; // ip dhcp snooping trust
   daiTrust?: boolean; // ip arp inspection trust
+  // Network+ attack pack (Phase 11)
+  dtp?: 'auto' | 'desirable'; // switchport mode dynamic auto|desirable (DTP negotiates trunking)
+  nonegotiate?: boolean; // switchport nonegotiate (no DTP frames)
+  nativeVlan?: number; // switchport trunk native vlan N (default 1)
+  rootGuard?: boolean; // spanning-tree guard root
+  snoopRate?: number; // ip dhcp snooping limit rate N (packets/s)
   virtual?: boolean; // Port-channel logical interface
   cryptoMap?: string;
   duplex?: 'auto' | 'full' | 'half';
@@ -193,6 +199,7 @@ export interface Device {
   acls6?: import('./acl6').Acl6[]; // routers: IPv6 access lists
   dhcp6Srv?: { pools: { name: string; prefix?: { net: string; len: number }; dns?: string; domain?: string }[]; bindings: { mac: string; addr: string; pool: string; host: string }[] }; // routers: DHCPv6 server
   dns6?: string; // hosts: IPv6 DNS server (from DHCPv6 or configured)
+  dnssecZones?: string[]; // authoritative DNS servers: zones signed with DNSSEC
   l2sec?: import('./l2sec').SwitchL2Sec; // switches: DHCP snooping / DAI
   attack?: import('./l2sec').Attack; // simulated attacker behaviour (rogue DHCP, ARP spoofing, MAC flooding)
   edr?: { isolated: boolean; allow?: string[] }; // Phase 6: EDR agent – isolation is enforced by the network engine
@@ -356,4 +363,6 @@ export interface LinuxSys {
   spanStart?: number;
   spanLog?: import('../os/ics/pcap').CapPkt[];
   icsLive?: Record<string, string>; // OPC UA / DNP3 server configs loaded at service start
+  bindLive?: { recursion: string[]; validation: boolean; forwarders: string[] }; // BIND resolver options loaded at (re)start
+  dnsCache?: { name: string; ip: string; forged?: boolean; validated?: boolean }[]; // BIND resolver cache
 }

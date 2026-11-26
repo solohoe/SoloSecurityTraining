@@ -40,6 +40,14 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [x] Part C: PXN-001 Network engineer practical exam (multi-lab, timed, results + recommendations)
 - [x] IPv6 traceroute, IPv6 ACLs, DHCPv6 (Phase 10)
 
+## Phase 11 (0.16.0)
+- [x] DTP + nonegotiate, native VLAN per trunk (+ mismatch), tag native, root guard, VLAN-hopping exposure
+- [x] DHCP starvation (persistent fake bindings) + snooping rate limit
+- [x] BIND resolver: recursion ACL, cache, forwarders, DNSSEC validation; rndc, named-checkconf
+- [x] NET-022 VLAN hopping and rogue roots, NET-023 DHCP starvation and DNS cache poisoning
+- [x] 38 flashcards, 7 command-library entries, objective map + PXN-001 pools
+- [ ] Not simulated: crafted attack packets, DNSSEC keys/trust anchors, lease/TTL expiry
+
 ## Phase 10 (0.15.0)
 - [x] IPv6 ACLs with ND behaviour, traffic-filter, counters
 - [x] DHCPv6 stateless/stateful/relay, RA M/O/A flags, Linux + Windows clients
@@ -67,7 +75,7 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [ ] CySA+ objective-level wording for CS0-004 (needs the final official objectives document)
 
 ## Phase 1
-- [x] 143-lab curriculum catalog (planned labs clearly marked)
+- [x] 145-lab curriculum catalog (planned labs clearly marked)
 - [x] Master lab checklist (all columns, filters, module & total %, status legend, self-reported distinction)
 - [x] Persistent progress (IndexedDB, autosave, refresh-safe)
 - [x] Unlimited replay: start / resume / restart / repeat original / randomized / timed / untimed / challenge / exam / history / previous solutions

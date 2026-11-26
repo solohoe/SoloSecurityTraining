@@ -60,7 +60,7 @@ export const CERT_MAPS: CertMap[] = [
       {
         id: '2.0', title: 'Network Implementation', weight: 20, objectives: [
           o('2.1', 'Explain characteristics of routing technologies', ['NET-007', 'NET-009', 'ADV-001', 'ADV-002', 'ADV-003', 'ADV-005', 'ADV-010', 'NET-017']),
-          o('2.2', 'Given a scenario, configure switching technologies and features', ['NET-011', 'NET-012', 'NET-013', 'NET-014', 'ADV-006', 'ADV-008', 'NET-021']),
+          o('2.2', 'Given a scenario, configure switching technologies and features', ['NET-011', 'NET-012', 'NET-013', 'NET-014', 'ADV-006', 'ADV-008', 'NET-021', 'NET-022']),
           o('2.3', 'Given a scenario, select and configure wireless devices and technologies'),
           o('2.4', 'Explain important factors of physical installations'),
         ],
@@ -70,22 +70,22 @@ export const CERT_MAPS: CertMap[] = [
           o('3.1', 'Explain the purpose of organizational processes and procedures', ['ADV-014', 'NET-020']),
           o('3.2', 'Given a scenario, use network monitoring technologies', ['NET-019', 'ADV-012']),
           o('3.3', 'Explain disaster recovery (DR) concepts', ['ADV-010']),
-          o('3.4', 'Given a scenario, implement IPv4 and IPv6 network services', ['NET-015', 'ADV-011', 'NET-016', 'ADV-016']),
+          o('3.4', 'Given a scenario, implement IPv4 and IPv6 network services', ['NET-015', 'ADV-011', 'NET-016', 'ADV-016', 'NET-023']),
           o('3.5', 'Compare and contrast network access and management methods', ['ADV-013']),
         ],
       },
       {
         id: '4.0', title: 'Network Security', weight: 14, objectives: [
           o('4.1', 'Explain the importance of basic network security concepts', ['ADV-013', 'ADV-014', 'NET-017']),
-          o('4.2', 'Summarize various types of attacks and their impact to the network', ['NET-021']),
-          o('4.3', 'Given a scenario, apply network security features, defense techniques and solutions', ['NET-018', 'ADV-009', 'ADV-014', 'ADV-007', 'NET-013', 'CAP-001', 'NET-021', 'ADV-017']),
+          o('4.2', 'Summarize various types of attacks and their impact to the network', ['NET-021', 'NET-022', 'NET-023']),
+          o('4.3', 'Given a scenario, apply network security features, defense techniques and solutions', ['NET-018', 'ADV-009', 'ADV-014', 'ADV-007', 'NET-013', 'CAP-001', 'NET-021', 'ADV-017', 'NET-022', 'NET-023']),
         ],
       },
       {
         id: '5.0', title: 'Network Troubleshooting', weight: 24, objectives: [
           o('5.1', 'Explain the troubleshooting methodology', ['NET-004', 'NET-010', 'NET-020', 'ADV-015', 'ADV-018']),
           o('5.2', 'Given a scenario, troubleshoot common cabling and physical interface issues', ['NET-001', 'NET-008', 'ADV-012']),
-          o('5.3', 'Given a scenario, troubleshoot common issues with network services', ['NET-014', 'NET-015', 'NET-016', 'ADV-011', 'ADV-002', 'ADV-018']),
+          o('5.3', 'Given a scenario, troubleshoot common issues with network services', ['NET-014', 'NET-015', 'NET-016', 'ADV-011', 'ADV-002', 'ADV-018', 'NET-023']),
           o('5.4', 'Given a scenario, troubleshoot common performance issues', ['ADV-012', 'ADV-007']),
           o('5.5', 'Given a scenario, use the appropriate tool or protocol to solve networking issues', ['NET-003', 'NET-010', 'NET-016', 'NET-019', 'LNX-006', 'WIN-003', 'ADV-018']),
         ],
@@ -111,14 +111,14 @@ export const CERT_MAPS: CertMap[] = [
           o('2.1', 'Compare and contrast common threat actors and motivations', ['SEC-001']),
           o('2.2', 'Explain common threat vectors and attack surfaces', ['SOC-009', 'ETH-002', 'ETH-004', 'SEC-014']),
           o('2.3', 'Explain various types of vulnerabilities', ['SEC-015', 'ETH-005', 'ETH-008', 'ETH-009', 'ETH-010']),
-          o('2.4', 'Given a scenario, analyze indicators of malicious activity', ['SEC-008', 'LNX-015', 'SOC-009', 'NET-021']),
+          o('2.4', 'Given a scenario, analyze indicators of malicious activity', ['SEC-008', 'LNX-015', 'SOC-009', 'NET-021', 'NET-022', 'NET-023']),
           o('2.5', 'Explain the purpose of mitigation techniques used to secure the enterprise', ['SEC-003', 'SEC-007', 'SEC-017', 'LNX-014', 'WIN-014', 'ADV-009', 'NET-018']),
         ],
       },
       {
         id: '3.0', title: 'Security Architecture', weight: 18, objectives: [
           o('3.1', 'Compare and contrast security implications of different architecture models', ['ADV-014', 'SEC-007', 'CAP-001']),
-          o('3.2', 'Given a scenario, apply security principles to secure enterprise infrastructure', ['SEC-005', 'SEC-006', 'SEC-009', 'NET-017', 'ADV-013', 'LNX-013', 'WIN-010', 'CAP-001', 'ADV-017']),
+          o('3.2', 'Given a scenario, apply security principles to secure enterprise infrastructure', ['SEC-005', 'SEC-006', 'SEC-009', 'NET-017', 'ADV-013', 'LNX-013', 'WIN-010', 'CAP-001', 'ADV-017', 'NET-022']),
           o('3.3', 'Compare and contrast concepts and strategies to protect data', ['SEC-010', 'SEC-011', 'LNX-004', 'WIN-002']),
           o('3.4', 'Explain the importance of resilience and recovery in security architecture', ['SEC-018', 'SEC-019']),
         ],
@@ -129,7 +129,7 @@ export const CERT_MAPS: CertMap[] = [
           o('4.2', 'Explain the security implications of proper hardware, software and data asset management', ['SEC-001', 'ETH-002']),
           o('4.3', 'Explain various activities associated with vulnerability management', ['SEC-014', 'SEC-015', 'ETH-003', 'ETH-013']),
           o('4.4', 'Explain security alerting and monitoring concepts and tools', ['SEC-008', 'LNX-015']),
-          o('4.5', 'Given a scenario, modify enterprise capabilities to enhance security', ['SEC-005', 'SEC-006', 'NET-018', 'ADV-009', 'LNX-013', 'WIN-010', 'NET-021']),
+          o('4.5', 'Given a scenario, modify enterprise capabilities to enhance security', ['SEC-005', 'SEC-006', 'NET-018', 'ADV-009', 'LNX-013', 'WIN-010', 'NET-021', 'NET-023']),
           o('4.6', 'Given a scenario, implement and maintain identity and access management', ['LNX-003', 'LNX-005', 'WIN-001', 'WIN-004', 'WIN-005', 'WIN-006', 'WIN-007', 'WIN-012', 'SEC-003', 'SEC-004', 'SEC-013', 'ETH-007', 'ETH-011', 'SEC-021']),
           o('4.7', 'Explain the importance of automation and orchestration related to secure operations', ['WIN-008', 'WIN-012', 'LNX-011']),
           o('4.8', 'Explain appropriate incident response activities', ['SEC-020', 'LNX-015']),

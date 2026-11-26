@@ -10,7 +10,7 @@ import { profileOf, winFirewallAllows } from '../os/windows/model';
 import { iptActive, iptEvaluate, ipForward, kernLog } from '../os/linux/iptables';
 import { icsfwDecide, parseIcsfw, FC_NAMES } from '../os/ics/model';
 import { errDisabled, portCarries, stp, stpBlocked } from './l2';
-import { arpBlockedAt, l2secActive, pathVlan } from './l2sec';
+import { arpBlockedAt, effMode, l2secActive, pathVlan } from './l2sec';
 import { speedMismatch } from './linkq';
 import { hsrpOwner, hsrpVipOf, ospfRoutes } from './l3proto';
 import { evalTunnel } from './vpn';
@@ -204,9 +204,10 @@ export function broadcastDomain(topo: Topology, devId: string, ifaceName: string
     const swd = getDevice(topo, sw);
     const inPort = getIface(swd, port)!;
     let vlan: number;
-    if (inPort.mode === 'trunk') {
-      vlan = tag === null ? NATIVE_VLAN : tag;
-      if (!portCarries(inPort, vlan)) continue;
+    const inMode = inPort.dtp ? effMode(topo, swd, inPort) : inPort.mode;
+    if (inMode === 'trunk') {
+      vlan = tag === null ? inPort.nativeVlan ?? NATIVE_VLAN : tag;
+      if (!portCarries(inPort, vlan, 'trunk')) continue;
     } else {
       if (tag !== null && tag !== NATIVE_VLAN) continue; // tagged frame on access port is dropped
       vlan = inPort.accessVlan ?? 1;
@@ -217,8 +218,10 @@ export function broadcastDomain(topo: Topology, devId: string, ifaceName: string
     if (seenSw.has(key)) continue;
     seenSw.add(key);
     for (const p of swd.ifaces) {
-      if (!operUp(topo, sw, p.name) || !portCarries(p, vlan) || stpBlocked(topo, sw, p.name, vlan)) continue;
-      const outTag = p.mode === 'trunk' ? (vlan === NATIVE_VLAN ? null : vlan) : null;
+      const pm = p.dtp ? effMode(topo, swd, p) : p.mode;
+      if (!operUp(topo, sw, p.name) || !portCarries(p, vlan, pm) || stpBlocked(topo, sw, p.name, vlan)) continue;
+      // the native VLAN leaves a trunk untagged – unless "vlan dot1q tag native" is on
+      const outTag = pm === 'trunk' ? (vlan === (p.nativeVlan ?? NATIVE_VLAN) && !swd.l2sec?.tagNative ? null : vlan) : null;
       sendOut({ dev: sw, iface: p.name }, outTag, via);
     }
   }

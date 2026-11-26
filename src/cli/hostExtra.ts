@@ -166,6 +166,7 @@ export function linuxExtra(ctx: CliCtx, cmd: string, args: string[], sudo: boole
       if (!name) return 'Usage: nslookup NAME [SERVER]';
       const r = dnsLookup(ctx.topo, dev.id, name, server);
       if (!r.server) return ';; no servers could be reached';
+      if (r.refused) return `Server:\t\t${r.server}\nAddress:\t${r.server}#53\n\n** server can't find ${name}: REFUSED`;
       if (!r.ok && !r.nx) return `;; communications error to ${r.server}#53: timed out\n;; no servers could be reached\n(simulator: ${r.reason})`;
       if (r.nx) return `Server:\t\t${r.server}\nAddress:\t${r.server}#53\n\n** server can't find ${name}: NXDOMAIN`;
       return `Server:\t\t${r.server}\nAddress:\t${r.server}#53\n\nName:\t${name}\nAddress: ${r.ip}`;
@@ -176,9 +177,9 @@ export function linuxExtra(ctx: CliCtx, cmd: string, args: string[], sudo: boole
       const short = args.includes('+short');
       if (!name) return 'Usage: dig [@server] NAME [+short]';
       const r = dnsLookup(ctx.topo, dev.id, name, server);
-      if (!r.ok && !r.nx) return `;; communications error to ${r.server ?? '?'}#53: timed out\n;; no servers could be reached`;
+      if (!r.ok && !r.nx && !r.refused) return `;; communications error to ${r.server ?? '?'}#53: timed out\n;; no servers could be reached`;
       if (short) return r.ok ? r.ip! : '';
-      return `; <<>> DiG 9.18 <<>> ${name}\n;; ->>HEADER<<- opcode: QUERY, status: ${r.ok ? 'NOERROR' : 'NXDOMAIN'}\n\n;; ANSWER SECTION:\n${r.ok ? `${name}.\t\t300\tIN\tA\t${r.ip}` : ''}\n\n;; SERVER: ${r.server}#53(${r.server}) (UDP)`;
+      return `; <<>> DiG 9.18 <<>> ${name}\n;; ->>HEADER<<- opcode: QUERY, status: ${r.ok ? 'NOERROR' : r.refused ? 'REFUSED' : 'NXDOMAIN'}\n;; flags: qr rd${r.refused ? '' : ' ra'}${r.ad ? ' ad' : ''}; QUERY: 1, ANSWER: ${r.ok ? 1 : 0}\n\n;; ANSWER SECTION:\n${r.ok ? `${name}.\t\t300\tIN\tA\t${r.ip}` : ''}\n\n;; SERVER: ${r.server}#53(${r.server}) (UDP)`;
     }
     case 'curl':
     case 'wget': {

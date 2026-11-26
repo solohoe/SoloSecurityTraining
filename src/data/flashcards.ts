@@ -1328,6 +1328,44 @@ IPv6 Troubleshooting|IOS router forwards no IPv6 at all|ipv6 unicast-routing is 
 IPv6 Troubleshooting|"Neighbour discovery got no Neighbor Advertisement"|Wrong next hop (nothing owns it), interface down, or an ACL blocking ND
 IPv6 Troubleshooting|Check order on the last answering router|show ipv6 interface brief → show ipv6 route → ipv6 unicast-routing → show ipv6 interface (filters) → return route
 IPv6 Troubleshooting|Linux: show IPv6 routes and default gateway|ip -6 route (default via fe80::… = from RA)
+Switch Attacks|What is VLAN hopping?|Gaining access to traffic in a VLAN the attacker is not assigned to – by switch spoofing (DTP) or double tagging
+Switch Attacks|What is DTP?|Dynamic Trunking Protocol – Cisco protocol that negotiates whether a link becomes an 802.1Q trunk
+Switch Attacks|Switch spoofing (DTP attack)|The attacker sends DTP "desirable" to a port in dynamic auto/desirable mode; the port becomes a trunk and the attacker reaches every allowed VLAN
+Switch Attacks|DTP modes that form a trunk|trunk↔auto, trunk↔desirable, desirable↔auto, desirable↔desirable (auto↔auto stays access)
+Switch Attacks|Stop switch spoofing on a host port|switchport mode access + switchport nonegotiate
+Switch Attacks|Check a port's administrative vs operational mode|show interfaces fa0/3 switchport (and show dtp interface fa0/3)
+Switch Attacks|Double tagging attack|Attacker in the trunk's native VLAN sends a frame with two 802.1Q tags (outer = native, inner = target); the first switch strips the outer tag, the next delivers it into the target VLAN – one-way
+Switch Attacks|Requirement for double tagging|The attacker's access VLAN must equal the native VLAN of a trunk on its switch
+Switch Attacks|Defences against double tagging|Native VLAN = an unused VLAN on both ends of every trunk; no hosts in the native VLAN (never VLAN 1); or vlan dot1q tag native
+Switch Attacks|Set a trunk's native VLAN|switchport trunk native vlan 999 (on both ends)
+Switch Attacks|Native VLAN mismatch|The two ends of a trunk use different native VLANs – untagged traffic leaks between VLANs; CDP logs %CDP-4-NATIVE_VLAN_MISMATCH
+Switch Attacks|Rogue root bridge attack|A switch with a lower bridge ID (priority 0) becomes STP root, redirecting traffic through it or causing topology changes
+Switch Attacks|BPDU guard|spanning-tree bpduguard enable – a port that receives any BPDU goes err-disabled; for host (PortFast) ports
+Switch Attacks|Root guard|spanning-tree guard root – if the port receives a superior BPDU it goes root-inconsistent (blocked) until they stop; the port must stay designated
+Switch Attacks|Where must root guard NOT go?|On uplinks toward the real root bridge – those ports are root ports and would be blocked
+Switch Attacks|Show root guard blocks|show spanning-tree inconsistentports
+Switch Attacks|Pin the root bridge|spanning-tree vlan N priority 4096 (or 0) / spanning-tree vlan N root primary on the core switch
+Switch Attacks|Why does raising the core's priority alone not stop a rogue root?|The rogue can also use priority 0 and win on MAC address – guards on the access ports are needed
+Switch Attacks|Best practice for unused switch ports|Shut down, put in an unused (parking) VLAN, static access mode
+DHCP & DNS Attacks|DHCP starvation|Flooding DHCP DISCOVERs from random MAC addresses until the pool is exhausted – real clients get no lease (DoS)
+DHCP & DNS Attacks|Symptoms of DHCP starvation|show ip dhcp binding full of unknown MACs, no free addresses, new clients APIPA/no address, many MACs on one access port
+DHCP & DNS Attacks|Stop DHCP starvation at the switch|Port security (random source MACs violate it) or DHCP snooping rate limiting: ip dhcp snooping limit rate 10
+DHCP & DNS Attacks|err-disable reason for exceeding the DHCP snooping rate|dhcp-rate-limit
+DHCP & DNS Attacks|DHCP snooping verify mac-address|On by default: drops DHCP packets whose client hardware address differs from the source MAC – stops starvation tools that only randomise chaddr
+DHCP & DNS Attacks|After stopping a starvation attack|clear ip dhcp binding * (the fake leases remain until cleared or expired) and renew real clients
+DHCP & DNS Attacks|DNS cache poisoning|Getting a resolver to cache a forged record so every user is sent to the attacker's address until the TTL expires
+DHCP & DNS Attacks|Kaminsky-style poisoning needs…|The attacker to make the resolver ask (recursion) and win the race with forged replies (guessing transaction ID and port)
+DHCP & DNS Attacks|Open resolver|A DNS server that recurses for anyone on the internet – abused for cache poisoning and DNS amplification DDoS
+DHCP & DNS Attacks|BIND: restrict recursion|allow-recursion { 10.1.0.0/16; localhost; }; in named.conf.options
+DHCP & DNS Attacks|BIND: DNSSEC validation|dnssec-validation auto; in named.conf.options
+DHCP & DNS Attacks|What does DNSSEC protect?|Integrity and origin of DNS data (signatures) – not confidentiality
+DHCP & DNS Attacks|DNSSEC record types|RRSIG (signature), DNSKEY (public key), DS (delegation signer in the parent), NSEC/NSEC3 (authenticated denial)
+DHCP & DNS Attacks|The "ad" flag in a dig answer|Authenticated Data – the resolver validated the answer with DNSSEC
+DHCP & DNS Attacks|Flush a BIND cache|sudo rndc flush (or rndc flushname NAME); a restart also empties the cache
+DHCP & DNS Attacks|Inspect a BIND cache|sudo rndc dumpdb -cache → /var/cache/bind/named_dump.db
+DHCP & DNS Attacks|Check BIND configuration syntax|sudo named-checkconf
+DHCP & DNS Attacks|DNS over HTTPS / TLS ports|DoH: TCP 443; DoT: TCP 853 – protect the client-to-resolver leg from eavesdropping and tampering
+DHCP & DNS Attacks|DNS amplification|Small spoofed-source queries to open resolvers return large answers to the victim – a reflected DDoS
 `;
 
 export const BUILTIN_CARDS: FlashCard[] = RAW.trim()

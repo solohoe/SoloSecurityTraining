@@ -1,6 +1,7 @@
 // IOS switch commands for Layer-2 security (Phase 9): port security, DHCP snooping, Dynamic ARP Inspection,
 // MAC address table and err-disabled status.
-import { bindingsOf, camOverflow, ciscoMac, hostOnPort, macsHeard, normMac, portSecState, type SwitchL2Sec } from '../engine/l2sec';
+import { bindingsOf, camOverflow, ciscoMac, hostOnPort, macsHeard, normMac, operTrunk, portSecState, type SwitchL2Sec } from '../engine/l2sec';
+import { stp } from '../engine/l2';
 import { getIface, ifaceStatus, operUp, resolveIfaceName, shortIfName } from '../engine/network';
 import { isValidIp } from '../engine/ip';
 import type { Device, Iface } from '../engine/types';
@@ -96,7 +97,61 @@ export const L2SEC_PATTERNS: Pat[] = [
   { p: 'no ip dhcp snooping vlan <list>', modes: ['config'], kinds: SW, changes: true, run: (c, [l]) => setVlans(c, 'snoopVlans', l, false) },
   { p: 'ip dhcp snooping trust', modes: ['if'], kinds: SW, changes: true, run: (c) => ((cur(c).snoopTrust = true), '') },
   { p: 'no ip dhcp snooping trust', modes: ['if'], kinds: SW, changes: true, run: (c) => (delete cur(c).snoopTrust, '') },
-  { p: 'ip dhcp snooping limit rate <n>', modes: ['if'], kinds: SW, run: () => '(simulator) Rate limiting is accepted but not simulated: the lab has no DHCP starvation attack.' },
+  { p: 'ip dhcp snooping limit rate <n>', modes: ['if'], kinds: SW, changes: true, run: (c, [n]) => {
+    const v = Number(n);
+    if (!Number.isInteger(v) || v < 1 || v > 2048) return '% Invalid input: rate must be 1-2048 packets per second';
+    cur(c).snoopRate = v;
+    return '';
+  } },
+  { p: 'no ip dhcp snooping limit rate', modes: ['if'], kinds: SW, changes: true, run: (c) => (delete cur(c).snoopRate, '') },
+  // ---- Phase 11: DTP, native VLAN, root guard
+  { p: 'switchport mode dynamic <word>', modes: ['if'], kinds: SW, changes: true, run: (c, [w]) => {
+    const m = ['auto', 'desirable'].find((x) => x.startsWith(w.toLowerCase()));
+    if (!m) return '% Invalid input: dynamic auto | dynamic desirable';
+    const i = cur(c);
+    i.mode = 'access';
+    i.dtp = m as 'auto';
+    return '';
+  } },
+  { p: 'switchport nonegotiate', modes: ['if'], kinds: SW, changes: true, run: (c) => {
+    const i = cur(c);
+    if (i.dtp) return '% Conflict between nonegotiate and dynamic status on this interface: ' + i.name + '\n(use switchport mode access or switchport mode trunk first)';
+    i.nonegotiate = true;
+    return '';
+  } },
+  { p: 'no switchport nonegotiate', modes: ['if'], kinds: SW, changes: true, run: (c) => (delete cur(c).nonegotiate, '') },
+  { p: 'switchport trunk native vlan <n>', modes: ['if'], kinds: SW, changes: true, run: (c, [n]) => {
+    const v = Number(n);
+    if (!Number.isInteger(v) || v < 1 || v > 4094) return '% Invalid VLAN';
+    cur(c).nativeVlan = v;
+    return '';
+  } },
+  { p: 'no switchport trunk native vlan', modes: ['if'], kinds: SW, changes: true, run: (c) => (delete cur(c).nativeVlan, '') },
+  { p: 'vlan dot1q tag native', modes: ['config'], kinds: SW, changes: true, run: (c) => ((sec(c.dev).tagNative = true), '') },
+  { p: 'no vlan dot1q tag native', modes: ['config'], kinds: SW, changes: true, run: (c) => ((sec(c.dev).tagNative = false), '') },
+  { p: 'spanning-tree guard root', modes: ['if'], kinds: SW, changes: true, run: (c) => ((cur(c).rootGuard = true), '') },
+  { p: 'no spanning-tree guard root', modes: ['if'], kinds: SW, changes: true, run: (c) => (delete cur(c).rootGuard, '') },
+  { p: 'spanning-tree guard none', modes: ['if'], kinds: SW, changes: true, run: (c) => (delete cur(c).rootGuard, '') },
+  { p: 'show dtp interface <if>', modes: EXEC, kinds: SW, run: (c, [ifn]) => {
+    const n = resolveIfaceName(c.dev, ifn);
+    const i = n && getIface(c.dev, n);
+    if (!i) return `% Invalid interface ${ifn}`;
+    const tr = operTrunk(c.topo, c.dev, i);
+    const state = i.nonegotiate ? 'OFF (nonegotiate – no DTP frames)' : i.mode === 'trunk' && !i.dtp ? 'ON/TRUNK' : i.dtp ? `${i.dtp.toUpperCase()}/${tr ? 'TRUNK' : 'ACCESS'}` : 'OFF/ACCESS';
+    return [`DTP information for ${n}:`, `  TOS/TAS/TNS:                              ${state}`, `  Neighbor address:                         ${hostOnPort(c.topo, c.dev, n)?.dev.attack?.dtpSpoof ? hostOnPort(c.topo, c.dev, n)!.iface.mac : '000000000000'}`, `  Trunking:                                 ${tr ? 'yes – negotiated' : 'no'}`].join('\n');
+  } },
+  { p: 'show interfaces <if> switchport', modes: EXEC, kinds: SW, run: (c, [ifn]) => {
+    const n = resolveIfaceName(c.dev, ifn);
+    const i = n && getIface(c.dev, n);
+    if (!i) return `% Invalid interface ${ifn}`;
+    const tr = operTrunk(c.topo, c.dev, i);
+    return [`Name: ${shortIfName(n)}`, 'Switchport: Enabled', `Administrative Mode: ${i.mode === 'trunk' ? 'trunk' : i.dtp ? `dynamic ${i.dtp}` : 'static access'}`, `Operational Mode: ${tr ? 'trunk' : 'static access'}`, 'Administrative Trunking Encapsulation: dot1q', `Negotiation of Trunking: ${i.nonegotiate || (!i.dtp && i.mode !== 'trunk') ? 'Off' : 'On'}`, `Access Mode VLAN: ${i.accessVlan ?? 1}`, `Trunking Native Mode VLAN: ${i.nativeVlan ?? 1}${c.dev.l2sec?.tagNative ? ' (tagged)' : ''}`, `Trunking VLANs Enabled: ${i.allowedVlans === 'all' || !i.allowedVlans ? 'ALL' : i.allowedVlans.join(',')}`].join('\n');
+  } },
+  { p: 'show spanning-tree inconsistentports', modes: EXEC, kinds: SW, run: (c) => {
+    const rows: string[] = [];
+    for (const v of c.dev.vlans) for (const k of stp(c.topo, v.id).inconsistent) if (k.startsWith(c.dev.id + '|')) rows.push(`VLAN${String(v.id).padStart(4, '0')}         ${shortIfName(k.split('|')[1]).padEnd(22)}Root Inconsistent`);
+    return ['Name                 Interface              Inconsistency', '-------------------- ---------------------- ------------------', ...rows, '', `Number of inconsistent ports (segments) in the system : ${rows.length}`].join('\n');
+  } },
   // ---- Dynamic ARP Inspection
   { p: 'ip arp inspection vlan <list>', modes: ['config'], kinds: SW, changes: true, run: (c, [l]) => setVlans(c, 'daiVlans', l, true) },
   { p: 'no ip arp inspection vlan <list>', modes: ['config'], kinds: SW, changes: true, run: (c, [l]) => setVlans(c, 'daiVlans', l, false) },
@@ -147,7 +202,7 @@ export const L2SEC_PATTERNS: Pat[] = [
     ].join('\n');
   } },
   { p: 'show interfaces status err-disabled', modes: EXEC, kinds: SW, run: (c) => {
-    const rows = c.dev.ifaces.filter((i) => !i.virtual && ifaceStatus(c.topo, c.dev.id, i.name).status === 'err-disabled').map((i) => `${shortIfName(i.name).padEnd(10)}       err-disabled ${i.portSec && portSecState(c.topo, c.dev, i).violation ? 'psecure-violation' : 'bpduguard'}`);
+    const rows = c.dev.ifaces.filter((i) => !i.virtual && ifaceStatus(c.topo, c.dev.id, i.name).status === 'err-disabled').map((i) => `${shortIfName(i.name).padEnd(10)}       err-disabled ${i.portSec && portSecState(c.topo, c.dev, i).violation ? 'psecure-violation' : i.snoopRate && hostOnPort(c.topo, c.dev, i.name)?.dev.attack?.dhcpStarve ? 'dhcp-rate-limit' : 'bpduguard'}`);
     return ['Port      Name       Status       Reason', ...(rows.length ? rows : ['(no err-disabled ports)'])].join('\n');
   } },
   { p: 'show mac address-table', modes: EXEC, kinds: SW, run: (c) => macTable(c) },
@@ -210,6 +265,7 @@ export function l2secRunGlobal(d: Device): string[] {
   if (s.snooping) out.push('ip dhcp snooping');
   if (s.snoopVlans?.length) out.push(`ip dhcp snooping vlan ${s.snoopVlans.join(',')}`);
   if (s.daiVlans?.length) out.push(`ip arp inspection vlan ${s.daiVlans.join(',')}`);
+  if (s.tagNative) out.push('vlan dot1q tag native');
   for (const b of s.statics ?? []) out.push(`ip source binding ${ciscoMac(b.mac)} vlan ${b.vlan} ${b.ip} interface ${b.port}`);
   return out;
 }
@@ -226,5 +282,6 @@ export function l2secRunIface(i: Iface): string[] {
   }
   if (i.snoopTrust) out.push(' ip dhcp snooping trust');
   if (i.daiTrust) out.push(' ip arp inspection trust');
+  if (i.snoopRate) out.push(` ip dhcp snooping limit rate ${i.snoopRate}`);
   return out;
 }

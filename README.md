@@ -1,6 +1,6 @@
 # Cyber Training Academy
 
-A personal, hands-on cybersecurity and networking training platform: a 143-lab curriculum catalog, a
+A personal, hands-on cybersecurity and networking training platform: a 145-lab curriculum catalog, a
 state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
 timers, attempt history, mastery tracking and spaced review.
 
@@ -24,6 +24,9 @@ timers, attempt history, mastery tracking and spaced review.
 > **Phase 10 (0.15.0):** IPv6 completion – IPv6 ACLs, DHCPv6 (stateless, stateful, relay), IPv6 TCP/UDP services
 > and traceroute in the engine, with three labs: ADV-016 DHCPv6, ADV-017 IPv6 ACLs, ADV-018 IPv6
 > troubleshooting with traceroute – 143 functional labs.
+> **Phase 11 (0.16.0):** Network+ attack pack – DTP switch spoofing, double tagging, rogue STP root bridges, DHCP
+> starvation and DNS cache poisoning in the engine, with NET-022 (VLAN hopping and rogue roots) and NET-023 (DHCP
+> starvation and DNS cache poisoning) – 145 functional labs.
 >
 > **Ethics note:** the ethical-hacking labs are authorized assessments against isolated, in-scope training
 > hosts. The tools are defensive/assessment-oriented (discovery, scanning, finding, scoring, remediation,
@@ -35,7 +38,7 @@ timers, attempt history, mastery tracking and spaced review.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 704 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
+npm test           # 725 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -123,6 +126,17 @@ connectivity plus a poisoned cache); option 82, ARP ACLs, DHCP rate limiting, VL
 trunks are not simulated; an err-disabled port recovers once its cause is gone. Linux accounts now have an
 expiry date (usermod -e, chage -E – an expired account cannot log in even with an SSH key) and sshd honours
 AllowUsers USER@HOST.
+
+Network+ attack pack (Phase 11): DTP (dynamic auto/desirable, nonegotiate) with operational trunking toward a
+DTP-spoofing host or another switch, per-trunk native VLANs (mismatches leak untagged traffic, CDP-style warning),
+`vlan dot1q tag native`, root guard (a guarded port that would stop being designated goes root-inconsistent and
+spanning tree is recomputed), DHCP starvation (random-MAC flood fills the pool with fake bindings that stay until
+cleared; stopped by port security or `ip dhcp snooping limit rate`), and a BIND caching resolver
+(`/etc/bind/named.conf.options` loaded on restart/`rndc reload`: allow-recursion, forwarders, dnssec-validation;
+cache with `rndc flush|flushname|dumpdb`, `named-checkconf`, `dig` ad flag). Simulation limits: VLAN hopping and
+spoofing are exposure/conditions computed from the config, not packets you craft; DNSSEC is "signed zone +
+validating resolver = forged answers rejected" (no keys, no trust anchors); DHCP leases and DNS records do not
+expire on their own.
 
 Simulated: IPv4 addressing, connected/static/default routing, multi-router forwarding with OS-specific TTLs,
 ARP, duplicate-IP conflicts, access/trunk VLANs (802.1Q, native VLAN 1, allowed lists), router-on-a-stick

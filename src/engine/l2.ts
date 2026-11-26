@@ -6,7 +6,7 @@
 // no blocking at all, so a loop there becomes a broadcast storm.
 
 import type { Device, Iface, Link, Topology } from './types';
-import { psecureErrDisabled } from './l2sec';
+import { dhcpRateErrDisabled, effMode, psecureErrDisabled } from './l2sec';
 
 // ---------- memo helper (shared with ospf/hsrp) ----------
 const memoStore = new WeakMap<Topology, Map<string, { key: string; val: unknown }>>();
@@ -14,7 +14,7 @@ const memoStore = new WeakMap<Topology, Map<string, { key: string; val: unknown 
 export function configKey(t: Topology): string {
   return JSON.stringify([
     t.links.map((l) => l.id),
-    t.devices.map((d) => [d.id, d.kind, d.vlans, d.stp, d.ospf, d.routes, d.v6routing, d.v6routes, d.ospf6, d.gw6, d.ifaces.map((i) => [i.name, i.ip, i.prefix, i.adminUp, i.mode, i.accessVlan, i.allowedVlans, i.parent, i.vlan, i.ospfCost, i.ospfHello, i.ospfDead, i.channelGroup, i.bpduguard, i.standby, i.speed, i.v6, i.v6ll, i.v6enable, i.ospf6, i.slaac, i.portSec])]),
+    t.devices.map((d) => [d.id, d.kind, d.vlans, d.stp, d.ospf, d.routes, d.v6routing, d.v6routes, d.ospf6, d.gw6, d.ifaces.map((i) => [i.name, i.ip, i.prefix, i.adminUp, i.mode, i.accessVlan, i.allowedVlans, i.parent, i.vlan, i.ospfCost, i.ospfHello, i.ospfDead, i.channelGroup, i.bpduguard, i.standby, i.speed, i.v6, i.v6ll, i.v6enable, i.ospf6, i.slaac, i.portSec, i.nativeVlan, i.rootGuard, i.snoopRate])]),
   ]);
 }
 
@@ -46,6 +46,7 @@ export function physUp(t: Topology, l: Link): boolean {
 export function errDisabled(t: Topology, d: Device, i: Iface): boolean {
   if (d.kind !== 'switch') return false;
   if (i.portSec && psecureErrDisabled(t, d, i)) return true;
+  if (i.snoopRate && dhcpRateErrDisabled(t, d, i)) return true;
   if (!i.bpduguard) return false;
   const l = t.links.find((x) => (x.a.dev === d.id && x.a.iface === i.name) || (x.b.dev === d.id && x.b.iface === i.name));
   if (!l) return false;
@@ -130,10 +131,11 @@ export interface StpVlan {
   roles: Record<string, PortRole>; // `${sw}|${port}` -> role (forwarding unless Altn)
   rootCost: Record<string, number>;
   storm: Set<string>; // switch ids in a looping, STP-less component
+  inconsistent: Set<string>; // `${sw}|${port}` blocked by root guard (root-inconsistent)
 }
 
-export function portCarries(p: Iface, vlan: number): boolean {
-  if (p.mode === 'trunk') return p.allowedVlans === 'all' || !p.allowedVlans || p.allowedVlans.includes(vlan);
+export function portCarries(p: Iface, vlan: number, mode: 'access' | 'trunk' | undefined = p.mode): boolean {
+  if (mode === 'trunk') return p.allowedVlans === 'all' || !p.allowedVlans || p.allowedVlans.includes(vlan);
   return (p.accessVlan ?? 1) === vlan;
 }
 
@@ -163,7 +165,7 @@ function edgesFor(t: Topology, vlan: number): Edge[] {
   const ch = channels(t);
   const bundled = new Set(ch.bundles.flatMap((b) => b.links.map((l) => l.id)));
   const edges: Edge[] = [];
-  const carries = (d: Device, n: string) => portCarries(ifc(d, n), vlan);
+  const carries = (d: Device, n: string) => portCarries(ifc(d, n), vlan, effMode(t, d, ifc(d, n)));
   for (const b of ch.bundles) {
     const A = dev(t, b.a);
     const B = dev(t, b.b);
@@ -185,9 +187,31 @@ function edgesFor(t: Topology, vlan: number): Edge[] {
 
 export function stp(t: Topology, vlan: number): StpVlan {
   return memo(t, `stp${vlan}`, () => {
-    const edges = edgesFor(t, vlan);
+    let edges = edgesFor(t, vlan);
+    const res: StpVlan = { vlan, roles: {}, rootCost: {}, rootOf: {}, storm: new Set(), inconsistent: new Set() };
+    // Root guard: a guarded port must stay DESIGNATED. If it would become a root or alternate port (it hears a
+    // superior BPDU), it goes root-inconsistent and stops forwarding; spanning tree is then recomputed without it.
+    const guardedOn = (id: string, ports: string[]) => ports.some((p) => ifc(dev(t, id), p)?.rootGuard);
+    if (edges.some((e) => guardedOn(e.a, e.aPorts) || guardedOn(e.b, e.bPorts))) {
+      for (let round = 0; round < 6; round++) {
+        const trial = solveStp(t, vlan, edges);
+        const bad = edges.filter((e) => (guardedOn(e.a, e.aPorts) && trial.roles[`${e.a}|${e.aPorts[0]}`] !== 'Desg') || (guardedOn(e.b, e.bPorts) && trial.roles[`${e.b}|${e.bPorts[0]}`] !== 'Desg'));
+        if (!bad.length) break;
+        for (const e of bad) {
+          if (guardedOn(e.a, e.aPorts) && trial.roles[`${e.a}|${e.aPorts[0]}`] !== 'Desg') e.aPorts.forEach((p) => res.inconsistent.add(`${e.a}|${p}`));
+          if (guardedOn(e.b, e.bPorts) && trial.roles[`${e.b}|${e.bPorts[0]}`] !== 'Desg') e.bPorts.forEach((p) => res.inconsistent.add(`${e.b}|${p}`));
+        }
+        edges = edges.filter((e) => !bad.includes(e));
+      }
+    }
+    return { ...solveStp(t, vlan, edges), inconsistent: res.inconsistent };
+  });
+}
+
+function solveStp(t: Topology, vlan: number, edges: Edge[]): StpVlan {
+  {
     const sw = t.devices.filter((d) => d.kind === 'switch');
-    const res: StpVlan = { vlan, roles: {}, rootCost: {}, rootOf: {}, storm: new Set() };
+    const res: StpVlan = { vlan, roles: {}, rootCost: {}, rootOf: {}, storm: new Set(), inconsistent: new Set() };
     // connected components
     const comp = new Map<string, number>();
     let c = 0;
@@ -266,12 +290,13 @@ export function stp(t: Topology, vlan: number): StpVlan {
       }
     }
     return res;
-  });
+  }
 }
 
 /** Is this switch port discarding frames for the VLAN (STP alternate/blocked)? */
 export function stpBlocked(t: Topology, swId: string, port: string, vlan: number): boolean {
-  return stp(t, vlan).roles[`${swId}|${port}`] === 'Altn';
+  const s = stp(t, vlan);
+  return s.roles[`${swId}|${port}`] === 'Altn' || s.inconsistent.has(`${swId}|${port}`);
 }
 
 export function vlansInUse(t: Topology): number[] {
