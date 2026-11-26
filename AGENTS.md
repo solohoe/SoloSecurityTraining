@@ -123,7 +123,7 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 | 12 | 0.17.0 | IEC 104/DNP3 captures, ISA/IEC 62443 zones/SL-T, SIS keyswitch + cabinet walk-down, SSH MFA; ICS-017–020 |
 | 13 | 0.18.0 | Question Bank: 300 original MCQs (≥3 per objective), practice, missed review, timed mocks by domain weight, readiness per objective (60% questions + 40% labs) |
 
-**Current totals:** 149 functional labs (every catalog row), 14 practical exams, 300 questions, about 1,445
+**Current totals:** 149 functional labs (every catalog row), 14 practical exams, 300 questions, about 1,440
 flashcards, and **764 passing tests**.
 
 ---
