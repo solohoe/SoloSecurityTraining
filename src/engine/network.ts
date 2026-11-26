@@ -10,6 +10,7 @@ import { profileOf, winFirewallAllows } from '../os/windows/model';
 import { iptActive, iptEvaluate, ipForward, kernLog } from '../os/linux/iptables';
 import { icsfwDecide, parseIcsfw, FC_NAMES } from '../os/ics/model';
 import { errDisabled, portCarries, stp, stpBlocked } from './l2';
+import { arpBlockedAt, l2secActive, pathVlan } from './l2sec';
 import { speedMismatch } from './linkq';
 import { hsrpOwner, hsrpVipOf, ospfRoutes } from './l3proto';
 import { evalTunnel } from './vpn';
@@ -493,7 +494,38 @@ export function deliver(topo: Topology, srcId: string, dst: string, opts: Delive
       if (learn) capture(cur, { iface: egress, dir: 'out', srcMac: egIf.mac, dstMac: 'ff:ff:ff:ff:ff:ff', kind: 'arp-request', srcIp: egIf.ip, dstIp: nextHop, info: `ARP, Request who-has ${nextHop} tell ${egIf.ip}` });
       return fail(why);
     }
+    if (l2secActive(topo)) {
+      // ARP spoofing: a host in this broadcast domain answers for nextHop with gratuitous ARP replies.
+      // Unless Dynamic ARP Inspection drops them on the way, they win the race and poison the cache.
+      for (const e of domain) {
+        const sd = getDevice(topo, e.dev);
+        if (sd.id === cur.id || !sd.attack?.arpSpoof?.includes(nextHop)) continue;
+        const sIf = getIface(sd, e.iface)!;
+        const back = [...(domain.paths?.get(`${e.dev}|${e.iface}`) ?? [])].reverse();
+        const vlan = pathVlan(topo, sd.id, e.iface, back);
+        if (arpBlockedAt(topo, sd.id, back, vlan, sIf.mac, nextHop)) continue;
+        if (learn) {
+          capture(cur, { iface: egress, dir: 'in', srcMac: sIf.mac, dstMac: egIf.mac, kind: 'arp-reply', srcIp: nextHop, dstIp: egIf.ip, info: `ARP, Reply ${nextHop} is-at ${sIf.mac} (unsolicited)` });
+          upsertArp(cur, { ip: nextHop, mac: sIf.mac, iface: egress });
+        }
+        return fail(`ARP cache poisoned: ${cur.hostname} resolved ${nextHop} to ${sIf.mac}, which belongs to ${sd.hostname} (${sIf.ip ?? 'no IP'}), not the real owner of ${nextHop}. ${sd.hostname} keeps sending unsolicited ARP replies (ARP spoofing), intercepts the traffic and does not forward it.`);
+      }
+    }
     const target = owners[0];
+    if (l2secActive(topo)) {
+      // Dynamic ARP Inspection also checks legitimate ARP: the request and the reply must each match a binding
+      // (or enter through a trusted port) on every DAI-enabled switch they cross.
+      const fwd = domain.paths?.get(`${target.dev}|${target.iface}`) ?? [];
+      const vlan = pathVlan(topo, cur.id, egress, fwd);
+      const tI = getIface(getDevice(topo, target.dev), target.iface)!;
+      const q = egIf.ip ? arpBlockedAt(topo, cur.id, fwd, vlan, egIf.mac, egIf.ip) : undefined;
+      const r = q ? undefined : arpBlockedAt(topo, target.dev, [...fwd].reverse(), vlan, vmac ?? tI.mac, nextHop);
+      const hit = q ?? r;
+      if (hit) {
+        const who = q ? `${cur.hostname}'s ARP request (${egIf.ip} / ${egIf.mac})` : `${getDevice(topo, target.dev).hostname}'s ARP reply (${nextHop} / ${vmac ?? tI.mac})`;
+        return fail(`Dynamic ARP Inspection on ${hit.sw.hostname} dropped ${who} arriving on untrusted port ${shortIfName(hit.port.name)} in VLAN ${vlan}: no DHCP snooping binding matches it. Trust ports that face switches and routers, and add a static binding (ip source binding) for hosts with static addresses.`);
+      }
+    }
     links.push(...(domain.paths?.get(`${target.dev}|${target.iface}`) ?? []));
     const tDev = getDevice(topo, target.dev);
     const tIf0 = getIface(tDev, target.iface)!;

@@ -40,6 +40,15 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [x] Part C: PXN-001 Network engineer practical exam (multi-lab, timed, results + recommendations)
 - [~] IPv6 traceroute, IPv6 ACLs, DHCPv6 – planned (clear messages in the CLI)
 
+## Phase 9 (0.14.0)
+- [x] Layer 2 security engine: port security, DHCP snooping + bindings, DAI + static bindings, CAM overflow, rogue DHCP / ARP spoof / MAC flood attackers
+- [x] NET-021 Defend against Layer 2 attacks (Network+ 4.2)
+- [x] Linux account expiry, AllowUsers USER@HOST, sudo -l -U
+- [x] SEC-021 Compliance audit of third-party vendor access (Security+ 5.3 / 5.4)
+- [x] ICS-016 Apply ICS threat intelligence (GRID)
+- [x] 71 flashcards, 8 command-library entries, objective map + exam pools updated
+- [ ] Remaining gaps (no simulator support): Network+ 1.3 cloud, 2.3 wireless, 2.4 physical installation; GICSP physical security / SIS
+
 ## Phase 8 (0.13.0)
 - [x] Objective map for NETP, SECP, CYSA, GICSP, GRID (`src/data/objectives.ts`), basis labelled per cert
 - [x] Every cert-tagged lab mapped; uncovered objectives shown as gaps (tests/objectives.test.ts)
@@ -50,7 +59,7 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [ ] CySA+ objective-level wording for CS0-004 (needs the final official objectives document)
 
 ## Phase 1
-- [x] 135-lab curriculum catalog (planned labs clearly marked)
+- [x] 140-lab curriculum catalog (planned labs clearly marked)
 - [x] Master lab checklist (all columns, filters, module & total %, status legend, self-reported distinction)
 - [x] Persistent progress (IndexedDB, autosave, refresh-safe)
 - [x] Unlimited replay: start / resume / restart / repeat original / randomized / timed / untimed / challenge / exam / history / previous solutions

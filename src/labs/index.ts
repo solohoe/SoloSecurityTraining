@@ -24,6 +24,9 @@ import { ICS001, ICS002, ICS003, ICS004, ICS005, ICS006 } from './functional/ics
 import { ICS007, ICS008, ICS009, ICS010, ICS011 } from './functional/ics2';
 import { ICS012, ICS013, ICS014, ICS015 } from './functional/ics3';
 import { CAP001, CAP002 } from './functional/cap';
+import { NET021 } from './functional/l2attacks';
+import { SEC021 } from './functional/sec3';
+import { ICS016 } from './functional/ics4';
 import { SOC001, SOC002, SOC003, SOC004, SOC005, SOC006, SOC007, SOC008, SOC009, SOC010 } from './functional/soc1';
 import { SOC011, SOC012, SOC013, SOC014, SOC015, SOC016, SOC017, SOC018, SOC019, SOC020 } from './functional/soc2';
 import { LNX009, LNX010, LNX011, LNX012, LNX013, LNX014, LNX015 } from './functional/linux2';
@@ -53,6 +56,7 @@ export const FUNCTIONAL: Record<string, FunctionalLab> = {
   'NET-018': NET018,
   'NET-019': NET019,
   'NET-020': NET020,
+  'NET-021': NET021,
   'ADV-001': ADV001,
   'ADV-002': ADV002,
   'ADV-004': ADV004,
@@ -111,6 +115,7 @@ export const FUNCTIONAL: Record<string, FunctionalLab> = {
   'SEC-018': SEC018,
   'SEC-019': SEC019,
   'SEC-020': SEC020,
+  'SEC-021': SEC021,
   'ETH-001': ETH001,
   'ETH-002': ETH002,
   'ETH-003': ETH003,
@@ -141,6 +146,7 @@ export const FUNCTIONAL: Record<string, FunctionalLab> = {
   'ICS-013': ICS013,
   'ICS-014': ICS014,
   'ICS-015': ICS015,
+  'ICS-016': ICS016,
   'CAP-001': CAP001,
   'CAP-002': CAP002,
   'SOC-001': SOC001,

@@ -56,7 +56,7 @@ export const EXAMS: ExamDef[] = [
       { area: 'Switching', pool: ['NET-013', 'ADV-007', 'ADV-008', 'ADV-006'] },
       { area: 'Routing', pool: ['ADV-002', 'NET-010', 'ADV-003'] },
       { area: 'IPv6', pool: ['ADV-004', 'ADV-005'] },
-      { area: 'Services & security', pool: ['ADV-011', 'ADV-009', 'ADV-013', 'NET-017'] },
+      { area: 'Services & security', pool: ['ADV-011', 'ADV-009', 'ADV-013', 'NET-017', 'NET-021'] },
       { area: 'Troubleshooting', pool: ['ADV-012', 'NET-020', 'ADV-010'] },
     ],
   },
@@ -101,7 +101,7 @@ export const EXAMS: ExamDef[] = [
     minSectionPct: 50,
     blurb: 'Five randomized hands-on sections across the security fundamentals module: access control, network defense, cryptography and PKI, vulnerability management and hardening, and resilience.',
     sections: [
-      { area: 'Access control', pool: ['SEC-003', 'SEC-004', 'SEC-009', 'SEC-013'] },
+      { area: 'Access control', pool: ['SEC-003', 'SEC-004', 'SEC-009', 'SEC-013', 'SEC-021'] },
       { area: 'Network defense', pool: ['SEC-005', 'SEC-006', 'SEC-007', 'SEC-008'] },
       { area: 'Cryptography & PKI', pool: ['SEC-010', 'SEC-011', 'SEC-012'] },
       { area: 'Vulnerability management & hardening', pool: ['SEC-014', 'SEC-015', 'SEC-016', 'SEC-017'] },
@@ -165,7 +165,7 @@ export const EXAMS: ExamDef[] = [
     minSectionPct: 50,
     blurb: 'Five randomized hands-on sections on industrial defence: passive OT monitoring and inventory, OT incident investigation with IT/OT correlation, the industrial IR plan with tested isolation and golden-image recovery, plant defence under attack, and IT-side containment. Safety-first rules apply throughout: operators restore the process through the HMI and nothing scans or writes to controllers.',
     sections: [
-      { area: 'OT monitoring & inventory', pool: ['ICS-012', 'ICS-011', 'ICS-006'] },
+      { area: 'OT monitoring & inventory', pool: ['ICS-012', 'ICS-011', 'ICS-006', 'ICS-016'] },
       { area: 'OT incident investigation', pool: ['ICS-013'] },
       { area: 'IR planning & recovery', pool: ['ICS-014'] },
       { area: 'Plant defence', pool: ['ICS-015', 'ICS-010'] },

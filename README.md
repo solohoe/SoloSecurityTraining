@@ -1,6 +1,6 @@
 # Cyber Training Academy
 
-A personal, hands-on cybersecurity and networking training platform: a 135-lab curriculum catalog, a
+A personal, hands-on cybersecurity and networking training platform: a 140-lab curriculum catalog, a
 state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
 timers, attempt history, mastery tracking and spaced review.
 
@@ -17,6 +17,10 @@ timers, attempt history, mastery tracking and spaced review.
 > CySA+ CS0-004 domains, GICSP and GRID topic areas) with gaps shown honestly in the certification tracker,
 > and five certification-aligned practical exams (PXC-NETP, PXC-SECP, PXC-CYSA, PXC-GICSP, PXC-GRID) scored
 > by domain weight, for 14 practical exams in total.
+> **Phase 9 (0.14.0):** three labs that close exam-objective gaps – NET-021 Layer 2 attacks (rogue DHCP,
+> ARP spoofing, MAC flooding vs DHCP snooping, Dynamic ARP Inspection and port security; Network+ 4.2),
+> SEC-021 compliance audit of third-party vendor access (Security+ 5.3 / 5.4) and ICS-016 applying ICS threat
+> intelligence (GRID) – for 140 functional labs.
 >
 > **Ethics note:** the ethical-hacking labs are authorized assessments against isolated, in-scope training
 > hosts. The tools are defensive/assessment-oriented (discovery, scanning, finding, scoring, remediation,
@@ -28,7 +32,7 @@ timers, attempt history, mastery tracking and spaced review.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 645 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
+npm test           # 678 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -104,8 +108,17 @@ Certification mapping limits: Network+ and Security+ use the official objective 
 CS0-004 domains and weights, but the objectives under them use the CS0-003 wording (V4 objective numbering not
 verified; the 16% weight comes from the draft objectives). GICSP and GRID use academy topic areas, because GIAC
 publishes outcome statements, not numbered objectives. Objectives the simulator cannot teach (wireless, cloud,
-physical installation, third-party risk, compliance, SIS/physical security, ICS threat intelligence) are shown
-as gaps. Exam and tracker percentages measure lab work only. They do not predict a certification result.
+physical installation, the Network+ attack-type list beyond Layer 2, SIS/physical security) are shown as gaps. Exam and tracker percentages measure lab work only. They do not predict a certification result.
+
+Layer 2 security (Phase 9): port security (maximum, shutdown/restrict/protect, sticky and static secure MACs,
+err-disabled), DHCP snooping (per VLAN, trusted ports, binding table, rogue offers dropped) and Dynamic ARP
+Inspection (bindings and static ip source bindings, trusted ports), against three simulated attacker conditions
+on lab devices: a rogue DHCP server, an ARP spoofer and a MAC flooder. Simulation limits: attacks are continuous
+conditions, not packets you can craft; the ARP spoofer intercepts but never forwards (MITM shows as lost
+connectivity plus a poisoned cache); option 82, ARP ACLs, DHCP rate limiting, VLAN hopping and port security on
+trunks are not simulated; an err-disabled port recovers once its cause is gone. Linux accounts now have an
+expiry date (usermod -e, chage -E – an expired account cannot log in even with an SSH key) and sshd honours
+AllowUsers USER@HOST.
 
 Simulated: IPv4 addressing, connected/static/default routing, multi-router forwarding with OS-specific TTLs,
 ARP, duplicate-IP conflicts, access/trunk VLANs (802.1Q, native VLAN 1, allowed lists), router-on-a-stick

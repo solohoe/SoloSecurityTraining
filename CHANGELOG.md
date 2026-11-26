@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0 – Phase 9: labs for exam-objective gaps (2026-11-26)
+- NET-021 Defend against Layer 2 attacks (Network+ 4.2 / 4.3 / 2.2, Security+ 2.4 / 4.5): users got leases from a rogue DHCP server, an ARP spoofer poisons the gateway entry and a MAC flood fills the CAM table. Find each attacker from client and switch evidence, then harden the access switch with DHCP snooping (trusted uplink), Dynamic ARP Inspection (trusted uplink; static binding for a static printer in challenge/exam) and port security, renew the clients and prove they reach the server through the real gateway.
+- New Layer 2 security engine (`src/engine/l2sec.ts`, `src/cli/iosL2sec.ts`): port security, DHCP snooping with a binding table, Dynamic ARP Inspection with static `ip source binding`, err-disabled on violation, CAM-table overflow, and the show commands (`show port-security [interface]`, `show ip dhcp snooping [binding]`, `show ip arp inspection [vlan|interfaces]`, `show mac address-table [interface|count]`, `show interfaces status err-disabled`). The attacks are evaluated from live config in DHCP and packet delivery.
+- SEC-021 Compliance audit of third-party vendor access (Security+ 5.3 / 5.4 / 5.5): audit a payment server against a written vendor-access standard (mapped to PCI DSS v4.0 8.2.7 and ISO/IEC 27001:2022 A.5.19–5.22), record PASS/FAIL per control as found, then fix account lifetime, real offboarding (a locked password does not stop SSH keys), exact sudo rights and SSH origin (AllowUsers USER@HOST) without locking out admins. Validation makes real SSH login attempts from the vendor gateway and an office PC.
+- ICS-016 Apply ICS threat intelligence (GRID, CySA+ 1.4): a fictional TLP:AMBER+STRICT sector advisory. Work out exposure from the inventory (product AND firmware), load refanged IOCs into the TI feed, retro-hunt IOCs across all SIEM indexes, hunt the ATT&CK for ICS technique (FC 43 → FC 8) while excluding approved activity, stay passive and identify the compromised historian.
+- Linux simulator: account expiry (`useradd/usermod -e`, `chage -E`, shown by `chage -l` and in /etc/shadow; enforced on SSH logins), `sshd AllowUsers USER@HOST` with wildcards, `sudo -l -U USER`, and `cp` may now overwrite a writable file in a directory the user cannot write (as real cp does).
+- Objective map: NET-021, SEC-021 and ICS-016 now cover Network+ 4.2, Security+ 5.3 and 5.4, and GRID R3.3 (former gaps), and are added to the cert-aligned exams and to PXN-001, PXS-001 and PXG-001 pools.
+- 71 flashcards (Layer 2 Security, Compliance, Third Parties, ICS Threat Intel) and 8 command-library entries.
+- Tests: `tests/l2sec.test.ts` (engine behaviour and wrong approaches for NET-021) and `tests/phase9.test.ts` (SEC-021 and ICS-016 wrong approaches and valid alternatives). 678 tests, 140 labs.
+
 ## 0.13.0 – Phase 8: objective-level certification mapping and cert-aligned exams (2026-11-26)
 - Objective map (`src/data/objectives.ts`): every certification broken into exam domains and objectives, each listing the labs that practise it.
   - Network+ N10-009 and Security+ SY0-701: official domains, weights and objective numbering.

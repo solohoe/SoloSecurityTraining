@@ -1215,6 +1215,77 @@ Exam Blueprints|GRID: why is passive monitoring preferred in OT?|Active scans ca
 Exam Blueprints|What does the academy's "gap · theory only" badge mean?|The objective has no simulator lab (for example wireless or cloud). Cover it with theory and flashcards – lab completion does not cover it
 Exam Blueprints|How is a PXC (cert-aligned) practical exam scored?|One randomized lab per domain in exam mode; overall score weighted by official domain weights (CompTIA) or equal (GIAC areas); pass = 80% overall and ≥50% in every section
 Exam Blueprints|Does a PXC exam score predict a certification result?|No – it measures hands-on skill in the simulator only. Certification exams also test theory, wording and question formats the simulator does not cover
+Layer 2 Security|What does a rogue DHCP server do?|Answers DHCP requests faster than the real server and hands out its own gateway/DNS – an on-path (MITM) attack or simply an outage
+Layer 2 Security|Which switch feature stops rogue DHCP servers?|DHCP snooping – server messages (OFFER/ACK) are only accepted on trusted ports
+Layer 2 Security|DHCP snooping: which ports are trusted?|Only ports toward the legitimate DHCP server or relay (usually the uplink); every access port stays untrusted
+Layer 2 Security|Enable DHCP snooping for VLAN 10 (IOS)|ip dhcp snooping  +  ip dhcp snooping vlan 10  +  on the uplink: ip dhcp snooping trust
+Layer 2 Security|Classic DHCP snooping mistake|Forgetting to trust the uplink – the real server's offers are dropped and nobody gets a lease
+Layer 2 Security|What is the DHCP snooping binding table?|A list of MAC, IP, VLAN and port learned from DHCP leases seen by the switch – used by DAI and IP Source Guard
+Layer 2 Security|Show DHCP snooping bindings|show ip dhcp snooping binding
+Layer 2 Security|What is ARP spoofing / ARP cache poisoning?|Sending unsolicited ARP replies that map someone else's IP (often the gateway) to the attacker's MAC so victims send traffic to the attacker
+Layer 2 Security|Symptom of ARP poisoning on a client|arp -n shows the gateway IP with a MAC that is not the router's (often the same MAC as another host's IP)
+Layer 2 Security|Which feature stops ARP spoofing?|Dynamic ARP Inspection (DAI) – validates ARP on untrusted ports against the DHCP snooping bindings
+Layer 2 Security|Enable DAI for VLAN 10|ip arp inspection vlan 10  +  on the uplink: ip arp inspection trust
+Layer 2 Security|Why trust the router uplink for DAI?|The router has a static address and no DHCP binding – its ARP would be dropped
+Layer 2 Security|DAI and statically addressed hosts (printers, servers)|They have no DHCP binding: add a static binding (ip source binding MAC vlan V IP interface X) or an ARP ACL, or trust that port
+Layer 2 Security|DAI enabled before clients renewed – what happens?|Their ARP is dropped (no bindings yet) until they renew their DHCP lease
+Layer 2 Security|What is MAC flooding?|Sending frames from thousands of random source MACs to fill the switch CAM table so it floods unknown unicast out of every port like a hub
+Layer 2 Security|What does a switch do when its CAM table is full?|Floods unknown-unicast frames to all ports in the VLAN – an attacker can then capture other people's traffic
+Layer 2 Security|Which feature stops MAC flooding?|Port security – limits the number of MAC addresses per access port
+Layer 2 Security|Port security: default maximum and violation mode|Maximum 1 MAC; violation shutdown (port goes err-disabled)
+Layer 2 Security|Port security violation modes|shutdown – err-disable the port; restrict – drop extra MACs, log and count; protect – drop silently
+Layer 2 Security|What does "sticky" mean in port security?|The switch learns the connected MAC dynamically and writes it into the running config as a secure address
+Layer 2 Security|Recover an err-disabled port|Remove the cause, then shutdown / no shutdown on the interface (or configure errdisable recovery)
+Layer 2 Security|Find which port a MAC address is on|show mac address-table [address MAC | interface X]
+Layer 2 Security|Which ports support port security?|Static access ports (and static trunks); IOS rejects it on dynamic (DTP) ports – configure switchport mode access first
+Layer 2 Security|Other Layer 2 attacks to know for Network+|VLAN hopping (switch spoofing, double tagging), STP manipulation (rogue root – BPDU guard), DHCP starvation (rate limiting), MAC spoofing
+Layer 2 Security|Defence against VLAN hopping|Disable DTP (switchport mode access / nonegotiate), unused native VLAN on trunks, shut unused ports
+Compliance|What is compliance?|Showing, with evidence, that systems meet the requirements of a law, regulation, contract or standard
+Compliance|Internal vs external audit|Internal: done by the organization's own auditors; external: an independent third party (e.g. a QSA for PCI DSS)
+Compliance|What is a finding in an audit?|The observed state that does not meet a control – recorded as found, before remediation
+Compliance|Attestation|A formal statement (often signed) that controls are in place, e.g. a PCI DSS Attestation of Compliance
+Compliance|Consequences of non-compliance (Security+ 5.4)|Fines, sanctions, reputational damage, loss of licence, contractual impacts
+Compliance|PCI DSS v4.0 requirement 8.2.7|Third-party remote-access accounts are enabled only for the time needed, disabled when not in use, and monitored for unexpected activity
+Compliance|ISO/IEC 27001:2022 Annex A 5.19|Information security in supplier relationships
+Compliance|ISO/IEC 27001:2022 Annex A 5.20|Addressing information security within supplier agreements
+Compliance|ISO/IEC 27001:2022 Annex A 5.22|Monitoring, review and change management of supplier services
+Compliance|Why is passwd -l not enough to offboard a vendor?|It only locks the password; SSH key logins still work. Expire the account, give it a nologin shell or delete it
+Compliance|Linux: expire an account on a date|sudo usermod -e 2027-03-31 USER  (or sudo chage -E 2027-03-31 USER); check with chage -l USER
+Compliance|Linux: disable an account immediately|sudo usermod -e 1 USER (expired), and/or usermod -s /usr/sbin/nologin USER, or userdel -r USER
+Compliance|sshd: restrict a user to one source host|AllowUsers vendor@203.0.113.5 (and list every admin – once AllowUsers exists everyone else is refused)
+Compliance|Audit another user's sudo rights|sudo -l -U USER (plus id USER and the files in /etc/sudoers.d)
+Third Parties|What is third-party risk management?|Managing the security risk of vendors and suppliers: assessment before, security terms in, monitoring during, offboarding after the contract
+Third Parties|Vendor assessment methods (Security+ 5.3)|Due diligence, questionnaires, penetration testing, right-to-audit clause, independent assessments (e.g. SOC 2 reports), supply chain analysis
+Third Parties|MSA|Master Service Agreement – the overall terms between two parties for future work
+Third Parties|SOW / WO|Statement of Work / Work Order – the specific deliverables, timelines and scope for one engagement
+Third Parties|SLA|Service-Level Agreement – measurable service targets (uptime, response time) and penalties
+Third Parties|MOU / MOA|Memorandum of Understanding / Agreement – statement of intent between parties, usually not legally binding (MOA more specific)
+Third Parties|BPA|Business Partners Agreement – roles, responsibilities and profit sharing between partners
+Third Parties|NDA|Non-Disclosure Agreement – protects confidential information shared with the vendor
+Third Parties|Rules of engagement (vendor context)|Agreed scope, timing, methods, contacts and limits for what a third party may do on your systems
+Third Parties|Right-to-audit clause|Contract term that lets you audit (or have audited) the vendor's security controls
+Third Parties|Least privilege for vendor support accounts|Named account, no general admin rights, sudo only for the exact approved commands, restricted source, time-limited
+ICS Threat Intel|What is an IOC?|Indicator of compromise – an observable such as an IP, domain, URL or file hash that suggests malicious activity
+ICS Threat Intel|What are TTPs?|Tactics, techniques and procedures – how an adversary operates; harder to change than IOCs
+ICS Threat Intel|Pyramid of Pain (bottom to top)|Hash values, IP addresses, domain names, network/host artifacts, tools, TTPs – higher = more painful for the attacker to change
+ICS Threat Intel|Why hunt TTPs and not only IOCs?|IOCs are perishable (attackers change IPs/domains cheaply); behaviour-based detections keep working
+ICS Threat Intel|Defang / refang|Defang makes indicators unclickable for documents (198.51.100[.]7, hxxps://); refang restores them before loading into tools
+ICS Threat Intel|TLP:CLEAR|Public – no restriction on disclosure
+ICS Threat Intel|TLP:GREEN|May be shared within the community, but not publicly
+ICS Threat Intel|TLP:AMBER|Limited disclosure: your organization and its clients on a need-to-know basis
+ICS Threat Intel|TLP:AMBER+STRICT|Your organization only
+ICS Threat Intel|TLP:RED|Named recipients only, e.g. in the meeting where it was shared
+ICS Threat Intel|ATT&CK for ICS T0888|Remote System Information Discovery (e.g. Modbus FC 43 Read Device Identification)
+ICS Threat Intel|ATT&CK for ICS T0816|Device Restart/Shutdown
+ICS Threat Intel|ATT&CK for ICS T0855|Unauthorized Command Message
+ICS Threat Intel|ATT&CK for ICS T0836|Modify Parameter
+ICS Threat Intel|ATT&CK for ICS T0846|Remote System Discovery
+ICS Threat Intel|Modbus FC 43 / MEI 14|Read Device Identification – vendor, product code, firmware revision
+ICS Threat Intel|Modbus FC 8|Diagnostics – sub-functions can restart communications or force listen-only mode (loss of view)
+ICS Threat Intel|First step with an ICS advisory|Exposure: match affected product AND version against the asset inventory – never scan controllers to check
+ICS Threat Intel|Operationalising an advisory (4 steps)|1 exposure from the inventory, 2 load refanged IOCs into tooling, 3 retro-hunt historical data, 4 hunt the TTPs
+ICS Threat Intel|Sources of ICS threat intelligence|National CERT/CISA ICS advisories, sector ISACs (e.g. E-ISAC, WaterISAC), vendor PSIRT advisories, commercial OT intel providers
+ICS Threat Intel|Strategic vs operational vs tactical intel|Strategic: trends for leadership; operational: campaigns and actor capabilities; tactical: IOCs and TTPs for defenders
 `;
 
 export const BUILTIN_CARDS: FlashCard[] = RAW.trim()

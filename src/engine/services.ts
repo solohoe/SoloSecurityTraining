@@ -2,6 +2,8 @@
 import { broadcastAddr, inSubnet, intToIp, ipToInt, networkAddr } from './ip';
 import { broadcastDomain, connectService, deliver, getDevice, getIface } from './network';
 import type { Device, DhcpPool, Topology } from './types';
+import { dropBindings, l2secActive, offerBlockedAt, pathVlan, recordBinding } from './l2sec';
+import { shortIfName } from './network';
 
 export interface DhcpResult {
   ok: boolean;
@@ -48,6 +50,35 @@ export function dhcpRequest(topo: Topology, hostId: string, ifaceName: string): 
   // DHCPDISCOVER is a broadcast: only devices in the same broadcast domain hear it
   const domain = broadcastDomain(topo, hostId, ifaceName);
   if (!domain.length && !iface.adminUp) return { ok: false, reason: 'Interface is disabled.' };
+  const sec = l2secActive(topo);
+  const linksTo = (e: { dev: string; iface: string }) => domain.paths?.get(`${e.dev}|${e.iface}`) ?? [];
+  const vlanTo = (e: { dev: string; iface: string }) => pathVlan(topo, hostId, ifaceName, linksTo(e));
+  const drops: string[] = [];
+  /** DHCP snooping: does the server's OFFER/ACK survive the trip back to the client? */
+  const offerOk = (e: { dev: string; iface: string }) => {
+    if (!sec) return true;
+    const blk = offerBlockedAt(topo, e.dev, [...linksTo(e)].reverse(), vlanTo(e));
+    if (blk) drops.push(`DHCP snooping on ${blk.sw.hostname} dropped the OFFER from ${getDevice(topo, e.dev).hostname} arriving on untrusted port ${shortIfName(blk.port.name)}`);
+    return !blk;
+  };
+  const bind = (e: { dev: string; iface: string }, ip: string) => sec && recordBinding(topo, hostId, linksTo(e), vlanTo(e), iface.mac, ip);
+  if (sec) {
+    // a rogue DHCP server on the segment answers first (it is closer and replies immediately)
+    for (const e of domain) {
+      const d = getDevice(topo, e.dev);
+      const rogue = d.attack?.rogueDhcp;
+      if (!rogue || !offerOk(e)) continue;
+      const used = new Set(topo.devices.flatMap((x) => x.ifaces.filter((i) => i.ip && i.mac !== iface.mac).map((i) => i.ip!)));
+      const base = ipToInt(rogue.network);
+      let ip: string | undefined;
+      for (let k = 0; k < 50 && !ip; k++) {
+        const cand = intToIp(base + 200 + ((parseInt(iface.mac.slice(-2), 16) + k) % 50));
+        if (!used.has(cand)) ip = cand;
+      }
+      if (!ip) continue;
+      return { ok: true, ip, prefix: rogue.prefix, gateway: rogue.gateway, dns: rogue.dns, server: d.hostname, serverIp: getIface(d, e.iface)?.ip };
+    }
+  }
   for (const e of domain) {
     const d = getDevice(topo, e.dev);
     if (d.kind !== 'router') continue;
@@ -55,9 +86,11 @@ export function dhcpRequest(topo: Topology, hostId: string, ifaceName: string): 
     if (!rif?.ip) continue;
     // 1) the router itself is the DHCP server for this subnet
     const pool = poolFor(d, rif.ip);
+    if ((pool || rif.helper?.length) && !offerOk(e)) continue;
     if (pool) {
       const ip = allocate(topo, d, pool, iface.mac, host.hostname);
       if (!ip) return { ok: false, reason: `Pool ${pool.name} on ${d.hostname} is exhausted (check excluded ranges and pool size).` };
+      bind(e, ip);
       return { ok: true, ip, prefix: pool.prefix, gateway: pool.gateway, dns: pool.dns, server: d.hostname, serverIp: rif.ip };
     }
     // 2) relay: ip helper-address forwards the broadcast as unicast from the router (giaddr = rif.ip)
@@ -71,14 +104,17 @@ export function dhcpRequest(topo: Topology, hostId: string, ifaceName: string): 
       if (!back.ok) continue;
       const ip = allocate(topo, srv, p, iface.mac, host.hostname);
       if (!ip) return { ok: false, reason: `Pool ${p.name} on ${srv.hostname} is exhausted.` };
+      bind(e, ip);
       return { ok: true, ip, prefix: p.prefix, gateway: p.gateway, dns: p.dns, server: srv.hostname, serverIp: helper, relay: `${d.hostname} ${rif.name}` };
     }
   }
+  if (drops.length) return { ok: false, reason: `No DHCP offer reached the client. ${drops.join('; ')}. Trust the port that leads toward the real DHCP server (ip dhcp snooping trust).` };
   return { ok: false, reason: 'No DHCP server answered: no router in this broadcast domain has a pool for this subnet, and no ip helper-address relays the request to one.' };
 }
 
 export function dhcpRelease(topo: Topology, hostId: string, ifaceName: string) {
   const mac = getIface(getDevice(topo, hostId), ifaceName)!.mac;
+  dropBindings(topo, mac);
   for (const d of topo.devices) if (d.dhcp) d.dhcp.leases = d.dhcp.leases.filter((l) => l.mac !== mac);
 }
 

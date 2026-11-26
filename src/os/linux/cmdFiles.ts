@@ -185,7 +185,9 @@ function copyNode(sh: Sh, src: string, dst: string, recursive: boolean, preserve
   if (target === s.path || target.startsWith(s.path + '/')) return e.push(`${move ? 'mv' : 'cp'}: cannot ${move ? 'move' : 'copy'} '${src}' into itself`);
   const pd = sh.sys.fs[dirname(target)];
   if (!pd) return e.push(`${move ? 'mv' : 'cp'}: cannot create '${dst}': No such file or directory`);
-  if (!canModifyEntry(sh.sys, sh.user, pd, sh.sys.fs[target])) return e.push(`${move ? 'mv' : 'cp'}: cannot create ${s.node!.t === 'd' ? 'directory' : 'regular file'} '${dst}': Permission denied`);
+  // cp onto an existing regular file only needs write permission on that file (it is truncated, not replaced)
+  const overwrite = !move && sh.sys.fs[target]?.t === 'f' && s.node?.t === 'f';
+  if (!overwrite && !canModifyEntry(sh.sys, sh.user, pd, sh.sys.fs[target])) return e.push(`${move ? 'mv' : 'cp'}: cannot create ${s.node!.t === 'd' ? 'directory' : 'regular file'} '${dst}': Permission denied`);
   if (move) {
     if (!canModifyEntry(sh.sys, sh.user, sh.sys.fs[dirname(s.path)], s.node)) return e.push(`mv: cannot move '${src}': Permission denied`);
     const pre = s.path + '/';

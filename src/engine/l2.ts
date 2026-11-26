@@ -6,6 +6,7 @@
 // no blocking at all, so a loop there becomes a broadcast storm.
 
 import type { Device, Iface, Link, Topology } from './types';
+import { psecureErrDisabled } from './l2sec';
 
 // ---------- memo helper (shared with ospf/hsrp) ----------
 const memoStore = new WeakMap<Topology, Map<string, { key: string; val: unknown }>>();
@@ -13,7 +14,7 @@ const memoStore = new WeakMap<Topology, Map<string, { key: string; val: unknown 
 export function configKey(t: Topology): string {
   return JSON.stringify([
     t.links.map((l) => l.id),
-    t.devices.map((d) => [d.id, d.kind, d.vlans, d.stp, d.ospf, d.routes, d.v6routing, d.v6routes, d.ospf6, d.gw6, d.ifaces.map((i) => [i.name, i.ip, i.prefix, i.adminUp, i.mode, i.accessVlan, i.allowedVlans, i.parent, i.vlan, i.ospfCost, i.ospfHello, i.ospfDead, i.channelGroup, i.bpduguard, i.standby, i.speed, i.v6, i.v6ll, i.v6enable, i.ospf6, i.slaac])]),
+    t.devices.map((d) => [d.id, d.kind, d.vlans, d.stp, d.ospf, d.routes, d.v6routing, d.v6routes, d.ospf6, d.gw6, d.ifaces.map((i) => [i.name, i.ip, i.prefix, i.adminUp, i.mode, i.accessVlan, i.allowedVlans, i.parent, i.vlan, i.ospfCost, i.ospfHello, i.ospfDead, i.channelGroup, i.bpduguard, i.standby, i.speed, i.v6, i.v6ll, i.v6enable, i.ospf6, i.slaac, i.portSec])]),
   ]);
 }
 
@@ -43,7 +44,9 @@ export function physUp(t: Topology, l: Link): boolean {
 
 /** BPDU guard: an access port configured with bpduguard that hears BPDUs from another switch goes err-disabled. */
 export function errDisabled(t: Topology, d: Device, i: Iface): boolean {
-  if (d.kind !== 'switch' || !i.bpduguard) return false;
+  if (d.kind !== 'switch') return false;
+  if (i.portSec && psecureErrDisabled(t, d, i)) return true;
+  if (!i.bpduguard) return false;
   const l = t.links.find((x) => (x.a.dev === d.id && x.a.iface === i.name) || (x.b.dev === d.id && x.b.iface === i.name));
   if (!l) return false;
   const peer = dev(t, l.a.dev === d.id ? l.b.dev : l.a.dev);

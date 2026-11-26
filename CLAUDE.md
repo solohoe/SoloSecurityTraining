@@ -38,7 +38,7 @@ Build output is one self-contained file: `dist/index.html`.
   `src/data/commands.ts`.
 
 ## Code map
-- `src/engine/` – topology, network delivery (routing, ACLs, iptables, icsfw DPI, EDR isolation).
+- `src/engine/` – topology, network delivery (routing, ACLs, iptables, icsfw DPI, EDR isolation, L2 security).
 - `src/os/linux/` – Linux shell and commands. Newer tool sets:
   - `seccmds.ts` (Phase 4A)
   - `ethcmds.ts`, `nmap.ts`, `webapp.ts` (4B)
@@ -83,7 +83,12 @@ Build output is one self-contained file: `dist/index.html`.
     topic areas. Uncovered objectives stay listed as gaps. Five cert-aligned exams `PXC-<CERT>` are generated from
     the map in `exams.ts` (`CERT_EXAMS`, weighted by domain %). A new cert-tagged lab must be added to the map
     (tests/objectives.test.ts enforces it).
-- 137 functional labs (all), 14 practical exams. 645 tests passing.
+  - Phase 9 (0.14.0): gap labs NET-021 (`l2attacks.ts`; L2 security engine `src/engine/l2sec.ts` + IOS commands
+    `src/cli/iosL2sec.ts`; attacker devices carry `attack: { rogueDhcp | arpSpoof | macFlood }`), SEC-021
+    (`sec3.ts`, `sshProbe` = real SSH login attempt on a clone), ICS-016 (`ics4.ts`, fictional advisory/vendor).
+    Linux: account expiry (`LinuxUser.expires`), AllowUsers USER@HOST. Wrong-approach tests: `tests/l2sec.test.ts`,
+    `tests/phase9.test.ts`.
+- 140 functional labs (all), 14 practical exams. 678 tests passing.
 
 ## Remaining
 - The planned curriculum is complete. Ask the owner before starting anything new.
@@ -91,7 +96,7 @@ Build output is one self-contained file: `dist/index.html`.
 ## After every phase (always)
 1. Full tests pass, tsc is clean, `npx vite build` succeeds.
 2. Do a browser check of a couple of the new labs (open dist/index.html, solve a lab, check the console for errors).
-3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.14.0), and
+3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.15.0), and
    `IMPLEMENTATION_CHECKLIST.md`.
 4. Report to the owner:
    - what was completed and what is functional

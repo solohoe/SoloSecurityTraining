@@ -60,7 +60,7 @@ export const CERT_MAPS: CertMap[] = [
       {
         id: '2.0', title: 'Network Implementation', weight: 20, objectives: [
           o('2.1', 'Explain characteristics of routing technologies', ['NET-007', 'NET-009', 'ADV-001', 'ADV-002', 'ADV-003', 'ADV-005', 'ADV-010', 'NET-017']),
-          o('2.2', 'Given a scenario, configure switching technologies and features', ['NET-011', 'NET-012', 'NET-013', 'NET-014', 'ADV-006', 'ADV-008']),
+          o('2.2', 'Given a scenario, configure switching technologies and features', ['NET-011', 'NET-012', 'NET-013', 'NET-014', 'ADV-006', 'ADV-008', 'NET-021']),
           o('2.3', 'Given a scenario, select and configure wireless devices and technologies'),
           o('2.4', 'Explain important factors of physical installations'),
         ],
@@ -77,8 +77,8 @@ export const CERT_MAPS: CertMap[] = [
       {
         id: '4.0', title: 'Network Security', weight: 14, objectives: [
           o('4.1', 'Explain the importance of basic network security concepts', ['ADV-013', 'ADV-014', 'NET-017']),
-          o('4.2', 'Summarize various types of attacks and their impact to the network'),
-          o('4.3', 'Given a scenario, apply network security features, defense techniques and solutions', ['NET-018', 'ADV-009', 'ADV-014', 'ADV-007', 'NET-013', 'CAP-001']),
+          o('4.2', 'Summarize various types of attacks and their impact to the network', ['NET-021']),
+          o('4.3', 'Given a scenario, apply network security features, defense techniques and solutions', ['NET-018', 'ADV-009', 'ADV-014', 'ADV-007', 'NET-013', 'CAP-001', 'NET-021']),
         ],
       },
       {
@@ -111,7 +111,7 @@ export const CERT_MAPS: CertMap[] = [
           o('2.1', 'Compare and contrast common threat actors and motivations', ['SEC-001']),
           o('2.2', 'Explain common threat vectors and attack surfaces', ['SOC-009', 'ETH-002', 'ETH-004', 'SEC-014']),
           o('2.3', 'Explain various types of vulnerabilities', ['SEC-015', 'ETH-005', 'ETH-008', 'ETH-009', 'ETH-010']),
-          o('2.4', 'Given a scenario, analyze indicators of malicious activity', ['SEC-008', 'LNX-015', 'SOC-009']),
+          o('2.4', 'Given a scenario, analyze indicators of malicious activity', ['SEC-008', 'LNX-015', 'SOC-009', 'NET-021']),
           o('2.5', 'Explain the purpose of mitigation techniques used to secure the enterprise', ['SEC-003', 'SEC-007', 'SEC-017', 'LNX-014', 'WIN-014', 'ADV-009', 'NET-018']),
         ],
       },
@@ -129,8 +129,8 @@ export const CERT_MAPS: CertMap[] = [
           o('4.2', 'Explain the security implications of proper hardware, software and data asset management', ['SEC-001', 'ETH-002']),
           o('4.3', 'Explain various activities associated with vulnerability management', ['SEC-014', 'SEC-015', 'ETH-003', 'ETH-013']),
           o('4.4', 'Explain security alerting and monitoring concepts and tools', ['SEC-008', 'LNX-015']),
-          o('4.5', 'Given a scenario, modify enterprise capabilities to enhance security', ['SEC-005', 'SEC-006', 'NET-018', 'ADV-009', 'LNX-013', 'WIN-010']),
-          o('4.6', 'Given a scenario, implement and maintain identity and access management', ['LNX-003', 'LNX-005', 'WIN-001', 'WIN-004', 'WIN-005', 'WIN-006', 'WIN-007', 'WIN-012', 'SEC-003', 'SEC-004', 'SEC-013', 'ETH-007', 'ETH-011']),
+          o('4.5', 'Given a scenario, modify enterprise capabilities to enhance security', ['SEC-005', 'SEC-006', 'NET-018', 'ADV-009', 'LNX-013', 'WIN-010', 'NET-021']),
+          o('4.6', 'Given a scenario, implement and maintain identity and access management', ['LNX-003', 'LNX-005', 'WIN-001', 'WIN-004', 'WIN-005', 'WIN-006', 'WIN-007', 'WIN-012', 'SEC-003', 'SEC-004', 'SEC-013', 'ETH-007', 'ETH-011', 'SEC-021']),
           o('4.7', 'Explain the importance of automation and orchestration related to secure operations', ['WIN-008', 'WIN-012', 'LNX-011']),
           o('4.8', 'Explain appropriate incident response activities', ['SEC-020', 'LNX-015']),
           o('4.9', 'Given a scenario, use data sources to support an investigation', ['LNX-009', 'SOC-009']),
@@ -140,9 +140,9 @@ export const CERT_MAPS: CertMap[] = [
         id: '5.0', title: 'Security Program Management and Oversight', weight: 20, objectives: [
           o('5.1', 'Summarize elements of effective security governance', ['SEC-004', 'WIN-015']),
           o('5.2', 'Explain elements of the risk management process', ['SEC-001', 'SEC-020']),
-          o('5.3', 'Explain the processes associated with third-party risk assessment and management'),
-          o('5.4', 'Summarize elements of effective security compliance'),
-          o('5.5', 'Explain types and purposes of audits and assessments', ['ETH-001', 'ETH-002', 'ETH-003', 'ETH-004', 'ETH-005', 'ETH-015', 'WIN-015', 'SEC-014']),
+          o('5.3', 'Explain the processes associated with third-party risk assessment and management', ['SEC-021']),
+          o('5.4', 'Summarize elements of effective security compliance', ['SEC-021']),
+          o('5.5', 'Explain types and purposes of audits and assessments', ['ETH-001', 'ETH-002', 'ETH-003', 'ETH-004', 'ETH-005', 'ETH-015', 'WIN-015', 'SEC-014', 'SEC-021']),
           o('5.6', 'Given a scenario, implement security awareness practices', ['SOC-009']),
         ],
       },
@@ -164,7 +164,7 @@ export const CERT_MAPS: CertMap[] = [
           o('1.1', 'Explain the importance of system and network architecture concepts in security operations', ['NET-019', 'LNX-009', 'LNX-014', 'WIN-011', 'WIN-014', 'WIN-015', 'SOC-001']),
           o('1.2', 'Given a scenario, analyze indicators of potentially malicious activity', ['SOC-003', 'SOC-004', 'SOC-005', 'SOC-006', 'SOC-007', 'SOC-008', 'SOC-012', 'SOC-013', 'SOC-014', 'WIN-013', 'SEC-008', 'ADV-012']),
           o('1.3', 'Given a scenario, use appropriate tools or techniques to determine malicious activity', ['SOC-001', 'SOC-002', 'SOC-009', 'SOC-010', 'SOC-011', 'LNX-010', 'LNX-012', 'NET-019', 'SEC-006']),
-          o('1.4', 'Compare and contrast threat-intelligence and threat-hunting concepts', ['SOC-011', 'SOC-015']),
+          o('1.4', 'Compare and contrast threat-intelligence and threat-hunting concepts', ['SOC-011', 'SOC-015', 'ICS-016']),
           o('1.5', 'Explain the importance of efficiency and process improvement in security operations', ['LNX-012', 'SOC-002']),
         ],
       },
@@ -258,7 +258,7 @@ export const CERT_MAPS: CertMap[] = [
         id: 'R3', title: 'Threat detection and hunting in OT', objectives: [
           o('R3.1', 'Detect new talkers and unusual function codes', ['ICS-012']),
           o('R3.2', 'Detect an intrusion while the plant is running', ['ICS-015']),
-          o('R3.3', 'Use ICS-specific threat intelligence'),
+          o('R3.3', 'Use ICS-specific threat intelligence', ['ICS-016']),
         ],
       },
       {

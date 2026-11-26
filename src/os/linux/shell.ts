@@ -594,9 +594,17 @@ function sudo(sh: Sh, a: string[], stdin: string): Out {
     const f = a.shift()!;
     if (f === '-u') runAs = a.shift() ?? 'root';
     else if (f === '-l') {
-      const r = sudoRights(sh.sys, sh.user);
-      if (!r.all && !r.cmds.length) return fail(`Sorry, user ${sh.user} may not run sudo on ${sh.cli.dev.hostname}.`);
-      return ok(`User ${sh.user} may run the following commands on ${sh.cli.dev.hostname}:\n${r.all ? `    (ALL : ALL) ${r.nopasswd ? 'NOPASSWD: ' : ''}ALL\n` : ''}${r.cmds.map((c) => `    (root) ${r.nopasswd ? 'NOPASSWD: ' : ''}${c}\n`).join('')}`);
+      // sudo -l [-U user]: listing another user's rights requires root (or sudo ALL)
+      const ui = a.indexOf('-U');
+      const who = ui >= 0 ? a[ui + 1] ?? '' : sh.user;
+      if (ui >= 0) {
+        if (!userByName(sh.sys, who)) return fail(`sudo: unknown user ${who}`);
+        const me = sudoRights(sh.sys, sh.user);
+        if (sh.user !== 'root' && !me.all) return fail(`Sorry, user ${sh.user} may not run sudo -l -U on ${sh.cli.dev.hostname}.`);
+      }
+      const r = sudoRights(sh.sys, who);
+      if (!r.all && !r.cmds.length) return ui >= 0 ? ok(`User ${who} is not allowed to run sudo on ${sh.cli.dev.hostname}.\n`) : fail(`Sorry, user ${sh.user} may not run sudo on ${sh.cli.dev.hostname}.`);
+      return ok(`User ${who} may run the following commands on ${sh.cli.dev.hostname}:\n${r.all ? `    (ALL : ALL) ${r.nopasswd ? 'NOPASSWD: ' : ''}ALL\n` : ''}${r.cmds.map((c) => `    (root) ${r.nopasswd ? 'NOPASSWD: ' : ''}${c}\n`).join('')}`);
     } else if (f === '-i' || f === '-s') a.unshift(f === '-i' ? '__login' : '__shell');
     else if (f === '-k' || f === '-v') return ok();
   }

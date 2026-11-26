@@ -11,6 +11,7 @@ import { bridgePriority, channels, portCarries, stp, stpEnabled, vlansInUse } fr
 import { hsrpActive, hsrpGroup, ospfState, parseOspfNetwork } from '../engine/l3proto';
 import { broadcastDomain, getIface, ifaceStatus, operUp, ping, resolveIfaceName, routingTable, shortIfName, traceroute, linkFor, lookupRoute } from '../engine/network';
 import type { CliCtx, IosMode } from './types';
+import { L2SEC_PATTERNS, l2secRunGlobal, l2secRunIface } from './iosL2sec';
 
 type Kind = 'router' | 'switch';
 interface Pat {
@@ -204,6 +205,7 @@ function showRun(ctx: CliCtx) {
     if (i.channelGroup) out.push(` channel-group ${i.channelGroup.id} mode ${i.channelGroup.mode}`);
     if (i.portfast) out.push(' spanning-tree portfast');
     if (i.bpduguard) out.push(' spanning-tree bpduguard enable');
+    if (d.kind === 'switch') out.push(...l2secRunIface(i));
     if (i.ospfCost) out.push(` ip ospf cost ${i.ospfCost}`);
     if (i.ospfHello) out.push(` ip ospf hello-interval ${i.ospfHello}`);
     if (i.ospfDead) out.push(` ip ospf dead-interval ${i.ospfDead}`);
@@ -220,6 +222,7 @@ function showRun(ctx: CliCtx) {
   if (d.kind === 'switch') {
     for (const v of d.stp?.disabledVlans ?? []) out.push(`no spanning-tree vlan ${v}`);
     for (const [v, p] of Object.entries(d.stp?.priority ?? {})) out.push(`spanning-tree vlan ${v} priority ${p}`);
+    out.push(...l2secRunGlobal(d));
   }
   if (d.crypto) {
     for (const p of d.crypto.isakmp) out.push(`crypto isakmp policy ${p.seq}`, ` encryption ${p.enc}`, ` hash ${p.hash}`, ` authentication ${p.auth}`, ` group ${p.group}`, '!');
@@ -323,6 +326,7 @@ function iosTrace(ctx: CliCtx, dst: string) {
 }
 
 const PATTERNS: Pat[] = [
+  ...L2SEC_PATTERNS,
   // ---- exec / priv ----
   { p: 'enable', modes: ['exec'], run: (c) => ((c.session.mode = 'priv'), '') },
   { p: 'disable', modes: ['priv'], run: (c) => ((c.session.mode = 'exec'), '') },

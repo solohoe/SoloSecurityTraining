@@ -7,9 +7,9 @@ import type { LearningMode } from '../src/labs/types';
 const MODES: LearningMode[] = ['guided', 'practice', 'challenge', 'exam'];
 
 describe('curriculum catalog', () => {
-  it('has 137 unique labs with required metadata', () => {
-    expect(CATALOG).toHaveLength(137);
-    expect(new Set(CATALOG.map((l) => l.id)).size).toBe(137);
+  it('has 140 unique labs with required metadata', () => {
+    expect(CATALOG).toHaveLength(140);
+    expect(new Set(CATALOG.map((l) => l.id)).size).toBe(140);
     for (const l of CATALOG) {
       expect(l.objectives.length).toBeGreaterThan(0);
       expect(l.certs.length).toBeGreaterThan(0);
@@ -17,7 +17,7 @@ describe('curriculum catalog', () => {
       for (const p of l.prereqs) expect(CATALOG.some((x) => x.id === p)).toBe(true);
     }
     const counts = Object.fromEntries(['NET', 'ADV', 'LNX', 'WIN', 'SEC', 'SOC', 'ETH', 'ICS', 'CAP'].map((m) => [m, CATALOG.filter((l) => l.module === m).length]));
-    expect(counts).toEqual({ NET: 20, ADV: 15, LNX: 15, WIN: 15, SEC: 20, SOC: 20, ETH: 15, ICS: 15, CAP: 2 });
+    expect(counts).toEqual({ NET: 21, ADV: 15, LNX: 15, WIN: 15, SEC: 21, SOC: 20, ETH: 15, ICS: 16, CAP: 2 });
   });
   it('marks only implemented labs as functional', () => {
     expect(CATALOG.filter((l) => l.status === 'functional').map((l) => l.id)).toEqual(FUNCTIONAL_IDS);

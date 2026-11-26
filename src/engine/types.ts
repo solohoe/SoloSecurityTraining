@@ -31,6 +31,10 @@ export interface Iface {
   channelGroup?: { id: number; mode: 'active' | 'passive' | 'on' };
   portfast?: boolean;
   bpduguard?: boolean;
+  // Layer-2 security (Phase 9)
+  portSec?: import('./l2sec').PortSec; // switchport port-security
+  snoopTrust?: boolean; // ip dhcp snooping trust
+  daiTrust?: boolean; // ip arp inspection trust
   virtual?: boolean; // Port-channel logical interface
   cryptoMap?: string;
   duplex?: 'auto' | 'full' | 'half';
@@ -177,6 +181,8 @@ export interface Device {
   v6routes?: { net: string; prefix: number; nextHop?: string; iface?: string }[]; // ipv6 route / ip -6 route
   ospf6?: { pid: number; routerId?: string; defaultOriginate?: boolean }; // routers: ipv6 router ospf <pid>
   gw6?: { ip: string; iface?: string }; // hosts: static IPv6 default gateway
+  l2sec?: import('./l2sec').SwitchL2Sec; // switches: DHCP snooping / DAI
+  attack?: import('./l2sec').Attack; // simulated attacker behaviour (rogue DHCP, ARP spoofing, MAC flooding)
   edr?: { isolated: boolean; allow?: string[] }; // Phase 6: EDR agent – isolation is enforced by the network engine
   sys?: LinuxSys; // Linux hosts: simulated operating system (files, users, services, logs)
   win?: import('../os/windows/model').WinSys; // Windows hosts: simulated Windows (accounts, NTFS, firewall, events)
@@ -284,6 +290,7 @@ export interface LinuxUser {
   gecos?: string;
   pw: 'set' | 'none' | 'locked'; // shadow state (no real hashes are stored)
   maxDays?: number; // chage -M
+  expires?: string; // account expiry date YYYY-MM-DD (usermod -e / chage -E); unset = never
 }
 export interface LinuxGroup {
   name: string;
