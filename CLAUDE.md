@@ -92,7 +92,7 @@ Build output is one self-contained file: `dist/index.html`.
     `src/engine/dhcp6.ts` (DHCPv6 + relay), `connect6`/`traceroute6` in ipv6.ts, IOS commands in `src/cli/ios6.ts`
     (modes `acl6`, `dhcp6`), host commands in `src/cli/host6.ts`. Labs ADV-016/017/018 in `ipv6b.ts`;
     wrong-approach tests in `tests/ipv6x.test.ts`.
-- 143 functional labs (all), 14 practical exams. 692 tests passing.
+- 143 functional labs (all), 14 practical exams. 704 tests passing.
 
 ## Remaining
 - The planned curriculum is complete. Ask the owner before starting anything new.

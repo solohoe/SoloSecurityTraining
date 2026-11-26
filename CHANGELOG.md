@@ -7,7 +7,7 @@
 - Labs: ADV-016 Configure DHCPv6 (stateless STAFF LAN, stateful SECURE LAN; challenge/exam via a relay to a central DHCPv6 router), ADV-017 Secure IPv6 traffic with ACLs (challenge/exam: an inherited ACL with an explicit deny that killed Neighbor Discovery), ADV-018 IPv6 troubleshooting with traceroute (2–3 random faults from six: missing route, IPv6 routing off, an ND-breaking filter that must be fixed rather than removed, wrong next hop, interface down, wrong server gateway).
 - Objective map: Network+ 1.8, 3.4, 4.3, 5.1, 5.3, 5.5 and Security+ 3.2; the IPv6 section of PXN-001 now draws from five labs.
 - 42 flashcards (IPv6 Services, IPv6 Security, IPv6 Troubleshooting) and 6 command-library entries.
-- Tests: `tests/ipv6x.test.ts` (wrong approaches and valid alternatives for all three labs). 143 labs.
+- Tests: `tests/ipv6x.test.ts` (wrong approaches and valid alternatives for all three labs). 704 tests, 143 labs.
 
 ## 0.14.0 – Phase 9: labs for exam-objective gaps (2026-11-26)
 - NET-021 Defend against Layer 2 attacks (Network+ 4.2 / 4.3 / 2.2, Security+ 2.4 / 4.5): users got leases from a rogue DHCP server, an ARP spoofer poisons the gateway entry and a MAC flood fills the CAM table. Find each attacker from client and switch evidence, then harden the access switch with DHCP snooping (trusted uplink), Dynamic ARP Inspection (trusted uplink; static binding for a static printer in challenge/exam) and port security, renew the clients and prove they reach the server through the real gateway.

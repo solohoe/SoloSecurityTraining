@@ -35,7 +35,7 @@ timers, attempt history, mastery tracking and spaced review.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 692 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
+npm test           # 704 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
