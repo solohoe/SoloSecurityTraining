@@ -1168,6 +1168,53 @@ Capstone|Recover controller logic after an intrusion|Verify every project agains
 Capstone|IT-side kill of a beacon process|EDR kill of the process holding the C2 connection, after isolation and evidence capture
 Capstone|Which hosts must never be isolated in an OT response?|HMI, historian collector and anything in the control loop or safety function
 Capstone|Why test conduits with single connections?|Proves allowed and blocked paths without scanning fragile OT devices
+Exam Blueprints|Network+ N10-009: the five domains and their weights|1.0 Networking Concepts 23% · 2.0 Network Implementation 20% · 3.0 Network Operations 19% · 4.0 Network Security 14% · 5.0 Network Troubleshooting 24%
+Exam Blueprints|Network+ N10-009: the most heavily weighted domain|5.0 Network Troubleshooting (24%), then 1.0 Networking Concepts (23%)
+Exam Blueprints|Network+ objective 5.1 – the CompTIA troubleshooting methodology (7 steps)|1 Identify the problem · 2 Establish a theory of probable cause · 3 Test the theory · 4 Establish a plan of action · 5 Implement the solution or escalate · 6 Verify full system functionality (and preventive measures) · 7 Document findings, actions, outcomes and lessons learned
+Exam Blueprints|Network+ 5.1 – sub-steps of "Identify the problem"|Gather information, question users, identify symptoms, determine what has changed, duplicate the problem, approach multiple problems individually
+Exam Blueprints|Network+ 5.1 – three ways to "establish a theory"|Question the obvious; consider multiple approaches: top-to-bottom / bottom-to-top OSI, divide and conquer
+Exam Blueprints|Network+ objective 1.7 covers…|Using appropriate IPv4 addressing: public/private (RFC 1918), APIPA, loopback, subnetting/VLSM/CIDR, address classes
+Exam Blueprints|Network+ objective 2.1 covers…|Routing technologies: static, dynamic (OSPF, BGP, EIGRP), route selection (AD, prefix length, metric), NAT/PAT, FHRP, VIPs, subinterfaces
+Exam Blueprints|Network+ objective 2.2 covers…|Switching: VLANs/VLAN database/SVIs, 802.1Q tagging, native VLAN, voice VLAN, link aggregation, speed/duplex, STP, MTU/jumbo frames
+Exam Blueprints|Network+ objective 3.3 covers…|Disaster recovery: RPO, RTO, MTTR, MTBF, DR sites (cold/warm/hot), active-active vs active-passive, testing (tabletop, validation)
+Exam Blueprints|Network+ objective 3.4 covers…|IPv4 and IPv6 network services: DHCP (scope, reservation, relay, lease), SLAAC, DNS (records, DNSSEC, DoH/DoT), NTP/PTP/NTS
+Exam Blueprints|Network+ objective 4.3 covers…|Applying security features: device hardening, NAC (port security, 802.1X, MAC filtering), key management, ACLs, URL/content filtering, zones (trusted/untrusted, screened subnet)
+Exam Blueprints|Network+ objectives with no simulator lab in this academy|1.3 cloud concepts (out of scope), 2.3 wireless, 2.4 physical installations, 4.2 attack types – study them with theory and flashcards
+Exam Blueprints|Security+ SY0-701: the five domains and their weights|1.0 General Security Concepts 12% · 2.0 Threats, Vulnerabilities and Mitigations 22% · 3.0 Security Architecture 18% · 4.0 Security Operations 28% · 5.0 Security Program Management and Oversight 20%
+Exam Blueprints|Security+ SY0-701: the most heavily weighted domain|4.0 Security Operations (28%)
+Exam Blueprints|Security+ 1.1 – the four control categories|Technical, managerial, operational, physical
+Exam Blueprints|Security+ 1.1 – the six control types|Preventive, deterrent, detective, corrective, compensating, directive
+Exam Blueprints|Security+ 1.2 – what does AAA stand for?|Authentication, authorization, accounting
+Exam Blueprints|Security+ 1.2 – zero trust: control plane vs data plane|Control plane: adaptive identity, threat scope reduction, policy-driven access control, policy administrator and policy engine. Data plane: implicit trust zones, subject/system, policy enforcement point
+Exam Blueprints|Security+ 1.3 – key parts of change management|Approval process, ownership, stakeholders, impact analysis, test results, backout plan, maintenance window, standard operating procedure; plus allow/deny lists, restarts, dependencies, documentation and version control
+Exam Blueprints|Security+ 2.5 – mitigation techniques listed|Segmentation, access control (ACLs, permissions), application allow list, isolation, patching, encryption, monitoring, least privilege, configuration enforcement, decommissioning, hardening techniques
+Exam Blueprints|Security+ 3.4 – resilience and recovery topics|High availability, site considerations (hot/cold/warm, geographic dispersion), platform diversity, multi-cloud, continuity of operations, capacity planning, testing, backups, power
+Exam Blueprints|Security+ 4.3 – the vulnerability management activities|Identification (scans, app security, threat feeds, pen testing, bug bounty), analysis (confirm, prioritise, CVSS, CVE, classification, exposure factor, environment, risk tolerance), response and remediation, validation (rescan, audit, verification), reporting
+Exam Blueprints|Security+ 4.8 – incident response process order|Preparation → detection → analysis → containment → eradication → recovery → lessons learned
+Exam Blueprints|Security+ 5.5 – types of penetration test environments|Known (white box), partially known (grey box), unknown (black box)
+Exam Blueprints|Security+ 5.5 – what must exist before an assessment starts?|Written authorization and agreed rules of engagement (scope, timing, contacts, permitted techniques)
+Exam Blueprints|Security+ objectives with no simulator lab in this academy|5.3 third-party risk management and 5.4 security compliance – study them with theory and flashcards
+Exam Blueprints|CySA+ CS0-004 (V4): the four domains and their weights|Security Operations 34% · Vulnerability Management 26% · Incident Response and Management 24% · Reporting and Communication 16% (16% taken from the draft objectives – verify)
+Exam Blueprints|CySA+: when does the V3 (CS0-003) English exam retire?|22 December 2026 – plan for CS0-004 (V4)
+Exam Blueprints|CySA+ V4: the most heavily weighted domain|Security Operations (34%)
+Exam Blueprints|CySA+ vulnerability management: what is the difference between CVSS and EPSS?|CVSS scores severity (impact and exploitability characteristics); EPSS estimates the probability of exploitation in the next 30 days. Combine both with asset criticality to prioritise
+Exam Blueprints|CySA+ incident response: which frameworks describe attacker methodology?|MITRE ATT&CK, the Cyber Kill Chain, the Diamond Model of Intrusion Analysis, OSSTMM and the OWASP Testing Guide
+Exam Blueprints|CySA+ reporting: what belongs in an incident report?|Executive summary, who/what/when/where/why, timeline, impact, scope, evidence, recommendations, root cause and lessons learned, metrics (MTTD, MTTR, alert volume)
+Exam Blueprints|GIAC GICSP: does GIAC publish numbered objectives?|No – GIAC publishes certification objectives as outcome statements. The academy groups them into topic areas; check giac.org for the current list
+Exam Blueprints|GICSP is aimed at…|Practitioners who bridge IT, engineering and cybersecurity to secure industrial control systems across the lifecycle
+Exam Blueprints|GRID (Response and Industrial Defense) focuses on…|ICS network security monitoring, OT threat detection and hunting, and incident response in industrial environments (SANS ICS515 aligned)
+Exam Blueprints|GIAC exam format (typical)|Proctored, open-book (printed notes allowed, no electronic resources), time-limited; GICSP and GRID include questions on ICS scenarios – check giac.org for current length and passing score
+Exam Blueprints|Key OT standards to know for GICSP|ISA/IEC 62443 (zones, conduits, security levels), NIST SP 800-82 (Guide to OT Security), NERC CIP (North American bulk electric system)
+Exam Blueprints|ISA/IEC 62443: what is a zone?|A grouping of assets with common security requirements
+Exam Blueprints|ISA/IEC 62443: what is a conduit?|The logical grouping of communication channels between zones that share security requirements; where controls such as firewalls are applied
+Exam Blueprints|ISA/IEC 62443: security levels SL 1–4|SL1 casual/coincidental violation · SL2 intentional, simple means · SL3 sophisticated means, moderate resources · SL4 sophisticated means, extended resources
+Exam Blueprints|ISA/IEC 62443 part 3-3 vs 4-2|3-3: system security requirements and security levels; 4-2: technical security requirements for components
+Exam Blueprints|What is a safety instrumented system (SIS)?|An independent control system that takes the process to a safe state when limits are exceeded – it must be kept separate from and protected more strictly than the basic process control system
+Exam Blueprints|GRID: the SANS ICS Cyber Kill Chain has how many stages?|Two: Stage 1 intrusion into the IT/OT environment (reconnaissance, access, C2), Stage 2 development and execution of the ICS attack (develop, test, deliver, install/modify, execute)
+Exam Blueprints|GRID: why is passive monitoring preferred in OT?|Active scans can crash fragile controllers and disrupt the process; passive capture (SPAN/TAP) observes without touching devices
+Exam Blueprints|What does the academy's "gap · theory only" badge mean?|The objective has no simulator lab (for example wireless or cloud). Cover it with theory and flashcards – lab completion does not cover it
+Exam Blueprints|How is a PXC (cert-aligned) practical exam scored?|One randomized lab per domain in exam mode; overall score weighted by official domain weights (CompTIA) or equal (GIAC areas); pass = 80% overall and ≥50% in every section
+Exam Blueprints|Does a PXC exam score predict a certification result?|No – it measures hands-on skill in the simulator only. Certification exams also test theory, wording and question formats the simulator does not cover
 `;
 
 export const BUILTIN_CARDS: FlashCard[] = RAW.trim()

@@ -1,5 +1,6 @@
 import { FUNCTIONAL, labById } from '../labs';
 import { examById } from '../labs/exams';
+import { objectivesForLab } from '../data/objectives';
 import { uid, type AppData, type ExamSession } from '../core/model';
 import { abandonAttempt, getData, startAttempt, update } from './store';
 
@@ -8,7 +9,16 @@ const rnd = (n: number) => Math.floor(Math.random() * n);
 /** Build a new exam sitting: one random lab and seed per area. Total time = sum of the sections' exam limits. */
 export function planExam(examId: string, pick: (n: number) => number = rnd): Omit<ExamSession, 'id' | 'startedAt' | 'deadline' | 'status'> & { minutes: number } {
   const def = examById(examId)!;
-  const sections = def.sections.map((s) => ({ area: s.area, labId: s.pool[pick(s.pool.length)], seed: 1 + pick(2 ** 31 - 2) }));
+  // Pools can overlap (a lab may practise objectives in two domains): avoid drawing the same lab twice
+  // in one sitting whenever the section's pool has an alternative.
+  const used = new Set<string>();
+  const sections = def.sections.map((s) => {
+    const fresh = s.pool.filter((id) => !used.has(id));
+    const pool = fresh.length ? fresh : s.pool;
+    const labId = pool[pick(pool.length)];
+    used.add(labId);
+    return { area: s.area, labId, seed: 1 + pick(2 ** 31 - 2) };
+  });
   const minutes = sections.reduce((m, s) => m + FUNCTIONAL[s.labId].generate(s.seed, 'exam').examMinutes, 0);
   return { examId, sections, minutes };
 }
@@ -52,10 +62,18 @@ export function examResults(d: AppData, s: ExamSession, now = Date.now()) {
   });
   const allDone = sections.every((x) => x.state === 'done');
   const expired = now > s.deadline;
-  const score = Math.round(sections.reduce((m, x) => m + x.score, 0) / sections.length);
+  // Weighted by the exam definition's section weights (official domain %), matched by area name; default equal.
+  const w = sections.map((x) => def.sections.find((d) => d.area === x.area)?.weight ?? 1);
+  const score = Math.round(sections.reduce((m, x, i) => m + x.score * w[i], 0) / w.reduce((a, b) => a + b, 0));
   const passed = score >= def.passPct && sections.every((x) => x.score >= def.minSectionPct);
   const recommend = sections.filter((x) => x.score < def.passPct).flatMap((x) => [x.labId, ...(labById(x.labId)?.prereqs ?? [])]);
-  return { def, sections, allDone, expired, score, passed, recommend: [...new Set(recommend)] };
+  // Objectives to review: those practised by sections that scored under the pass mark (cert exams: that cert only).
+  const seen = new Set<string>();
+  const reviewObjectives = sections
+    .filter((x) => x.state === 'done' && x.score < def.passPct)
+    .flatMap((x) => objectivesForLab(x.labId).filter((ob) => !def.cert || ob.cert === def.cert))
+    .filter((ob) => { const k = ob.cert + ob.id; if (seen.has(k)) return false; seen.add(k); return true; });
+  return { def, sections, allDone, expired, score, passed, recommend: [...new Set(recommend)], reviewObjectives };
 }
 
 /** Close the sitting when every section is finished or the overall time is up (unfinished sections score 0). */

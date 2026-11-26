@@ -40,6 +40,15 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [x] Part C: PXN-001 Network engineer practical exam (multi-lab, timed, results + recommendations)
 - [~] IPv6 traceroute, IPv6 ACLs, DHCPv6 – planned (clear messages in the CLI)
 
+## Phase 8 (0.13.0)
+- [x] Objective map for NETP, SECP, CYSA, GICSP, GRID (`src/data/objectives.ts`), basis labelled per cert
+- [x] Every cert-tagged lab mapped; uncovered objectives shown as gaps (tests/objectives.test.ts)
+- [x] Certification tracker: domain/objective breakdown, weakest-domain recommendation
+- [x] Lab page lists exam objectives
+- [x] PXC-NETP / PXC-SECP / PXC-CYSA / PXC-GICSP / PXC-GRID exams, weighted scoring, objectives to review
+- [x] 47 Exam Blueprints flashcards
+- [ ] CySA+ objective-level wording for CS0-004 (needs the final official objectives document)
+
 ## Phase 1
 - [x] 135-lab curriculum catalog (planned labs clearly marked)
 - [x] Master lab checklist (all columns, filters, module & total %, status legend, self-reported distinction)
@@ -54,9 +63,9 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [x] Performance dashboard + analytics charts
 - [x] Mastery levels (configurable), review scheduling (configurable)
 - [x] JSON backup/restore, CSV and Markdown export, typed confirmation before deleting data
-- [~] Network sandbox: blank/office/multi-site templates, save, snapshots, export. Fault injection & other templates planned
-- [~] Certification tracker: cert-level mapping, exam version + source; objective-level mapping planned
-- [~] Practical exams: per-lab exam mode works; multi-skill exams planned
+- [x] Network sandbox: blank/office/multi-site/enterprise templates, save, snapshots, export, fault injection
+- [x] Certification tracker: domain and objective-level mapping (Phase 8), weights, gaps shown, next lab for weakest domain, exam version + source
+- [x] Practical exams: 14 multi-section exams, incl. 5 certification-aligned exams scored by domain weight with per-objective review (Phase 8)
 - [x] Flashcards (built-in + custom, Leitner review, missed cards, topic filter)
 - [x] Mistake journal (auto from submitted/expired attempts, recurring detection, notes)
 - [x] Knowledge base (Markdown-lite, tags, search, lab links, export)

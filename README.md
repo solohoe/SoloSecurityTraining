@@ -13,6 +13,10 @@ timers, attempt history, mastery tracking and spaced review.
 > CAP-002 live IT→OT intrusion) – all 137 labs – and nine practical exams (PXN-001, PXL-001, PXW-001,
 > PXS-001, PXE-001, PXI-001, PXO-001, PXG-001 OT detection and response, PXF-001 final cross-domain)
 > plus sandbox fault injection.
+> **Phase 8 (0.13.0):** objective-level certification mapping (Network+ N10-009, Security+ SY0-701,
+> CySA+ CS0-004 domains, GICSP and GRID topic areas) with gaps shown honestly in the certification tracker,
+> and five certification-aligned practical exams (PXC-NETP, PXC-SECP, PXC-CYSA, PXC-GICSP, PXC-GRID) scored
+> by domain weight, for 14 practical exams in total.
 >
 > **Ethics note:** the ethical-hacking labs are authorized assessments against isolated, in-scope training
 > hosts. The tools are defensive/assessment-oriented (discovery, scanning, finding, scoring, remediation,
@@ -24,7 +28,7 @@ timers, attempt history, mastery tracking and spaced review.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 635 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~25 min
+npm test           # 645 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – ~20 min
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -95,6 +99,13 @@ iPad. Use **Settings → Export JSON backup / Restore** to move data. CSV (attem
 exports are also in Settings. Account-based sync is planned (needs a backend).
 
 ## Simulator scope (honest limits)
+
+Certification mapping limits: Network+ and Security+ use the official objective numbering. CySA+ uses the
+CS0-004 domains and weights, but the objectives under them use the CS0-003 wording (V4 objective numbering not
+verified; the 16% weight comes from the draft objectives). GICSP and GRID use academy topic areas, because GIAC
+publishes outcome statements, not numbered objectives. Objectives the simulator cannot teach (wireless, cloud,
+physical installation, third-party risk, compliance, SIS/physical security, ICS threat intelligence) are shown
+as gaps. Exam and tracker percentages measure lab work only. They do not predict a certification result.
 
 Simulated: IPv4 addressing, connected/static/default routing, multi-router forwarding with OS-specific TTLs,
 ARP, duplicate-IP conflicts, access/trunk VLANs (802.1Q, native VLAN 1, allowed lists), router-on-a-stick

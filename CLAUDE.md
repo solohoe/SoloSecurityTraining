@@ -50,7 +50,8 @@ Build output is one self-contained file: `dist/index.html`.
 - `src/labs/catalog.ts` – the curriculum table. Rows look like `ID|title|level|min|status|certs|prereqs|objectives`,
   with status `s`. `FUNCTIONAL_IDS` must list functional labs **in catalog order**.
 - `src/labs/index.ts` – the map from lab ID to its FunctionalLab.
-- `src/labs/exams.ts` – practical exams (sections that draw from pools of lab IDs).
+- `src/labs/exams.ts` – practical exams (sections that draw from pools of lab IDs), incl. generated cert exams.
+- `src/data/objectives.ts` – certification domains/objectives → labs.
 - `src/labs/functional/*.ts` – the labs, plus helpers:
   - `common.ts`, `linuxCommon.ts`, `windowsCommon.ts`, `secCommon.ts`
   - `ethCommon.ts`, `icsCommon.ts` (`plc`, `icsHost`, `otFirewall`, `writeCapture`, `readValues`)
@@ -77,7 +78,12 @@ Build output is one self-contained file: `dist/index.html`.
     valid-alternative checks.
   - Final capstones (`src/labs/functional/cap.ts`, module CAP): CAP-001 build and harden, CAP-002 live IT→OT
     intrusion, on one enterprise-to-plant network (`plantNet()`, five-legged ZONE-FW). Exams PXG-001, PXF-001.
-- 137 functional labs (all), 9 practical exams. 635 tests passing.
+  - Phase 8 (0.13.0): objective-level cert mapping in `src/data/objectives.ts` (`CERT_MAPS`, `objectivesForLab`).
+    NETP/SECP official numbering; CYSA = V4 domains + CS0-003 objective wording (labelled); GICSP/GRID = academy
+    topic areas. Uncovered objectives stay listed as gaps. Five cert-aligned exams `PXC-<CERT>` are generated from
+    the map in `exams.ts` (`CERT_EXAMS`, weighted by domain %). A new cert-tagged lab must be added to the map
+    (tests/objectives.test.ts enforces it).
+- 137 functional labs (all), 14 practical exams. 645 tests passing.
 
 ## Remaining
 - The planned curriculum is complete. Ask the owner before starting anything new.
@@ -85,7 +91,7 @@ Build output is one self-contained file: `dist/index.html`.
 ## After every phase (always)
 1. Full tests pass, tsc is clean, `npx vite build` succeeds.
 2. Do a browser check of a couple of the new labs (open dist/index.html, solve a lab, check the console for errors).
-3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.13.0), and
+3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.14.0), and
    `IMPLEMENTATION_CHECKLIST.md`.
 4. Report to the owner:
    - what was completed and what is functional

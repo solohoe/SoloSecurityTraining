@@ -211,8 +211,8 @@ export const CERTS: { id: CertId; name: string; exam: string; source: string; no
   { id: 'NETP', name: 'CompTIA Network+', exam: 'N10-009', source: 'https://www.comptia.org/certifications/network', note: 'Verify current version before booking.' },
   { id: 'SECP', name: 'CompTIA Security+', exam: 'SY0-701', source: 'https://www.comptia.org/certifications/security', note: 'A successor version was expected late 2026 – verify on comptia.org.' },
   { id: 'CYSA', name: 'CompTIA CySA+', exam: 'CS0-004 (V4)', source: 'https://www.comptia.org/certifications/cybersecurity-analyst', note: 'V3 (CS0-003) English exam retires 22 Dec 2026.' },
-  { id: 'GICSP', name: 'GIAC GICSP', exam: 'GICSP', source: 'https://www.giac.org/certifications/global-industrial-cyber-security-professional-gicsp/', note: 'Objective-level mapping planned (Phase 6).' },
-  { id: 'GRID', name: 'GIAC GRID', exam: 'GRID', source: 'https://www.giac.org/certifications/response-industrial-defense-grid/', note: 'Objective-level mapping planned (Phase 6).' },
+  { id: 'GICSP', name: 'GIAC GICSP', exam: 'GICSP', source: 'https://www.giac.org/certifications/global-industrial-cyber-security-professional-gicsp/', note: 'GIAC publishes outcome statements, not numbered objectives: the tracker uses academy topic areas aligned to them.' },
+  { id: 'GRID', name: 'GIAC GRID', exam: 'GRID', source: 'https://www.giac.org/certifications/response-industrial-defense-grid/', note: 'GIAC publishes outcome statements, not numbered objectives: the tracker uses academy topic areas aligned to them.' },
 ];
 
 export function labById(id: string) {

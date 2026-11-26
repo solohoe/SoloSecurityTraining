@@ -18,7 +18,7 @@ const NAV: { id: string; label: string; ico: string; tag?: string }[] = [
   { id: 'checklist', label: 'Master Lab Checklist', ico: '☑' },
   { id: 'sandbox', label: 'Network Sandbox', ico: '⌬' },
   { id: 'cyber', label: 'Cybersecurity Sandbox', ico: '⛨', tag: 'planned' },
-  { id: 'exams', label: 'Practical Exams', ico: '⏱', tag: 'partial' },
+  { id: 'exams', label: 'Practical Exams', ico: '⏱' },
   { id: 'review', label: 'Review Queue', ico: '↻' },
   { id: 'certs', label: 'Certification Tracker', ico: '🎓' },
   { id: 'commands', label: 'Command Library', ico: '›_' },

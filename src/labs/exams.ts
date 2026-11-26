@@ -1,5 +1,9 @@
 // Practical exams: a timed set of sections, each a real lab scenario in exam mode with its own seed.
 // Sections are drawn at random from per-area pools, so every sitting is different.
+import { CERT_MAPS, domainLabs } from '../data/objectives';
+import { CATALOG, CERTS } from './catalog';
+import type { CertId } from './types';
+
 export interface ExamDef {
   id: string;
   title: string;
@@ -7,9 +11,37 @@ export interface ExamDef {
   phase: number;
   passPct: number;
   minSectionPct: number;
-  sections: { area: string; pool: string[] }[];
+  /** weight: optional relative section weight (e.g. official domain %); default equal weighting. */
+  sections: { area: string; pool: string[]; weight?: number }[];
   blurb: string;
+  /** Certification-aligned exam: sections are that cert's domains, pools come from the objective map. */
+  cert?: CertId;
 }
+
+/** Labs that make good exam sections: functional, not a 2-hour capstone, and not beginner (unless nothing else). */
+function examPool(ids: string[]): string[] {
+  const metas = ids.map((id) => CATALOG.find((l) => l.id === id)!).filter((l) => l && l.status === 'functional' && l.module !== 'CAP');
+  const harder = metas.filter((l) => l.difficulty !== 'Beginner');
+  return (harder.length ? harder : metas).map((l) => l.id);
+}
+
+/** One practical exam per certification, built from the objective map (one section per exam domain). */
+export const CERT_EXAMS: ExamDef[] = CERT_MAPS.map((m) => {
+  const c = CERTS.find((x) => x.id === m.cert)!;
+  const domains = m.domains.filter((d) => !d.foundation && examPool(domainLabs(d)).length);
+  const weighted = domains.every((d) => d.weight);
+  return {
+    id: `PXC-${m.cert}`,
+    title: `${c.name} (${m.version}) aligned practical`,
+    status: 'functional',
+    phase: 8,
+    passPct: 80,
+    minSectionPct: 50,
+    cert: m.cert,
+    blurb: `One randomized hands-on section per ${m.kind === 'academy' ? 'topic area' : 'exam domain'}, each drawn from the labs mapped to that ${m.kind === 'academy' ? 'area' : 'domain'}'s objectives.${weighted ? ' The overall score is weighted by the official domain weights.' : ' Sections are weighted equally.'} Your results are also shown per objective. This measures practical skill in the simulator only. It does not predict a certification result.`,
+    sections: domains.map((d) => ({ area: `${d.id} ${d.title}`, pool: examPool(domainLabs(d)), weight: weighted ? d.weight : undefined })),
+  };
+});
 
 export const EXAMS: ExamDef[] = [
   {
@@ -158,4 +190,5 @@ export const EXAMS: ExamDef[] = [
     ],
   },
 ];
+EXAMS.push(...CERT_EXAMS);
 export const examById = (id: string) => EXAMS.find((e) => e.id === id);

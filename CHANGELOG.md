@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.13.0 – Phase 8: objective-level certification mapping and cert-aligned exams (2026-11-26)
+- Objective map (`src/data/objectives.ts`): every certification broken into exam domains and objectives, each listing the labs that practise it.
+  - Network+ N10-009 and Security+ SY0-701: official domains, weights and objective numbering.
+  - CySA+ CS0-004: the four V4 domains and weights (34/26/24 from CompTIA, 16% from the draft objectives). Objectives use the CS0-003 wording grouped under the V4 domains, because V4 objective-level numbering was not verified. Labelled in the app.
+  - GICSP and GRID: academy topic areas aligned to GIAC's outcome statements, because GIAC does not publish numbered objectives. Labelled in the app.
+  - Objectives that no lab covers (e.g. Network+ wireless, cloud, physical installation; Security+ third-party risk and compliance; GICSP physical security / SIS; GRID ICS threat intelligence) stay in the list as "gap · theory only" instead of being hidden.
+- Certification tracker: a per-domain, per-objective breakdown with lab status, domain weight, gap count, a "next lab for the weakest domain" button and a link to the cert's practical exam. The old "objective mapping planned" note is gone.
+- Lab pages list the exam objectives each lab practises.
+- Five new certification-aligned practical exams (PXC-NETP, PXC-SECP, PXC-CYSA, PXC-GICSP, PXC-GRID): one randomized section per domain, drawn from the non-beginner, non-capstone labs mapped to it. CompTIA exams are scored by the official domain weights; GIAC areas are weighted equally. Pass = 80% overall and at least 50% in every section. 14 practical exams in total.
+- Exam results now list the objectives to review (those practised by sections under the pass mark), alongside the recommended labs.
+- 47 new flashcards (deck "Exam Blueprints": domains and weights, key objectives, ISA/IEC 62443, the ICS Cyber Kill Chain, how PXC exams are scored). No new commands in this phase, so no command-library entries.
+- Fix: the `--ok` colour (used for PASS on exam results) was never defined; it is now defined in both themes.
+- Tests: new `tests/objectives.test.ts` (every mapped lab exists and carries that cert tag; every tagged lab is mapped; official weights sum to 100; gaps stay visible; cert exams plan without repeating a lab when the pools allow it, and score with domain weights). 645 tests in total.
+- Exam planner: overlapping section pools no longer draw the same lab twice in one sitting when an alternative exists.
+
 ## 0.12.0 – Phase 7 (part 2): final capstones (2026-11-25)
 - New CAP module with two capstone labs on one enterprise-to-plant network (internet, corporate LAN, IDMZ, control network, cell behind a five-legged ZONE-FW):
   - CAP-001 build and harden: zones and conduits with default deny, firewall management from IT-ADMIN only, cell Modbus DPI, an EWS host firewall (only the jump host may SSH in) and a passive asset inventory.
