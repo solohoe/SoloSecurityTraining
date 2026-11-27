@@ -10,6 +10,7 @@ import { QuestionBank } from './pages/QuestionBank';
 import { StudyGuide } from './pages/StudyGuide';
 import { CommandPractice } from './pages/CommandPractice';
 import { Portfolio } from './pages/Portfolio';
+import { ReviewCoach } from './pages/ReviewCoach';
 import { ToastHost } from './components/common';
 import { DialogHost } from './components/dialogs';
 import { onSync, syncState } from '../store/cloud';
@@ -25,6 +26,7 @@ const NAV: { id: string; label: string; ico: string; tag?: string }[] = [
   { id: 'cyber', label: 'Cybersecurity Labs', ico: '⛨' },
   { id: 'exams', label: 'Practical Exams', ico: '⏱' },
   { id: 'questions', label: 'Question Bank', ico: '?' },
+  { id: 'review-coach', label: 'Review Coach', ico: '↻' },
   { id: 'review', label: 'Review Queue', ico: '↻' },
   { id: 'certs', label: 'Certification Tracker', ico: '🎓' },
   { id: 'commands', label: 'Command Library', ico: '›_' },
@@ -78,6 +80,7 @@ export function App() {
     case 'cyber': page = <CyberSandbox />; break;
     case 'exams': page = <PracticalExams />; break;
     case 'questions': page = <QuestionBank key={route} initialCert={parts[1]} initialDomain={parts[2]} initialObjective={parts[3]} />; break;
+    case 'review-coach': page = <ReviewCoach />; break;
     case 'review': page = <ReviewQueue />; break;
     case 'certs': page = <CertTracker />; break;
     case 'commands': page = <CommandLibrary />; break;

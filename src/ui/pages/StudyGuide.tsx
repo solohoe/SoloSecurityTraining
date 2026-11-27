@@ -14,7 +14,7 @@ export function StudyGuide() {
   const name = CERTS.find((item) => item.id === cert)!.name;
   return (
     <div className="col" style={{ gap: 12, maxWidth: 1100 }}>
-      <h1>Study guide</h1>
+      <div className="row"><h1 className="grow">Study guide</h1><a className="btn" href="#review-coach">Network+ Review Coach</a></div>
       <div className="row" style={{ flexWrap: 'wrap' }}>
         {STUDY_ORDER.map((id) => (
           <button key={id} className={`btn ${id === cert ? 'primary' : ''}`} aria-pressed={id === cert}

@@ -124,14 +124,15 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 | 13 | 0.18.0 | Question Bank: 300 original MCQs (≥3 per objective), practice, missed review, timed mocks by domain weight, readiness per objective (60% questions + 40% labs) |
 | 14 | 0.19.0 | NET-024 wireless, NET-025 vendor-neutral cloud networking, NET-026 physical installation; Network+ objectives and practical exam pools, 25 flashcards |
 | 15 | 0.20.0 | Schedule-based Study Guide, Ready to book? dashboard, timed command drills and Project Portfolio with Markdown skills report |
+| 16 | 0.21.0 | Network+ Review Coach, unseen troubleshooting and debriefs, 24 new Network+ questions, desktop/iPad file handoff |
 
-**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 300 questions and **793 automated tests**.
+**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **799 automated tests**.
 
 ---
 
 ## 4. Remaining phases and implementation checklist
 
-The agreed roadmap from 2026-11-26 is complete through Phase 15.
+The agreed roadmap from 2026-11-26 is complete through Phase 16.
 
 ### Longer-term / not scheduled (keep labelled "planned")
 - AI tutor (would need a server-side key); built-in hints exist instead.
@@ -222,7 +223,7 @@ existing IDs stable** (saved answers reference them).
 npm install                                   # first time only
 npm run dev                                   # dev server, http://localhost:5173
 npx tsc --noEmit -p .                         # type check – must be clean
-npx vitest run                                # full suite – 793 tests, ~32 min on Windows (every lab × 200 seeds × 4 modes)
+npx vitest run                                # full suite – 799 tests, ~32 min on Windows (every lab × 200 seeds × 4 modes)
 npx vitest run tests/labs.test.ts -t "NET-02" # only some labs
 npx vitest run tests/quiz.test.ts             # question bank (fast)
 npx vite build                                # produces dist/index.html
@@ -237,7 +238,7 @@ Test suites:
 - `sync.test.ts` – cloud sync.
 - Engine/domain suites: `engine`, `linux`, `windows`, `security`, `eth`, `ics`, `ics7`, `soc`, `l2sec`,
   `ipv6x`.
-- Per-phase wrong-approach suites: `phase2*`, `phase9`, `phase11`, `phase12`, `phase14`, `phase15`.
+- Per-phase wrong-approach suites: `phase2*`, `phase9`, `phase11`, `phase12`, `phase14`, `phase15`, `phase16`.
 
 The full suite is slow. Run targeted suites while developing, and run the full suite once per phase (in the
 background is fine).
@@ -277,6 +278,8 @@ background is fine).
 - Study Guide (`#study`): weekly plans sized from Settings. Progress uses successful lab attempts, distinct questions and reviewed cards. Its readiness dashboard includes scored mocks and the aligned practical exam.
 - Command practice (`#command-practice`): two-minute drills in the existing terminal, graded on simulated state.
 - Project Portfolio (`#portfolio`): lab evidence, self-reported external experience and Markdown skills report.
+- Review Coach (`#review-coach`): Network+ objective recommendations, a 30-minute review and performance comparisons. Network Sandbox supports unseen drills with a debrief.
+- Settings device handoff exports a complete local snapshot and resumes the most recent active lab on import. It is a file transfer with an explicit replacement prompt.
 - Cybersecurity Labs (`#cyber`): links to functional SOC and security labs.
 - Network Sandbox (templates, snapshots, fault injection), Daily Training, Learning Paths, and a Review Queue
   (spaced review).
@@ -309,4 +312,4 @@ background is fine).
 
 ## 10. Exactly where to resume
 
-**Phase 15 (study guide), version 0.20.0, completes the agreed roadmap.** No next phase is scheduled. See §4 for future ideas and the README for entry points. The focused Phase 15 tests are in `tests/phase15.test.ts`.
+**Phase 16 (review and device handoff), version 0.21.0, is complete.** No next phase is scheduled. See §4 for future ideas and the README for entry points. The focused Phase 16 tests are in `tests/phase16.test.ts`.

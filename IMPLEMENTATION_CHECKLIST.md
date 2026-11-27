@@ -2,6 +2,13 @@
 
 Legend: [x] done & tested · [~] partial · [ ] planned
 
+## Phase 16 (0.21.0)
+- [x] Evidence-based Network+ Review Coach with objective override and recent performance comparisons
+- [x] Unseen simulated troubleshooting drills with initial symptoms, baseline repair and debrief
+- [x] 24 original Network+ questions appended without moving existing IDs
+- [x] Desktop/iPad file handoff with lab state, timer treatment and explicit restore confirmation
+- [x] Phase documentation, standalone build and six focused regression tests
+
 ## Phase 14 (0.19.0)
 - [x] NET-024 wireless survey, WPA3/enterprise identity, SSID-to-VLAN mapping, live association and guest isolation (Network+ 2.3)
 - [x] NET-025 vendor-neutral cloud model, public HTTPS and private PAT, stateless ACL and stateful workload policy (1.3)

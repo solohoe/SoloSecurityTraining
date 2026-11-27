@@ -3,6 +3,7 @@ import { connect, createDevice } from '../../engine/network';
 import { createRng, randomSeed } from '../../engine/rng';
 import { FUNCTIONAL } from '../../labs';
 import type { Topology as Topo } from '../../engine/types';
+import { unseenTroubleshooting } from '../../core/troubleshooting';
 import { uid, type Sandbox, type SandboxChallenge } from '../../core/model';
 import { checkRepair, injectFaults } from '../../engine/faults';
 import { update, useData } from '../../store/store';
@@ -126,10 +127,30 @@ export function NetworkSandbox() {
     setName('');
   };
 
+  const startUnseen = async () => {
+    const rng = createRng(randomSeed());
+    const good = rng.pick([smallOffice, twoSite])();
+    const result = unseenTroubleshooting(good, rng);
+    if ('error' in result) return tell(result.error);
+    const now = Date.now();
+    const id = uid('sb');
+    const snapshotId = uid('snap');
+    const challenge: SandboxChallenge = {
+      startedAt: now, faults: result.faults, baseline: result.baseline, hintsShown: 0, revealed: false,
+      checks: 0, snapshotId, evidence: result.evidence,
+    };
+    const drill: Sandbox = {
+      id, name: `Troubleshooting drill ${data.sandboxes.length + 1}`, topo: result.topo, updatedAt: now, challenge,
+      snapshots: [{ id: snapshotId, name: 'Working baseline', at: now, topo: good }],
+    };
+    update((current) => ({ ...current, sandboxes: [...current.sandboxes, drill] }));
+    setOpenId(id);
+  };
+
   if (sb) return <SandboxEditor sb={sb} onBack={() => setOpenId(null)} />;
   return (
     <div className="col" style={{ gap: 12, maxWidth: 1100 }}>
-      <h1>Network sandbox</h1>
+      <div className="row"><h1 className="grow">Network sandbox</h1><button className="btn primary" onClick={startUnseen}>Start unseen troubleshooting drill</button></div>
       <div className="small muted">Free practice with the same simulation engine as the labs. Environments are saved automatically in this browser (unlimited, subject to storage).</div>
       <div className="card col">
         <h2>New environment</h2>
@@ -213,7 +234,7 @@ function SandboxEditor({ sb, onBack }: { sb: Sandbox; onBack: () => void }) {
         <button className="btn sm" onClick={snap}>📸 Snapshot</button>
         <select onChange={(e) => { if (e.target.value) restore(e.target.value); e.target.value = ''; }} defaultValue="">
           <option value="">Restore snapshot…</option>
-          {sb.snapshots.map((s) => <option key={s.id} value={s.id}>{s.name} · {fmtDateTime(s.at)}</option>)}
+          {sb.snapshots.filter((s) => s.id !== ch?.snapshotId || !ch.evidence || ch.solvedAt || ch.revealed).map((s) => <option key={s.id} value={s.id}>{s.name} · {fmtDateTime(s.at)}</option>)}
         </select>
         <button className="btn sm" onClick={() => download(`${sb.name.replace(/\W+/g, '_')}.topology.json`, JSON.stringify(sb.topo, null, 1), 'application/json')}>Export</button>
       </div>
@@ -229,7 +250,17 @@ function SandboxEditor({ sb, onBack }: { sb: Sandbox; onBack: () => void }) {
             {(ch.solvedAt || ch.revealed) && <button className="btn sm ghost" onClick={() => { setCh(() => undefined); setLastCheck(null); }}>Dismiss</button>}
           </div>
           {!ch.revealed && ch.faults.slice(0, ch.hintsShown).map((f, i) => <div key={i}>💡 Hint {i + 1}: {f.hint}</div>)}
-          {(ch.revealed || ch.solvedAt) && ch.faults.map((f, i) => <div key={i}>• {f.desc}</div>)}
+          {ch.evidence && <details open={!ch.solvedAt && !ch.revealed}>
+            <summary>{ch.revealed || ch.solvedAt ? 'Troubleshooting debrief' : 'Reported symptoms'}</summary>
+            <ul>{ch.evidence.map((item) => <li key={`${item.from}-${item.to}`}>
+              {item.from} could not reach {item.to} reliably.
+              {(ch.revealed || ch.solvedAt) && ` Initial finding: ${item.initialFinding}`}
+            </li>)}</ul>
+            {(ch.revealed || ch.solvedAt) && ch.faults.map((fault, index) => (
+              <p key={index}><b>Cause:</b> {fault.desc} <b>Diagnostic:</b> {fault.hint}</p>
+            ))}
+          </details>}
+          {!ch.evidence && (ch.revealed || ch.solvedAt) && ch.faults.map((f, i) => <div key={i}>• {f.desc}</div>)}
           {lastCheck && !lastCheck.fixed && <div>Still broken: {lastCheck.results.filter((r) => !r.ok).slice(0, 6).map((r) => `${hostname(r.a)} → ${hostname(r.b)} (${r.reason.split('. ')[0]})`).join(' · ')}{lastCheck.results.filter((r) => !r.ok).length > 6 ? ' …' : ''}</div>}
         </div>
       )}

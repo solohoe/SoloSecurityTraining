@@ -113,6 +113,7 @@ export interface SandboxChallenge {
   solvedAt?: number;
   checks: number;
   snapshotId: string;
+  evidence?: { from: string; to: string; initialFinding: string }[];
 }
 
 export interface Mistake {
