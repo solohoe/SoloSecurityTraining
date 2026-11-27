@@ -2,6 +2,12 @@
 
 Legend: [x] done & tested · [~] partial · [ ] planned
 
+## Phase 17 (0.22.0)
+- [x] Separate Projects entry with one open-order simulated SOC investigation
+- [x] Seeded identity, endpoint and firewall evidence in the existing simulated terminal
+- [x] Factual evidence checks and learner self-review of the report
+- [x] Saved drafts, completed project reports, Markdown export and portfolio integration
+
 ## Phase 16 (0.21.0)
 - [x] Evidence-based Network+ Review Coach with objective override and recent performance comparisons
 - [x] Unseen simulated troubleshooting drills with initial symptoms, baseline repair and debrief

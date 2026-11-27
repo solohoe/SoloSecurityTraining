@@ -144,6 +144,28 @@ export interface FlashProgress {
   lastAt?: number;
 }
 
+export interface SocProjectReport {
+  summary: string;
+  timeline: string;
+  impact: string;
+  recommendation: string;
+  account: string;
+  host: string;
+  signInId: string;
+  endpointId: string;
+  firewallId: string;
+  transfer: '' | 'blocked' | 'confirmed' | 'unknown';
+  reviewed: number[];
+}
+
+export interface SocProjectRun {
+  id: string;
+  seed: number;
+  startedAt: number;
+  submittedAt?: number;
+  report: SocProjectReport;
+}
+
 export interface AppData {
   schema: number;
   attempts: Attempt[];
@@ -156,6 +178,7 @@ export interface AppData {
   flash: Record<string, FlashProgress>;
   activity: Record<string, number>; // yyyy-mm-dd -> active minutes outside labs (e.g. flashcards)
   exams: ExamSession[]; // practical exam sessions (each section is a normal exam-mode lab attempt)
+  projects: SocProjectRun[];
   quiz: QuizData; // question bank: practice answers and mock exam sittings
 }
 
@@ -205,7 +228,7 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export function emptyData(): AppData {
-  return { schema: SCHEMA_VERSION, attempts: [], labs: {}, settings: structuredClone(DEFAULT_SETTINGS), notes: [], sandboxes: [], mistakes: [], customCards: [], flash: {}, activity: {}, exams: [], quiz: { answers: [], mocks: [] } };
+  return { schema: SCHEMA_VERSION, attempts: [], labs: {}, settings: structuredClone(DEFAULT_SETTINGS), notes: [], sandboxes: [], mistakes: [], customCards: [], flash: {}, activity: {}, exams: [], projects: [], quiz: { answers: [], mocks: [] } };
 }
 
 export function uid(prefix = 'id') {

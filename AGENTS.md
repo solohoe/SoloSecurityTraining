@@ -125,14 +125,15 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 | 14 | 0.19.0 | NET-024 wireless, NET-025 vendor-neutral cloud networking, NET-026 physical installation; Network+ objectives and practical exam pools, 25 flashcards |
 | 15 | 0.20.0 | Schedule-based Study Guide, Ready to book? dashboard, timed command drills and Project Portfolio with Markdown skills report |
 | 16 | 0.21.0 | Network+ Review Coach, unseen troubleshooting and debriefs, 24 new Network+ questions, desktop/iPad file handoff |
+| 17 | 0.22.0 | SOC investigation project with an open-order evidence workspace, saved incident reports and portfolio integration |
 
-**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **803 automated tests**.
+**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **808 automated tests**.
 
 ---
 
 ## 4. Remaining phases and implementation checklist
 
-The agreed roadmap from 2026-11-26 is complete through Phase 16.
+The agreed roadmap from 2026-11-26 is complete through Phase 17.
 
 ### Longer-term / not scheduled (keep labelled "planned")
 - AI tutor (would need a server-side key); built-in hints exist instead.
@@ -222,7 +223,7 @@ existing IDs stable** (saved answers reference them).
 npm install                                   # first time only
 npm run dev                                   # dev server, http://localhost:5173
 npx tsc --noEmit -p .                         # type check – must be clean
-npx vitest run                                # full suite – 803 tests, ~32 min on Windows (every lab × 200 seeds × 4 modes)
+npx vitest run                                # full suite – 808 tests, ~32 min on Windows (every lab × 200 seeds × 4 modes)
 npx vitest run tests/labs.test.ts -t "NET-02" # only some labs
 npx vitest run tests/quiz.test.ts             # question bank (fast)
 npx vite build                                # produces dist/index.html
@@ -279,6 +280,7 @@ background is fine).
 - Project Portfolio (`#portfolio`): lab evidence, self-reported external experience and Markdown skills report.
 - Review Coach (`#review-coach`): Network+ objective recommendations, a 30-minute review and performance comparisons. Network Sandbox supports unseen drills with a debrief.
 - Hosted offline app: the service worker caches the static academy build and app icons. Only recognised academy HTML is cached. Online HTTP responses still enforce sign-in. Offline mode is ready after the user opens the Home Screen app online and sees **Ready offline**. Deploy the complete dist directory.
+- Projects (`#projects`) is separate from the lab catalogue. The SOC project preserves draft and submitted reports in `AppData.projects` and includes them in backups. Facts are checked against the seeded evidence, and written judgment is self-reviewed.
 - Settings device handoff exports a complete local snapshot and resumes the most recent active lab on import. It is a file transfer with an explicit replacement prompt.
 - Cybersecurity Labs (`#cyber`): links to functional SOC and security labs.
 - Network Sandbox (templates, snapshots, fault injection), Daily Training, Learning Paths, and a Review Queue
@@ -312,4 +314,4 @@ background is fine).
 
 ## 10. Exactly where to resume
 
-**Phase 16 (review and device handoff), version 0.21.0, is complete.** No next phase is scheduled. See §4 for future ideas and the README for entry points. The focused Phase 16 tests are in `tests/phase16.test.ts`.
+**Phase 17 (SOC investigation project), version 0.22.0, is complete.** The first Projects workflow is available at `#projects`. Project-specific checks live in `tests/projects.test.ts`. See §4 for future ideas.

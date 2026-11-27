@@ -106,10 +106,11 @@ Build output is one self-contained file: `dist/index.html`.
   - Phase 14 (0.19.0): NET-024 wireless (2.3), NET-025 vendor-neutral cloud networking (1.3) and NET-026 physical installation (2.4). All three are mapped to PXN-001 and PXC-NETP. Regression tests: `tests/phase14.test.ts`.
   - Phase 15 (0.20.0): Study Guide, Ready to book? dashboard, three timed command drills, Cybersecurity Labs navigation and a Project Portfolio with Markdown export. Focused tests: `tests/phase15.test.ts`.
   - Phase 16 (0.21.0): Network+ Review Coach, unseen troubleshooting drills, 24 new Network+ questions and file-based device handoff. Focused tests: tests/phase16.test.ts.
-- 152 functional labs (all), 14 practical exams, 324 questions. The full suite contains 803 tests.
+  - Phase 17 (0.22.0): Projects workspace with a simulated SOC investigation, separate factual checks and report rubric, saved drafts, and incident-report export.
+- 152 functional labs (all), 14 practical exams, 324 questions. The full suite contains 808 tests.
 
 ## Remaining
-- Phases 1–16 of the agreed roadmap are complete. Future scope is listed in `AGENTS.md` and awaits direction.
+- Phases 1–17 of the agreed roadmap are complete. Future scope is listed in `AGENTS.md` and awaits direction.
 
 ## After every phase (always)
 1. Full tests pass, tsc is clean, `npx vite build` succeeds.

@@ -41,7 +41,7 @@ function debounce(key: string, fn: () => Promise<void>, ms = 300) {
   timers.set(key, setTimeout(() => runSave(key), ms));
 }
 
-const KV: KvKey[] = ['labs', 'settings', 'notes', 'sandboxes', 'mistakes', 'customCards', 'flash', 'activity', 'exams', 'quiz'];
+const KV: KvKey[] = ['labs', 'settings', 'notes', 'sandboxes', 'mistakes', 'customCards', 'flash', 'activity', 'exams', 'quiz', 'projects'];
 
 let kvAt: Record<string, number> = {};
 

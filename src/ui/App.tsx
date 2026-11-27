@@ -9,6 +9,7 @@ import { CertTracker, CommandLibrary, CyberSandbox, DailyTraining, Flashcards, K
 import { QuestionBank } from './pages/QuestionBank';
 import { StudyGuide } from './pages/StudyGuide';
 import { CommandPractice } from './pages/CommandPractice';
+import { Projects } from './pages/Projects';
 import { Portfolio } from './pages/Portfolio';
 import { ReviewCoach } from './pages/ReviewCoach';
 import { OfflineStatus } from './components/OfflineStatus';
@@ -34,6 +35,7 @@ const NAV: { id: string; label: string; ico: string; tag?: string }[] = [
   { id: 'flashcards', label: 'Flashcards', ico: '❏' },
   { id: 'mistakes', label: 'Mistake Journal', ico: '✎' },
   { id: 'kb', label: 'Knowledge Base', ico: '📓' },
+  { id: 'projects', label: 'Projects', ico: '□' },
   { id: 'portfolio', label: 'Project Portfolio', ico: '🗂' },
   { id: 'analytics', label: 'Performance Analytics', ico: '📈' },
   { id: 'app-settings', label: 'Settings', ico: '⚙' },
@@ -89,6 +91,7 @@ export function App() {
     case 'flashcards': page = <Flashcards key={route} initialTopic={parts[1]} />; break;
     case 'mistakes': page = <MistakeJournal />; break;
     case 'kb': page = <KnowledgeBase />; break;
+    case 'projects': page = <Projects key={route} runId={parts[1]} />; break;
     case 'portfolio': page = <Portfolio />; break;
     case 'analytics': page = <Analytics />; break;
     case 'app-settings': page = <Settings />; break;

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0 – Phase 17: SOC investigation project (2026-11-27)
+- Adds a Projects workspace with a seeded SOC handover, read-and-query evidence, factual checks and a report self-review rubric.
+- Saves drafts and submitted reports with training progress. Submitted reports appear separately in the portfolio and can be exported as Markdown.
+- Adds five project tests for simulated evidence, checks, export, backwards compatibility and storage.
+
 ## 0.21.2 – Backup and dependency fixes (2026-11-26)
 - Validates backup structure before restore and replaces progress in one IndexedDB transaction. Interrupted or failed restores retain existing local progress.
 - Updates Vite, the React plugin and Vitest to releases with a clean npm audit. Uses Node.js 24 LTS for development.
