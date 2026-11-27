@@ -16,7 +16,7 @@ function attempt(id: string, at: number, mode: 'exam' | 'countdown' = 'countdown
   return {
     id, labId: 'NET-024', status: 'in-progress', seed: lab.canonicalSeed, startedAt: at,
     timer: startTimer(mode, at, 60000), topo: lab.generate(lab.canonicalSeed, 'practice').topology,
-    validations: [], commands: [], configChanges: [], events: [],
+    validations: [], commands: [], configChanges: [], events: [], objectivesPassed: [], answers: {},
   } as unknown as Attempt;
 }
 

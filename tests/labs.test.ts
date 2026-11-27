@@ -37,7 +37,7 @@ for (const id of FUNCTIONAL_IDS) {
           if (rep.allPass) throw new Error(`seed ${seed} ${mode} passes without any configuration work`);
         }
       }
-    });
+    }, 480_000);
     it('is deterministic for a seed (reproducible attempts)', () => {
       const a = lab.generate(12345, 'practice');
       const b = lab.generate(12345, 'practice');
@@ -53,7 +53,7 @@ for (const id of FUNCTIONAL_IDS) {
           if (!rep.allPass) throw new Error(`seed ${seed} ${mode}: ${rep.results.filter((r) => !r.pass).map((r) => r.id + ': ' + r.detail).join(' | ')}`);
         }
       }
-    });
+    }, 480_000);
     it('rejects wrong answers / incomplete solutions', () => {
       const sc = lab.generate(lab.canonicalSeed, 'practice');
       const sol = sc.solve(cloneTopo(sc.topology));

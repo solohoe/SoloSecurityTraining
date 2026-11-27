@@ -17,14 +17,22 @@ let loaded = false;
 const listeners = new Set<() => void>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const pending = new Map<string, () => Promise<void>>();
+const inFlight = new Set<Promise<void>>();
+let writesPaused = false;
+let restoreQueue = Promise.resolve();
 export let lastSaveError: string | null = null;
 
 function runSave(key: string) {
+  if (writesPaused) return Promise.resolve();
   const fn = pending.get(key);
   pending.delete(key);
   clearTimeout(timers.get(key));
   timers.delete(key);
-  return fn ? fn().then(() => void (lastSaveError = null)).catch((e) => void (lastSaveError = String(e))) : Promise.resolve();
+  if (!fn) return Promise.resolve();
+  const write = fn().then(() => void (lastSaveError = null)).catch((error) => void (lastSaveError = String(error)));
+  inFlight.add(write);
+  void write.then(() => inFlight.delete(write));
+  return write;
 }
 
 function debounce(key: string, fn: () => Promise<void>, ms = 300) {
@@ -67,12 +75,13 @@ function persistDiff(prev: AppData, next: AppData) {
 let lastPull = 0;
 /** Pull this person's cloud copy and merge it with local data (newest wins per attempt / per section). */
 export async function cloudSync(force = false) {
-  if (!Cloud.connected()) return;
+  if (!Cloud.connected() || writesPaused) return;
+  const beforeRestore = restoreQueue;
   if (!force && Date.now() - lastPull < 20000) return;
   lastPull = Date.now();
   await flush();
   const remote = await Cloud.pullAll();
-  if (!remote) return;
+  if (!remote || writesPaused || beforeRestore !== restoreQueue) return;
   let next = data;
   const local = new Map(data.attempts.map((a) => [a.id, a]));
   const merged = new Map(local);
@@ -141,18 +150,35 @@ export async function init() {
   listeners.forEach((l) => l());
 }
 
-export async function replaceData(next: AppData) {
-  data = next;
-  await replaceAll(next);
-  const now = Date.now();
-  kvAt = Object.fromEntries(KV.map((k) => [k, now]));
-  await saveKvAt(kvAt);
-  listeners.forEach((l) => l());
-  if (Cloud.connected()) {
-    await Cloud.deleteAllRemote();
-    for (const a of next.attempts) Cloud.push('att-' + a.id, { v: a as unknown as Record<string, unknown>, at: freshness(a) });
-    for (const k of KV) Cloud.push('kv-' + k, { v: (next as any)[k], at: now });
-  }
+export function replaceData(next: AppData) {
+  const restore = restoreQueue.then(async () => {
+    const draining = flush();
+    writesPaused = true;
+    try {
+      await draining;
+      const now = Date.now();
+      const timestamps = Object.fromEntries(KV.map((key) => [key, now]));
+      await replaceAll(next, timestamps);
+      // A confirmed restore replaces edits made to the old copy while the transaction ran.
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+      pending.clear();
+      data = next;
+      kvAt = timestamps;
+      listeners.forEach((listener) => listener());
+      if (Cloud.connected()) {
+        await Cloud.deleteAllRemote();
+        for (const attempt of next.attempts) Cloud.push('att-' + attempt.id, { v: attempt as unknown as Record<string, unknown>, at: freshness(attempt) });
+        for (const key of KV) Cloud.push('kv-' + key, { v: next[key], at: now });
+      }
+    } finally {
+      writesPaused = false;
+      // On failure the original copy and its queued edits are still intact.
+      for (const [key, save] of pending) debounce(key, save);
+    }
+  });
+  restoreQueue = restore.catch(() => undefined);
+  return restore;
 }
 
 /** Start account sync in the background (no-op outside a Claude artifact). */
@@ -162,7 +188,7 @@ export async function startCloud() {
 
 /** Flush pending writes immediately (used before unload). */
 export function flush(): Promise<unknown> {
-  return Promise.all([...pending.keys()].map(runSave));
+  return Promise.all([...inFlight, ...[...pending.keys()].map(runSave)]);
 }
 
 // ---------- attempt actions ----------

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.2 – Backup and dependency fixes (2026-11-26)
+- Validates backup structure before restore and replaces progress in one IndexedDB transaction. Interrupted or failed restores retain existing local progress.
+- Updates Vite, the React plugin and Vitest to releases with a clean npm audit. Uses Node.js 24 LTS for development.
+- Saves a finished mock before displaying its result, so an immediate reload retains the score.
+- Adds four regression tests for legacy imports, restore rollback, competing restores and mock result persistence.
+
 ## 0.21.1 – Offline iPad launch (2026-11-26)
 - Adds a Home Screen web app manifest, icons and an offline app cache for the hosted academy. The top bar confirms when setup is ready.
 - Keeps the standalone HTML entry point. Offline study progress uses the same local IndexedDB store.

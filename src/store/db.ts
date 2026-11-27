@@ -3,6 +3,7 @@
 
 import type { AppData, Attempt } from '../core/model';
 import { emptyData, SCHEMA_VERSION } from '../core/model';
+import { QUESTION_BY_ID } from '../data/questions';
 
 const DB_NAME = 'cyber-academy';
 const DB_VERSION = 1;
@@ -90,12 +91,26 @@ export async function saveKvAt(m: Record<string, number>) {
   await tx('kv', 'readwrite', (s) => s.put(m, '__kvAt'));
 }
 
-export async function replaceAll(data: AppData) {
+export async function replaceAll(data: AppData, timestamps: Record<string, number>) {
   if (storageMode === 'memory') return;
-  await tx('attempts', 'readwrite', (s) => s.clear());
-  await tx('kv', 'readwrite', (s) => s.clear());
-  for (const a of data.attempts) await saveAttempt(a);
-  for (const k of KV_KEYS) await saveKv(k, (data as any)[k]);
+  const db = await open();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = db.transaction(['attempts', 'kv'], 'readwrite');
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error ?? new Error('Backup restore was rolled back.'));
+    const attempts = transaction.objectStore('attempts');
+    const kv = transaction.objectStore('kv');
+    try {
+      attempts.clear();
+      kv.clear();
+      for (const attempt of data.attempts) attempts.put(attempt);
+      for (const key of KV_KEYS) kv.put(data[key], key);
+      kv.put(timestamps, '__kvAt');
+    } catch (error) {
+      transaction.abort();
+      reject(error);
+    }
+  });
 }
 
 // ---------- backup / export ----------
@@ -104,14 +119,77 @@ export function exportJson(data: AppData): string {
   return JSON.stringify({ app: 'cyber-training-academy', schema: SCHEMA_VERSION, exportedAt: new Date().toISOString(), data }, null, 1);
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+const isFiniteNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+const listOfRecords = (value: unknown): value is Record<string, unknown>[] => Array.isArray(value) && value.every(isRecord);
+const validTopology = (value: unknown) => isRecord(value) && listOfRecords(value.devices) && listOfRecords(value.links);
+
+function validMock(mock: Record<string, unknown>) {
+  const { qids, cert, answers, order } = mock;
+  const validIds = Array.isArray(qids) && qids.length > 0 && qids.every((id) => typeof id === 'string'
+    && Object.hasOwn(QUESTION_BY_ID, id) && QUESTION_BY_ID[id].cert === cert);
+  return validIds
+    && isRecord(answers) && Object.values(answers).every((indexes) => Array.isArray(indexes) && indexes.every(Number.isInteger))
+    && isRecord(order) && Object.entries(order).every(([id, indexes]) => Object.hasOwn(QUESTION_BY_ID, id)
+      && Array.isArray(indexes) && indexes.every((index) => Number.isInteger(index) && index >= 0 && index < QUESTION_BY_ID[id].options.length));
+}
+
 export function parseBackup(text: string): AppData {
-  const obj = JSON.parse(text);
-  if (obj?.app !== 'cyber-training-academy' || !obj.data) throw new Error('Not a Cyber Training Academy backup file.');
-  if (obj.schema > SCHEMA_VERSION) throw new Error(`Backup schema ${obj.schema} is newer than this app (${SCHEMA_VERSION}).`);
+  const obj: unknown = JSON.parse(text);
+  if (!isRecord(obj) || obj.app !== 'cyber-training-academy' || !isRecord(obj.data)) {
+    throw new Error('Not a Cyber Training Academy backup file.');
+  }
+  if (isFiniteNumber(obj.schema) && obj.schema > SCHEMA_VERSION) {
+    throw new Error(`Backup schema ${obj.schema} is newer than this app (${SCHEMA_VERSION}).`);
+  }
   const base = emptyData();
   const d = obj.data;
-  if (!Array.isArray(d.attempts)) throw new Error('Backup is missing attempt history.');
-  return { ...base, ...d, settings: { ...base.settings, ...(d.settings ?? {}) }, schema: SCHEMA_VERSION };
+  const attempts = d.attempts;
+  if (!listOfRecords(attempts)) throw new Error('Backup is missing valid attempt history.');
+  const ids = new Set<string>();
+  for (const attempt of attempts) {
+    const { id, labId, startedAt, timer, topo, commands, configChanges, events, validations, objectivesPassed, answers } = attempt;
+    if (typeof id !== 'string' || !id || ids.has(id) || typeof labId !== 'string' || !isFiniteNumber(startedAt)
+      || !isRecord(timer) || !isFiniteNumber(timer.lastSeenAt) || !validTopology(topo)
+      || !listOfRecords(commands) || !listOfRecords(configChanges) || !listOfRecords(events)
+      || !listOfRecords(validations) || !validations.every((entry) => Array.isArray(entry.failed))
+      || !Array.isArray(objectivesPassed) || !isRecord(answers)) {
+      throw new Error('Backup contains an incomplete or duplicate lab attempt.');
+    }
+    ids.add(id);
+  }
+  for (const key of ['notes', 'sandboxes', 'mistakes', 'customCards', 'exams']) {
+    if (d[key] !== undefined && !listOfRecords(d[key])) throw new Error(`Backup has invalid ${key}.`);
+  }
+  for (const key of ['labs', 'flash', 'activity']) {
+    if (d[key] !== undefined && !isRecord(d[key])) throw new Error(`Backup has invalid ${key}.`);
+  }
+  if (d.sandboxes && (!listOfRecords(d.sandboxes) || !d.sandboxes.every((sandbox) =>
+    validTopology(sandbox.topo) && listOfRecords(sandbox.snapshots)))) throw new Error('Backup has an incomplete sandbox.');
+  if (d.labs && (!isRecord(d.labs) || !Object.values(d.labs).every((lab) =>
+    isRecord(lab) && listOfRecords(lab.external)))) throw new Error('Backup has invalid lab progress.');
+  const quiz = d.quiz ?? {};
+  if (!isRecord(quiz) || (quiz.answers !== undefined && !listOfRecords(quiz.answers))
+    || (quiz.mocks !== undefined && (!listOfRecords(quiz.mocks) || !quiz.mocks.every(validMock)))) {
+    throw new Error('Backup has invalid question-bank progress.');
+  }
+  const settings = d.settings ?? {};
+  if (!isRecord(settings) || (settings.schedule !== undefined && (!Array.isArray(settings.schedule)
+    || settings.schedule.length !== 7 || !settings.schedule.every((hours) => isFiniteNumber(hours) && hours >= 0)))
+    || (settings.mastery !== undefined && !isRecord(settings.mastery))
+    || (settings.certVersions !== undefined && !isRecord(settings.certVersions))
+    || (settings.reviewIntervals !== undefined && (!Array.isArray(settings.reviewIntervals)
+      || !settings.reviewIntervals.every((days) => isFiniteNumber(days) && days > 0)))) {
+    throw new Error('Backup has invalid study settings.');
+  }
+  return {
+    ...base, ...d, schema: SCHEMA_VERSION,
+    quiz: { ...base.quiz, ...quiz },
+    settings: {
+      ...base.settings, ...settings,
+      mastery: { ...base.settings.mastery, ...(isRecord(settings.mastery) ? settings.mastery : {}) },
+    },
+  };
 }
 
 function csvCell(v: unknown) {

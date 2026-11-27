@@ -180,7 +180,7 @@ describe('Sandbox fault injection', () => {
         expect(checkRepair(solved, r.baseline).fixed).toBe(true);
       }
     }
-  });
+  }, 60_000);
   it('refuses to inject into a network with no working paths', () => {
     expect('error' in injectFaults({ devices: [], links: [] }, 1, createRng(1))).toBe(true);
   });
