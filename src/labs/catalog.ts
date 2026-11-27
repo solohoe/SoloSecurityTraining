@@ -17,19 +17,22 @@ export const MODULES: { id: ModuleId; name: string; phase: number }[] = [
 ];
 
 /** Agreed build order (prerequisites and certification path): Network+ → Security+ → GICSP → CySA+ → GRID. (Cloud/Azure removed from scope: cybersecurity only.) */
-export const ROADMAP: { phase: number; title: string; cert: string }[] = [
-  { phase: 1, title: 'Core platform', cert: '' },
+export const ROADMAP: { phase: number; title: string; cert: string; links?: { label: string; route: string }[] }[] = [
+  { phase: 1, title: 'Core platform', cert: '', links: [{ label: 'Dashboard', route: 'dashboard' }] },
   { phase: 2, title: 'Networking Academy (NET + ADV) and network engineer practical exam', cert: 'Network+' },
-  { phase: 3, title: 'Systems Administration: Linux, Windows, Active Directory, real VM labs', cert: 'Security+ / CySA+ foundations' },
+  { phase: 3, title: 'Systems Administration: Linux, Windows and Active Directory', cert: 'Security+ / CySA+ foundations' },
   { phase: 4, title: 'Cybersecurity Fundamentals and Ethical Hacking', cert: 'Security+' },
   { phase: 5, title: 'ICS/OT foundations (ICS-001 – ICS-011)', cert: 'GICSP' },
   { phase: 6, title: 'SOC Operations and Incident Response', cert: 'CySA+' },
   { phase: 7, title: 'ICS/OT defence (ICS-012 – ICS-015) and final capstones', cert: 'GRID' },
+  { phase: 8, title: 'Certification objective mapping and aligned practical exams', cert: '', links: [{ label: 'Certification Tracker', route: 'certs' }, { label: 'Practical Exams', route: 'exams' }] },
   { phase: 9, title: 'Labs for exam-objective gaps: Layer 2 attacks (NET-021), vendor compliance audit (SEC-021), ICS threat intelligence (ICS-016)', cert: 'Network+ / Security+ / GRID' },
   { phase: 10, title: 'IPv6 completion: DHCPv6 (ADV-016), IPv6 ACLs (ADV-017), IPv6 troubleshooting with traceroute (ADV-018)', cert: 'Network+' },
   { phase: 11, title: 'Network+ attack pack: VLAN hopping and rogue STP roots (NET-022), DHCP starvation and DNS cache poisoning (NET-023)', cert: 'Network+ / Security+' },
   { phase: 12, title: 'ICS/OT depth: DNP3 and IEC 104 analysis (ICS-017), 62443 zones and security levels (ICS-018), SIS segmentation and physical security (ICS-019), secure vendor remote access (ICS-020)', cert: 'GICSP / GRID' },
+  { phase: 13, title: 'Question Bank, timed mocks and objective readiness', cert: '', links: [{ label: 'Question Bank', route: 'questions' }] },
   { phase: 14, title: 'Network+ gaps: wireless (NET-024), cloud networking (NET-025) and physical installation (NET-026)', cert: 'Network+' },
+  { phase: 15, title: 'Study Guide, readiness dashboard, command practice and project portfolio', cert: '', links: [{ label: 'Study Guide', route: 'study' }, { label: 'Command Practice', route: 'command-practice' }, { label: 'Project Portfolio', route: 'portfolio' }] },
 ];
 
 const PHASE_OVERRIDE: Record<string, number> = { 'ICS-012': 7, 'ICS-013': 7, 'ICS-014': 7, 'ICS-015': 7, 'NET-021': 9, 'SEC-021': 9, 'ICS-016': 9, 'ADV-016': 10, 'ADV-017': 10, 'ADV-018': 10, 'NET-022': 11, 'NET-023': 11, 'ICS-017': 12, 'ICS-018': 12, 'ICS-019': 12, 'ICS-020': 12, 'NET-024': 14, 'NET-025': 14, 'NET-026': 14 };

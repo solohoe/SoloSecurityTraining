@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { connect, createDevice } from '../../engine/network';
 import { createRng, randomSeed } from '../../engine/rng';
+import { FUNCTIONAL } from '../../labs';
 import type { Topology as Topo } from '../../engine/types';
 import { uid, type Sandbox, type SandboxChallenge } from '../../core/model';
 import { checkRepair, injectFaults } from '../../engine/faults';
@@ -8,7 +9,7 @@ import { update, useData } from '../../store/store';
 import { Topology } from '../components/Topology';
 import { Terminal } from '../components/Terminal';
 import { PacketInspector } from '../components/PacketInspector';
-import { ConfirmDanger, fmtDateTime, Planned, toast } from '../components/common';
+import { ConfirmDanger, fmtDateTime, toast } from '../components/common';
 import type { CliEvent } from '../../cli/types';
 import { download } from '../../store/db';
 import { ask, askText, tell } from '../components/dialogs';
@@ -97,14 +98,16 @@ function enterprise(): Topo {
   return t;
 }
 
-const TEMPLATES: { id: string; name: string; make?: () => Topo; phase?: number }[] = [
+const labTemplate = (id: string) => () => FUNCTIONAL[id].generate(randomSeed(), 'practice').topology;
+
+const TEMPLATES: { id: string; name: string; make: () => Topo }[] = [
   { id: 'blank', name: 'Blank network', make: blank },
   { id: 'office', name: 'Small office network', make: smallOffice },
   { id: 'multisite', name: 'Multi-site network (static routing)', make: twoSite },
   { id: 'enterprise', name: 'Enterprise network (VLANs, router-on-a-stick, DHCP, DNS, intranet server) – clients need: dhclient / ipconfig /renew', make: enterprise },
-  { id: 'ad', name: 'Active Directory environment', phase: 3 },
-  { id: 'soc', name: 'SOC environment', phase: 6 },
-  { id: 'ics', name: 'Industrial network', phase: 5 },
+  { id: 'ad', name: 'Active Directory environment', make: labTemplate('WIN-009') },
+  { id: 'soc', name: 'SOC environment', make: labTemplate('SOC-001') },
+  { id: 'ics', name: 'Industrial network', make: labTemplate('ICS-003') },
 ];
 
 export function NetworkSandbox() {
@@ -117,7 +120,6 @@ export function NetworkSandbox() {
 
   const create = () => {
     const t = TEMPLATES.find((x) => x.id === tpl)!;
-    if (!t.make) return;
     const s: Sandbox = { id: uid('sb'), name: name || `${t.name} ${data.sandboxes.length + 1}`, topo: t.make(), updatedAt: Date.now(), snapshots: [] };
     update((d) => ({ ...d, sandboxes: [...d.sandboxes, s] }));
     setOpenId(s.id);
@@ -133,7 +135,7 @@ export function NetworkSandbox() {
         <h2>New environment</h2>
         <div className="row">
           <select value={tpl} onChange={(e) => setTpl(e.target.value)}>
-            {TEMPLATES.map((t) => <option key={t.id} value={t.id} disabled={!t.make}>{t.name}{t.make ? '' : ` — planned (Phase ${t.phase})`}</option>)}
+            {TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
           <input placeholder="Name (optional)" value={name} onChange={(e) => setName(e.target.value)} className="grow" />
           <button className="btn primary" onClick={create}>Create</button>
