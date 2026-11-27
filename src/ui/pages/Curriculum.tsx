@@ -160,9 +160,9 @@ export function LearningPaths() {
           return (
             <div key={r.phase} className="row small" style={{ padding: '4px 0', borderBottom: '1px solid var(--border)' }}>
               <b style={{ width: 70 }}>Phase {r.phase}</b>
-              <span className="grow">{r.title}</span>
+              <span className="grow">{r.title}{r.links && <span className="row" style={{ flexWrap: 'wrap' }}>{r.links.map((link) => <a key={link.route} href={`#${link.route}`}>{link.label}</a>)}</span>}</span>
               {r.cert && <span className="badge">{r.cert}</span>}
-              <span className="tiny muted" style={{ width: 110, textAlign: 'right' }}>{labs.length ? `${fn}/${labs.length} labs built` : 'platform'}</span>
+              <span className="tiny muted" style={{ width: 110, textAlign: 'right' }}>{labs.length ? `${fn}/${labs.length} labs built` : 'Features available'}</span>
             </div>
           );
         })}
