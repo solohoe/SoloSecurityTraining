@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.1 – Offline iPad launch (2026-11-26)
+- Adds a Home Screen web app manifest, icons and an offline app cache for the hosted academy. The top bar confirms when setup is ready.
+- Keeps the standalone HTML entry point. Offline study progress uses the same local IndexedDB store.
+
 ## 0.21.0 – Phase 16: Review Coach and device handoff (2026-11-26)
 - **Network+ Review Coach:** recommends a 30-minute session from recent missed questions and failed lab checks. It links to the objective, a lab task and relevant flashcards, and compares recent performance against earlier work.
 - **Unseen troubleshooting drills:** start with a broken office or two-site network, use the reported symptoms and verify the repair against its working baseline. The debrief connects the symptom, initial finding, fault and diagnostic check.

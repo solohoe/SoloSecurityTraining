@@ -119,6 +119,12 @@ Progress is stored in IndexedDB **in the browser where you use it**. It does not
 iPad. Use **Settings → Export JSON backup / Restore** to move data. CSV (attempts) and Markdown (notes)
 exports are also in Settings. Account-based sync is planned (needs a backend).
 
+## Use the academy offline on iPad
+
+Open the hosted academy while connected and sign in if prompted. In Safari, choose **Share → Add to Home Screen → Open as Web App**. Launch it from the new icon while online and wait for **Ready offline** in the top bar. You can then reopen it without internet. Study progress is saved on that iPad. Sign-in and transfers between devices still need connectivity as appropriate, and clearing website data removes the offline copy.
+
+Hosts must serve the full `dist/` directory over HTTPS for this feature. Opening `dist/index.html` directly still runs the standalone build.
+
 ## Review coach and troubleshooting
 
 Open **Review Coach** for a 30-minute Network+ session based on recent misses and lab checks. Choose a particular objective to revisit it after practising. Network Sandbox has a **Start unseen troubleshooting drill** button. Inspect the reported symptoms, diagnose and repair the simulated network, and use **Check repair** to compare it to the working baseline. After solving or revealing, the debrief shows the cause and the initial findings.

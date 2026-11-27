@@ -11,6 +11,7 @@ import { StudyGuide } from './pages/StudyGuide';
 import { CommandPractice } from './pages/CommandPractice';
 import { Portfolio } from './pages/Portfolio';
 import { ReviewCoach } from './pages/ReviewCoach';
+import { OfflineStatus } from './components/OfflineStatus';
 import { ToastHost } from './components/common';
 import { DialogHost } from './components/dialogs';
 import { onSync, syncState } from '../store/cloud';
@@ -116,6 +117,7 @@ export function App() {
         <div className="topbar">
           <span className="title">{title}</span>
           <span className="spacer" />
+          <OfflineStatus />
           {storageMode === 'memory' && <span className="badge b-bad" title="IndexedDB unavailable">Not saving – memory only</span>}
           {sync.state === 'local' && <span className="tiny muted" title={sync.msg || 'Progress is stored in this browser. Use Settings → backup to move it between devices.'}>Saved locally</span>}
           {sync.state === 'connecting' && <span className="tiny muted">Connecting sync…</span>}

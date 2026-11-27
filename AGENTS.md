@@ -279,6 +279,7 @@ background is fine).
 - Command practice (`#command-practice`): two-minute drills in the existing terminal, graded on simulated state.
 - Project Portfolio (`#portfolio`): lab evidence, self-reported external experience and Markdown skills report.
 - Review Coach (`#review-coach`): Network+ objective recommendations, a 30-minute review and performance comparisons. Network Sandbox supports unseen drills with a debrief.
+- Hosted offline app: the service worker caches the static academy build and app icons. Only recognised academy HTML is cached. Online HTTP responses still enforce sign-in. Offline mode is ready after the user opens the Home Screen app online and sees **Ready offline**. Deploy the complete dist directory.
 - Settings device handoff exports a complete local snapshot and resumes the most recent active lab on import. It is a file transfer with an explicit replacement prompt.
 - Cybersecurity Labs (`#cyber`): links to functional SOC and security labs.
 - Network Sandbox (templates, snapshots, fault injection), Daily Training, Learning Paths, and a Review Queue
