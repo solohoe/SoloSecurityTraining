@@ -4,7 +4,7 @@ A personal, hands-on cybersecurity and networking training platform: a 152-lab c
 state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
 timers, attempt history, mastery tracking and spaced review.
 
-> **Status: Phase 15 complete (0.20.0).** The academy has 152 functional labs, 14 practical exams and 300 practice questions, plus a study guide, readiness dashboard, command drills and portfolio.
+> **Status: Phase 16 complete (0.21.0).** The academy has 152 functional labs, 14 practical exams and 324 practice questions, plus Network+ Review Coach, unseen troubleshooting drills and device handoff.
 >
 > **Phase 7 milestone:** Networking (NET-001 – NET-020,
 > ADV-001 – ADV-015), Linux administration (LNX-001 – LNX-015), Windows / Active Directory (WIN-001 – WIN-015),
@@ -48,7 +48,7 @@ timers, attempt history, mastery tracking and spaced review.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 793 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
+npm test           # 799 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -119,6 +119,14 @@ Progress is stored in IndexedDB **in the browser where you use it**. It does not
 iPad. Use **Settings → Export JSON backup / Restore** to move data. CSV (attempts) and Markdown (notes)
 exports are also in Settings. Account-based sync is planned (needs a backend).
 
+## Review coach and troubleshooting
+
+Open **Review Coach** for a 30-minute Network+ session based on recent misses and lab checks. Choose a particular objective to revisit it after practising. Network Sandbox has a **Start unseen troubleshooting drill** button. Inspect the reported symptoms, diagnose and repair the simulated network, and use **Check repair** to compare it to the working baseline. After solving or revealing, the debrief shows the cause and the initial findings.
+
+## Desktop and iPad handoff
+
+Open the academy on both devices from the standalone build or the same static site. In **Settings → Desktop and iPad handoff**, export a copy of your training data to a private location both devices can access. On the other device use **Import and resume** and confirm replacement of its current data. Export a backup there first if it has independent work. A handoff is a one-way snapshot. It preserves the current lab state and progress, pauses its practice timer in the copy, and leaves exam clocks running.
+
 ## Study guide and skills report
 
 Open **Study Guide** to choose a certification. Weekly estimates use the hours in Settings and keep individual activities together. Use **Ready to book?** to compare academy evidence across questions, mocks, practical exams and labs. Open **Command Library → Timed command practice** for a two-minute drill, or **Project Portfolio** to review and export your completed lab evidence.
@@ -135,7 +143,7 @@ publishes outcome statements, not numbered objectives. The Phase 14 labs provide
 Phase 14 simulation scope: Wi-Fi association uses simplified band, channel, VLAN and authentication profiles. Survey results are seeded, with no RF or cryptographic handshake simulation. Cloud networking uses the IPv4 engine for route, PAT, ACL and workload policy checks. Cloud service models, site connectivity and elasticity are design choices. Physical installation uses a seeded site survey and checks a saved plan against its stated constraints. UPS runtime uses usable watt-hours at fixed load.
 
 Question Bank limits (Phase 13): the questions are original practice items written for this academy, not real or
-leaked exam questions, and there are about 3 per objective (300 in total), so mocks repeat questions sooner than a
+leaked exam questions, and there are about 3 per objective (324 in total after the Network+ expansion), so mocks repeat questions sooner than a
 commercial bank would. Mock exams are shorter than the real exams (25–40 questions) and have no performance-based
 items – the labs are the performance-based practice. Readiness = 60% accuracy on your last 5 answers per objective +
 40% mapped labs done (labs alone count at most 50%); it is a study aid, not a pass prediction. Answers and mock

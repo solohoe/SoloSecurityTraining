@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21.0 – Phase 16: Review Coach and device handoff (2026-11-26)
+- **Network+ Review Coach:** recommends a 30-minute session from recent missed questions and failed lab checks. It links to the objective, a lab task and relevant flashcards, and compares recent performance against earlier work.
+- **Unseen troubleshooting drills:** start with a broken office or two-site network, use the reported symptoms and verify the repair against its working baseline. The debrief connects the symptom, initial finding, fault and diagnostic check.
+- **Question Bank:** 24 original Network+ scenarios across 14 objectives. Existing question IDs are preserved. Network+ now has 99 questions, and the bank has 324 overall.
+- **Desktop and iPad handoff:** export a progress snapshot and resume the most recent active lab on the other device after confirming the import. Practice clocks pause in the transferred copy and exam clocks continue.
+- Six focused regression tests, for 799 automated tests.
+
 ## 0.20.0 – Phase 15: Study guide (2026-11-26)
 - **Study Guide:** week-by-week plans for Network+, Security+, GICSP, CySA+ and GRID, sized from Settings. Study items link to mapped labs, objective-filtered questions and domain flashcard decks. Progress comes from saved training activity.
 - **Ready to book?** Each certification shows question-bank readiness, recent graded mocks against their target, the latest aligned practical exam and mapped lab completion. Results describe academy performance.

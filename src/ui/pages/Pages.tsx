@@ -13,6 +13,7 @@ import { BANK } from '../../data/questions';
 import { certReadiness, readiness } from '../../core/quiz';
 import { abandonExam, examResults, openSection, settleExams, startExam } from '../../store/exams';
 import { ask, tell } from '../components/dialogs';
+import { Handoff } from './Handoff';
 import { Bar, ConfirmDanger, fmtDate, MasteryBar, Modal, navigate, Planned, toast } from '../components/common';
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -541,6 +542,7 @@ export function Settings() {
         <label className="f">Review intervals (days, comma separated)<input value={s.reviewIntervals.join(', ')} onChange={(e) => { const v = e.target.value.split(',').map((x) => Number(x.trim())).filter((x) => x > 0); if (v.length) set({ reviewIntervals: v }); }} /></label>
         <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => set({ mastery: DEFAULT_SETTINGS.mastery, reviewIntervals: DEFAULT_SETTINGS.reviewIntervals })}>Restore defaults</button>
       </div>
+      <Handoff />
       <div className="card col">
         <h2>Data, backup and export</h2>
         <div className="small">Local storage: <b>{storageMode === 'indexeddb' ? 'IndexedDB (this browser on this device)' : 'memory only – IndexedDB unavailable!'}</b>. Cloud sync: <b>{syncState().state === 'synced' || syncState().state === 'syncing' ? 'on – mirrored to your private per-person store on this Claude artifact, so it follows you to other devices where you open the same artifact signed in' : syncState().state === 'error' ? `problem – ${syncState().msg}` : 'off – only when opened as the published Claude artifact while signed in'}</b>. Keep exporting backups regardless.</div>
