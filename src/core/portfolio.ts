@@ -1,4 +1,5 @@
 import { CATALOG } from '../labs/catalog';
+import { completedSocProjects, projectMarkdown } from './socProject';
 import type { AppData } from './model';
 
 export function portfolioProjects(data: AppData) {
@@ -20,6 +21,7 @@ const quote = (text: string) => text.split(/\r?\n/).map((line) => `> ${line}`).j
 
 export function skillsReport(data: AppData) {
   const report = ['# Training skills report', '', 'Evidence comes from simulator attempts and self-reported lab experience.'];
+  for (const run of completedSocProjects(data)) report.push('', projectMarkdown(run).trimEnd().replace(/^# /, '## '));
   for (const { lab, latest, successful, external } of portfolioProjects(data)) {
     report.push('', `## ${lab.id} ${lab.title}`);
     if (latest) {

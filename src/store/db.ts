@@ -7,7 +7,7 @@ import { QUESTION_BY_ID } from '../data/questions';
 
 const DB_NAME = 'cyber-academy';
 const DB_VERSION = 1;
-const KV_KEYS = ['labs', 'settings', 'notes', 'sandboxes', 'mistakes', 'customCards', 'flash', 'activity', 'exams', 'quiz'] as const;
+const KV_KEYS = ['labs', 'settings', 'notes', 'sandboxes', 'mistakes', 'customCards', 'flash', 'activity', 'exams', 'quiz', 'projects'] as const;
 export type KvKey = (typeof KV_KEYS)[number];
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -168,6 +168,14 @@ export function parseBackup(text: string): AppData {
     validTopology(sandbox.topo) && listOfRecords(sandbox.snapshots)))) throw new Error('Backup has an incomplete sandbox.');
   if (d.labs && (!isRecord(d.labs) || !Object.values(d.labs).every((lab) =>
     isRecord(lab) && listOfRecords(lab.external)))) throw new Error('Backup has invalid lab progress.');
+  if (d.projects !== undefined && (!listOfRecords(d.projects) || !d.projects.every((project) => {
+    const report = project.report;
+    return typeof project.id === 'string' && isFiniteNumber(project.seed) && isFiniteNumber(project.startedAt)
+      && (project.submittedAt === undefined || isFiniteNumber(project.submittedAt)) && isRecord(report)
+      && ['summary', 'timeline', 'impact', 'recommendation', 'account', 'host', 'signInId', 'endpointId', 'firewallId', 'transfer']
+        .every((key) => typeof report[key] === 'string')
+      && Array.isArray(report.reviewed) && report.reviewed.every(Number.isInteger);
+  }))) throw new Error('Backup has invalid project progress.');
   const quiz = d.quiz ?? {};
   if (!isRecord(quiz) || (quiz.answers !== undefined && !listOfRecords(quiz.answers))
     || (quiz.mocks !== undefined && (!listOfRecords(quiz.mocks) || !quiz.mocks.every(validMock)))) {
