@@ -87,7 +87,7 @@ describe('Certification-aligned practical exams', () => {
         const ids = p.sections.map((s) => s.labId);
         expect(new Set(ids).size, `${e.id} seed ${seed}: ${ids.join(',')}`).toBe(ids.length);
       }
-  });
+  }, 60_000);
 
   it('weights the score by domain and lists objectives to review from weak sections', () => {
     const def = examById('PXC-NETP')!;

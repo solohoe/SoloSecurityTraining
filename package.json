@@ -17,12 +17,12 @@
   "devDependencies": {
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
-    "@vitejs/plugin-react": "^4.7.0",
+    "@vitejs/plugin-react": "^5.2.0",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.1",
     "typescript": "^5.9.3",
-    "vite": "^5.4.21",
+    "vite": "^7.3.8",
     "vite-plugin-singlefile": "^2.3.4",
-    "vitest": "^2.1.9"
+    "vitest": "^5.1.2"
   }
 }

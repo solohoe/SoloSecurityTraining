@@ -45,10 +45,12 @@ timers, attempt history, mastery tracking and spaced review.
 
 ## Run it
 
+Use Node.js 24 LTS for local development.
+
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 799 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
+npm test           # 803 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -131,7 +133,7 @@ Open **Review Coach** for a 30-minute Network+ session based on recent misses an
 
 ## Desktop and iPad handoff
 
-Open the academy on both devices from the standalone build or the same static site. In **Settings → Desktop and iPad handoff**, export a copy of your training data to a private location both devices can access. On the other device use **Import and resume** and confirm replacement of its current data. Export a backup there first if it has independent work. A handoff is a one-way snapshot. It preserves the current lab state and progress, pauses its practice timer in the copy, and leaves exam clocks running.
+Open the academy on both devices from the standalone build or the same static site. In **Settings → Desktop and iPad handoff**, export a copy of your training data to a private location both devices can access. On the other device use **Import and resume** and confirm replacement of its current data. Export a backup there first if it has independent work. A handoff is a one-way snapshot. The app rejects invalid backup structures and restores the accepted snapshot in a single local database transaction. It preserves the current lab state and progress, pauses its practice timer in the copy, and leaves exam clocks running.
 
 ## Study guide and skills report
 
@@ -142,8 +144,7 @@ Open **Study Guide** to choose a certification. Weekly estimates use the hours i
 Study Guide estimates are based on scheduled hours and activity durations. An activity can exceed a small weekly budget. Command drills are temporary simulator sessions. The portfolio uses successful simulator attempts and labels separately recorded external lab work as self-reported.
 
 Certification mapping limits: Network+ and Security+ use the official objective numbering. CySA+ uses the
-CS0-004 domains and weights, but the objectives under them use the CS0-003 wording (V4 objective numbering not
-verified; the 16% weight comes from the draft objectives). GICSP and GRID use academy topic areas, because GIAC
+CS0-004 domains and weights, but the objectives under them use the CS0-003 wording (V4 objective-level mapping is pending). CompTIA’s [CS0-004 objectives document](https://assets.ctfassets.net/82ripq7fjls2/7Jv57l5txHwf8jLAOsJLJy/fbd613435dca8013df644cc765d8f212/CompTIA_CySA__CS0-004_Exam_Objectives_2.0.pdf) is available. GICSP and GRID use academy topic areas, because GIAC
 publishes outcome statements, not numbered objectives. The Phase 14 labs provide practical coverage for Network+ wireless, cloud and physical installation. The tracker shows mapped lab coverage by objective. Exam and tracker lab percentages measure lab work only. They do not predict a certification result.
 
 Phase 14 simulation scope: Wi-Fi association uses simplified band, channel, VLAN and authentication profiles. Survey results are seeded, with no RF or cryptographic handshake simulation. Cloud networking uses the IPv4 engine for route, PAT, ACL and workload policy checks. Cloud service models, site connectivity and elasticity are design choices. Physical installation uses a seeded site survey and checks a saved plan against its stated constraints. UPS runtime uses usable watt-hours at fixed load.

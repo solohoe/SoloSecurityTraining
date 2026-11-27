@@ -3,7 +3,7 @@ import type { CertId } from '../labs/types';
 import { uid, type AppData, type MockSitting } from '../core/model';
 import { BANK, QUESTION_BY_ID } from '../data/questions';
 import { buildMock, gradeMock, isCorrect, MOCK } from '../core/quiz';
-import { getData, update } from './store';
+import { flush, getData, update } from './store';
 
 const quizOf = (d: AppData) => d.quiz ?? { answers: [], mocks: [] };
 
@@ -51,6 +51,7 @@ export function finishMock(id: string, now = Date.now()) {
     const qz = quizOf(d);
     return { ...d, quiz: { answers: [...qz.answers, ...recorded], mocks: qz.mocks.map((x) => (x.id === id ? { ...x, status, endedAt: Math.min(now, x.deadline), score: r.score } : x)) } };
   });
+  return flush();
 }
 
 export function abandonMock(id: string, now = Date.now()) {

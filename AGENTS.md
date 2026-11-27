@@ -36,8 +36,8 @@ no real hosts. The owner learns best hands-on and uses the app on **desktop and 
 
 ## 2. Technology stack and architecture
 
-- **Stack:** React 18 + TypeScript 5 (strict), built with Vite 5 and `vite-plugin-singlefile`. Tests use
-  Vitest 2 (node environment), with `fake-indexeddb` and `jsdom` available. There is no backend.
+- **Stack:** React 18 + TypeScript 5 (strict), built with Vite 7 and `vite-plugin-singlefile`. Tests use
+  Vitest 5 (node environment), with `fake-indexeddb` and `jsdom` available. There is no backend.
 - **Build output:** one self-contained file, `dist/index.html` (about 2.4 MB, no external requests).
   **`dist/index.html` is committed** and must be rebuilt (`npx vite build`) whenever `src/` changes.
 - **Persistence:** IndexedDB (`src/store/db.ts`) with a diff-based autosave (`src/store/store.ts`). Optional
@@ -126,7 +126,7 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 | 15 | 0.20.0 | Schedule-based Study Guide, Ready to book? dashboard, timed command drills and Project Portfolio with Markdown skills report |
 | 16 | 0.21.0 | Network+ Review Coach, unseen troubleshooting and debriefs, 24 new Network+ questions, desktop/iPad file handoff |
 
-**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **799 automated tests**.
+**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **803 automated tests**.
 
 ---
 
@@ -137,8 +137,7 @@ The agreed roadmap from 2026-11-26 is complete through Phase 16.
 ### Longer-term / not scheduled (keep labelled "planned")
 - AI tutor (would need a server-side key); built-in hints exist instead.
 - Account sync outside the Claude-artifact environment (needs a backend).
-- CySA+ CS0-004 objective-level wording, once the final official objectives are verified. Today the CySA map
-  uses V4 domains with CS0-003 objective wording, and the UI says so.
+- Remap CySA+ to CompTIA’s published CS0-004 Version 2.0 blueprint and add coverage where needed. The current map uses V4 domains and CS0-003 objective wording. Preserve or migrate saved question IDs.
 
 ---
 
@@ -223,7 +222,7 @@ existing IDs stable** (saved answers reference them).
 npm install                                   # first time only
 npm run dev                                   # dev server, http://localhost:5173
 npx tsc --noEmit -p .                         # type check – must be clean
-npx vitest run                                # full suite – 799 tests, ~32 min on Windows (every lab × 200 seeds × 4 modes)
+npx vitest run                                # full suite – 803 tests, ~32 min on Windows (every lab × 200 seeds × 4 modes)
 npx vitest run tests/labs.test.ts -t "NET-02" # only some labs
 npx vitest run tests/quiz.test.ts             # question bank (fast)
 npx vite build                                # produces dist/index.html
@@ -232,7 +231,7 @@ npx vite build                                # produces dist/index.html
 Test suites:
 - `labs.test.ts` – for every lab: the start state fails, generation is deterministic, 200 seeds × 4 modes are
   solvable, and wrong answers are rejected.
-- `core.test.ts` – timer, mastery, persistence, backup.
+- `core.test.ts` – timer, mastery, persistence, backup. `backup.test.ts` covers validation, atomic rollback, queued restores and immediate mock result persistence.
 - `objectives.test.ts` – cert map and exams.
 - `quiz.test.ts` – question-bank integrity and engine.
 - `sync.test.ts` – cloud sync.

@@ -140,6 +140,7 @@ function Practice({ cert, initialDomain, initialObjective }: { cert: CertId; ini
 
 // ---------------------------------------------------------------- mock
 function Mock({ cert }: { cert: CertId }) {
+  const [saving, setSaving] = useState(false);
   const data = useData();
   const [now, setNow] = useState(Date.now());
   const [idx, setIdx] = useState(0);
@@ -154,6 +155,7 @@ function Mock({ cert }: { cert: CertId }) {
   const past = mocks.filter((m) => m.status === 'completed' || m.status === 'expired');
   const plan = mockPlan(cert, cfg.count);
   const map = certMap(cert);
+  if (saving) return <div className="card small" role="status">Saving mock result…</div>;
   if (!cur) {
     return (
       <div className="card col" style={{ gap: 10 }}>
@@ -198,7 +200,11 @@ function Mock({ cert }: { cert: CertId }) {
         <button className="btn sm" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>← Previous</button>
         <button className="btn sm" disabled={idx >= cur.qids.length - 1} onClick={() => setIdx(idx + 1)}>Next →</button>
         <span className="grow" />
-        <button className="btn sm primary" onClick={async () => { if (await ask(done < cur.qids.length ? `Finish now? ${cur.qids.length - done} question(s) unanswered count as wrong.` : 'Finish and grade the mock exam?')) finishMock(cur.id); }}>Finish and grade</button>
+        <button className="btn sm primary" onClick={async () => {
+          if (!await ask(done < cur.qids.length ? `Finish now? ${cur.qids.length - done} question(s) unanswered count as wrong.` : 'Finish and grade the mock exam?')) return;
+          setSaving(true);
+          try { await finishMock(cur.id); } finally { setSaving(false); }
+        }}>Finish and grade</button>
         <button className="btn sm danger" onClick={async () => { if (await ask('Abandon this mock? It will not be graded.')) abandonMock(cur.id); }}>Abandon</button>
       </div>
     </div>
