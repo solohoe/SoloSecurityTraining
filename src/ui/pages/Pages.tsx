@@ -189,7 +189,7 @@ export function CertTracker() {
       <h1>Certification tracker</h1>
       <div className="card small">
         Practical lab coverage and theoretical preparation are tracked separately. Percentages show <b>how much of the mapped lab work you have done</b> – they are not a prediction or guarantee of passing any exam.
-        Each certification is broken down into its exam domains and objectives. An objective with no lab is shown as a <b>gap</b> (theory and flashcards only): the simulator does not cover it, for example wireless or cloud.
+        Each certification is broken down into its exam domains and objectives. An objective with no lab is shown as a <b>gap</b> (theory and flashcards only).
       </div>
       {CERTS.map((c) => {
         const labs = CATALOG.filter((l) => l.certs.includes(c.id));
@@ -305,7 +305,7 @@ export function CommandLibrary() {
   const list = COMMANDS.filter((c) => (!plat || c.platform === plat) && (!q || `${c.cmd} ${c.purpose} ${c.syntax}`.toLowerCase().includes(q.toLowerCase())));
   return (
     <div className="col" style={{ gap: 12, maxWidth: 1100 }}>
-      <h1>Command library</h1>
+      <div className="row"><h1 className="grow">Command library</h1><a className="btn" href="#command-practice">Timed command practice</a></div>
       <div className="row">
         <input className="grow" placeholder="Search commands…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select value={plat} onChange={(e) => setPlat(e.target.value)}><option value="">All platforms</option>{[...new Set(COMMANDS.map((c) => c.platform))].map((p) => <option key={p}>{p}</option>)}</select>
@@ -327,7 +327,6 @@ export function CommandLibrary() {
           </div>
         </details>
       ))}
-      <Planned phase={2} title="Command practice mode">Timed terminal tasks validated by outcome (e.g. "give eth0 the third usable address in 10.20.30.64/27").</Planned>
     </div>
   );
 }
@@ -335,12 +334,12 @@ export function CommandLibrary() {
 // ---------------------------------------------------------------- Flashcards
 const BOX_DAYS = [0, 1, 3, 7, 14, 30];
 
-export function Flashcards() {
+export function Flashcards({ initialTopic }: { initialTopic?: string }) {
   const data = useData();
   const now = Date.now();
   const all = [...BUILTIN_CARDS, ...data.customCards];
   const topics = [...new Set(all.map((c) => c.topic))];
-  const [topic, setTopic] = useState('');
+  const [topic, setTopic] = useState(() => topics.find((name) => encodeURIComponent(name) === initialTopic) ?? '');
   const [mode, setMode] = useState<'due' | 'missed' | 'all'>('due');
   const [flip, setFlip] = useState(false);
   const [idx, setIdx] = useState(0);
@@ -561,7 +560,7 @@ export function Settings() {
   );
 }
 
-// ---------------------------------------------------------------- Planned sections
+// ---------------------------------------------------------------- Practical exams
 export function PracticalExams() {
   const data = useData();
   const [now, setNow] = useState(Date.now());
@@ -633,20 +632,22 @@ export function PracticalExams() {
 export function CyberSandbox() {
   return (
     <div className="col" style={{ gap: 12, maxWidth: 900 }}>
-      <h1>Cybersecurity sandbox</h1>
-      <Planned phase={6} title="SOC investigation simulator">Fictional incidents with alerts, Windows/Linux/firewall logs, network records and endpoint alerts; search and filtering; timeline building; containment decisions evaluated against scenario evidence.</Planned>
-      <Planned phase={4} title="Security hardening and firewall sandbox">Firewall policy, segmentation and hardening exercises on simulated hosts, validated by state.</Planned>
-      <div className="small muted">Until then, the <a href="#sandbox">Network Sandbox</a> is fully functional for network-layer practice.</div>
-    </div>
-  );
-}
-
-export function Portfolio() {
-  return (
-    <div className="col" style={{ gap: 12, maxWidth: 900 }}>
-      <h1>Project portfolio</h1>
-      <Planned phase={3} title="Portfolio and skills reports">Project write-ups, diagrams, configs, reports and lessons learned, each labelled as simulated training, real lab experience or self-reported external experience – never as production experience. Exportable skills report.</Planned>
-      <div className="small muted">Meanwhile: your attempt history (Settings → Export performance CSV) and Knowledge Base notes are the raw material for portfolio entries.</div>
+      <h1>Cybersecurity labs</h1>
+      <section className="card col">
+        <h2>SOC investigations</h2>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          {CATALOG.filter((lab) => lab.module === 'SOC' && lab.status === 'functional').map((lab) =>
+            <a key={lab.id} href={`#lab-${lab.id}`} className="badge" title={lab.title}>{lab.id}</a>)}
+        </div>
+      </section>
+      <section className="card col">
+        <h2>Security fundamentals and hardening</h2>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          {CATALOG.filter((lab) => lab.module === 'SEC' && lab.status === 'functional').map((lab) =>
+            <a key={lab.id} href={`#lab-${lab.id}`} className="badge" title={lab.title}>{lab.id}</a>)}
+        </div>
+      </section>
+      <a href="#sandbox">Open Network Sandbox</a>
     </div>
   );
 }

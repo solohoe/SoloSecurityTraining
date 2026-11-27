@@ -4,7 +4,7 @@ A personal, hands-on cybersecurity and networking training platform: a 152-lab c
 state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
 timers, attempt history, mastery tracking and spaced review.
 
-> **Status: Phase 14 complete (0.19.0).** The academy has 152 functional labs, 14 practical exams and 300 practice questions. Phase 15 is next.
+> **Status: Phase 15 complete (0.20.0).** The academy has 152 functional labs, 14 practical exams and 300 practice questions, plus a study guide, readiness dashboard, command drills and portfolio.
 >
 > **Phase 7 milestone:** Networking (NET-001 – NET-020,
 > ADV-001 – ADV-015), Linux administration (LNX-001 – LNX-015), Windows / Active Directory (WIN-001 – WIN-015),
@@ -36,6 +36,7 @@ timers, attempt history, mastery tracking and spaced review.
 > Security+, CySA+, GICSP and GRID, every option explained), practice by domain/objective with missed-question review,
 > timed mock exams weighted by domain, and readiness per objective (questions + labs) in the Certification Tracker.
 > **Phase 14 (0.19.0):** NET-024 wireless, NET-025 vendor-neutral cloud networking and NET-026 physical installation close Network+ objectives 2.3, 1.3 and 2.4. All three are eligible for Network+ practical exams.
+> **Phase 15 (0.20.0):** The Study Guide combines labs, questions and flashcards in weekly plans sized to your schedule. It includes a readiness dashboard. Command Library links to timed state-based drills, and Project Portfolio exports training evidence as Markdown.
 >
 > **Ethics note:** the ethical-hacking labs are authorized assessments against isolated, in-scope training
 > hosts. The tools are defensive/assessment-oriented (discovery, scanning, finding, scoring, remediation,
@@ -47,7 +48,7 @@ timers, attempt history, mastery tracking and spaced review.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 785 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
+npm test           # 793 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -118,7 +119,13 @@ Progress is stored in IndexedDB **in the browser where you use it**. It does not
 iPad. Use **Settings → Export JSON backup / Restore** to move data. CSV (attempts) and Markdown (notes)
 exports are also in Settings. Account-based sync is planned (needs a backend).
 
+## Study guide and skills report
+
+Open **Study Guide** to choose a certification. Weekly estimates use the hours in Settings and keep individual activities together. Use **Ready to book?** to compare academy evidence across questions, mocks, practical exams and labs. Open **Command Library → Timed command practice** for a two-minute drill, or **Project Portfolio** to review and export your completed lab evidence.
+
 ## Simulator scope (honest limits)
+
+Study Guide estimates are based on scheduled hours and activity durations. An activity can exceed a small weekly budget. Command drills are temporary simulator sessions. The portfolio uses successful simulator attempts and labels separately recorded external lab work as self-reported.
 
 Certification mapping limits: Network+ and Security+ use the official objective numbering. CySA+ uses the
 CS0-004 domains and weights, but the objectives under them use the CS0-003 wording (V4 objective numbering not

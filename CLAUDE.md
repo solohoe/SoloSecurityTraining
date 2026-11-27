@@ -1,7 +1,7 @@
 # Cyber Training Academy – project guide for Claude Code
 
-Owner: Nisael. IT support professional working toward ICS/OT security. Cert targets: Network+, Security+,
-CySA+, GICSP, GRID. **No Azure content.** Learns best hands-on, and uses the app on desktop and iPad.
+Owner: Nisael. IT support professional working toward ICS/OT security. Cert targets, in order: Network+, Security+,
+GICSP, CySA+, GRID. **No Azure content.** Learns best hands-on, and uses the app on desktop and iPad.
 
 ## What this is
 A hands-on cybersecurity training academy: a single-page React + TypeScript app (Vite) with a simulated
@@ -104,17 +104,16 @@ Build output is one self-contained file: `dist/index.html`.
     (≥3 per objective – tests/quiz.test.ts enforces it, so a new objective needs questions), store actions
     `src/store/quiz.ts`, page `src/ui/pages/QuestionBank.tsx` (#questions). AppData.quiz {answers, mocks}.
   - Phase 14 (0.19.0): NET-024 wireless (2.3), NET-025 vendor-neutral cloud networking (1.3) and NET-026 physical installation (2.4). All three are mapped to PXN-001 and PXC-NETP. Regression tests: `tests/phase14.test.ts`.
-- 152 functional labs (all), 14 practical exams, 300 questions. The full suite contains 785 tests.
+  - Phase 15 (0.20.0): Study Guide, Ready to book? dashboard, three timed command drills, Cybersecurity Labs navigation and a Project Portfolio with Markdown export. Focused tests: `tests/phase15.test.ts`.
+- 152 functional labs (all), 14 practical exams, 300 questions. The full suite contains 793 tests.
 
 ## Remaining
-- Agreed roadmap (owner, 2026-11-26) – build in order:
-  - Phase 15: study-guide wrapper – week-by-week plan per cert (Network+ → Security+ → GICSP → CySA+ → GRID),
-    "ready to book?" dashboard, command practice mode, tidy stale "planned" labels, project portfolio.
+- Phases 1–15 of the agreed roadmap are complete. Future scope is listed in `AGENTS.md` and awaits direction.
 
 ## After every phase (always)
 1. Full tests pass, tsc is clean, `npx vite build` succeeds.
 2. Do a browser check of a couple of the new labs (open dist/index.html, solve a lab, check the console for errors).
-3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (next version: 0.20.0), and
+3. Update `README.md` (status block + simulator scope/limits), `CHANGELOG.md` (new version entry), and
    `IMPLEMENTATION_CHECKLIST.md`, `AGENTS.md` and this file.
 4. Report to the owner:
    - what was completed and what is functional

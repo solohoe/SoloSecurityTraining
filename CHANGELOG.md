@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.0 – Phase 15: Study guide (2026-11-26)
+- **Study Guide:** week-by-week plans for Network+, Security+, GICSP, CySA+ and GRID, sized from Settings. Study items link to mapped labs, objective-filtered questions and domain flashcard decks. Progress comes from saved training activity.
+- **Ready to book?** Each certification shows question-bank readiness, recent graded mocks against their target, the latest aligned practical exam and mapped lab completion. Results describe academy performance.
+- **Command practice:** two-minute simulated terminal drills for subnet addressing, static routing and file permissions. Validation checks resulting state and accepts equivalent commands.
+- **Project Portfolio:** previews completed lab evidence and learner reflections, labels external experience as self-reported and exports a Markdown skills report.
+- Replaced the stale Cybersecurity Sandbox placeholder with links to existing functional SOC and security labs. All 14 practical exams are functional.
+- Eight new regression tests, for 793 automated tests in total.
+
 ## 0.19.0 – Phase 14: Network+ gaps (2026-11-26)
 - **NET-024 (Wireless, 2.3):** use a site survey, choose clear channels, apply WPA3 and SSID-to-VLAN mappings, and verify association, connectivity and guest isolation.
 - **NET-025 (Cloud concepts, 1.3):** configure public HTTPS and private PAT egress, apply a stateless edge ACL and a stateful workload policy, and select service, deployment and connectivity models and an elasticity strategy.

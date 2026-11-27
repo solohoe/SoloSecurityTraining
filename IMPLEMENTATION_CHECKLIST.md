@@ -10,8 +10,13 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [x] Wireless, Cloud Concepts and Physical Installation flashcard decks
 - [x] Nine wrong-approach and valid-alternative tests, plus four generic lab tests per new lab
 
-## Phase 15 (next)
-- [ ] Study plans, readiness dashboard, command practice, stale planned labels and project portfolio
+## Phase 15 (0.20.0)
+- [x] Certification-ordered weekly plans from Settings, with lab, question and flashcard progress
+- [x] Ready to book? dashboard with question readiness, mock targets, aligned practical result and lab coverage
+- [x] Timed, state-validated command drills in the existing simulator
+- [x] Cybersecurity Labs links to working SOC and security labs. Verified that all practical exams are functional.
+- [x] Project Portfolio and Markdown skills report with source labels
+- [x] Phase documentation, standalone build and eight focused regression tests
 
 ## Phase 7
 - [x] ICS-012 anomalous industrial traffic (allowlist baseline, deviations, SIEM index=ot detection, IDS triage with change records)
@@ -122,7 +127,7 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [x] Command library (searchable, all required fields)
 - [ ] AI tutor (optional, server-side key) – built-in hints available
 - [x] SOC simulator (Phase 6)
-- [ ] Project portfolio (Phase 3)
+- [x] Project portfolio (Phase 15)
 - [ ] Account sync (needs backend)
 
 ## Testing requirements (spec §32)

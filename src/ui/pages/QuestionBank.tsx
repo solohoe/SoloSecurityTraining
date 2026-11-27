@@ -14,10 +14,11 @@ import { Bar, fmtDate } from '../components/common';
 
 const fmtLeft = (ms: number) => (ms <= 0 ? '0:00' : `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 
-export function QuestionBank() {
+export function QuestionBank({ initialCert, initialDomain, initialObjective }: { initialCert?: string; initialDomain?: string; initialObjective?: string }) {
   const data = useData();
-  const [cert, setCert] = useState<CertId>('NETP');
-  const [tab, setTab] = useState<'practice' | 'mock' | 'readiness'>('practice');
+  const requestedCert = CERTS.find((item) => item.id === initialCert)?.id ?? 'NETP';
+  const [cert, setCert] = useState<CertId>(requestedCert);
+  const [tab, setTab] = useState<'practice' | 'mock' | 'readiness'>(initialDomain === 'mock' ? 'mock' : 'practice');
   const quiz = data.quiz ?? { answers: [], mocks: [] };
   const count = BANK.filter((q) => q.cert === cert).length;
   const answered = new Set(quiz.answers.map((a) => a.qid).filter((id) => QUESTION_BY_ID[id]?.cert === cert)).size;
@@ -38,7 +39,8 @@ export function QuestionBank() {
           <button key={t} className={`btn sm ${tab === t ? 'primary' : 'ghost'}`} onClick={() => setTab(t)}>{t === 'practice' ? 'Practice' : t === 'mock' ? 'Timed mock exam' : 'Readiness by objective'}</button>
         ))}
       </div>
-      {tab === 'practice' && <Practice key={cert} cert={cert} />}
+      {tab === 'practice' && <Practice key={cert} cert={cert} initialDomain={cert === requestedCert ? initialDomain : undefined}
+        initialObjective={cert === requestedCert ? initialObjective : undefined} />}
       {tab === 'mock' && <Mock key={cert} cert={cert} />}
       {tab === 'readiness' && <Readiness cert={cert} />}
     </div>
@@ -46,11 +48,12 @@ export function QuestionBank() {
 }
 
 // ---------------------------------------------------------------- practice
-function Practice({ cert }: { cert: CertId }) {
+function Practice({ cert, initialDomain, initialObjective }: { cert: CertId; initialDomain?: string; initialObjective?: string }) {
   const data = useData();
   const m = certMap(cert);
-  const [domain, setDomain] = useState('');
-  const [obj, setObj] = useState('');
+  const requestedDomain = m.domains.find((item) => !item.foundation && item.id === initialDomain);
+  const [domain, setDomain] = useState(requestedDomain?.id ?? '');
+  const [obj, setObj] = useState(requestedDomain?.objectives.find((item) => item.id === initialObjective)?.id ?? '');
   const [missed, setMissed] = useState(false);
   const [set, setSet] = useState<Question[] | null>(null);
   const [order, setOrder] = useState<number[][]>([]);
