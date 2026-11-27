@@ -123,41 +123,15 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 | 12 | 0.17.0 | IEC 104/DNP3 captures, ISA/IEC 62443 zones/SL-T, SIS keyswitch + cabinet walk-down, SSH MFA; ICS-017–020 |
 | 13 | 0.18.0 | Question Bank: 300 original MCQs (≥3 per objective), practice, missed review, timed mocks by domain weight, readiness per objective (60% questions + 40% labs) |
 | 14 | 0.19.0 | NET-024 wireless, NET-025 vendor-neutral cloud networking, NET-026 physical installation; Network+ objectives and practical exam pools, 25 flashcards |
+| 15 | 0.20.0 | Schedule-based Study Guide, Ready to book? dashboard, timed command drills and Project Portfolio with Markdown skills report |
 
-**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 300 questions and **785 automated tests**.
+**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 300 questions and **793 automated tests**.
 
 ---
 
 ## 4. Remaining phases and implementation checklist
 
-The owner agreed this roadmap on 2026-11-26. Build the phases **in order**. The next version is **0.20.0**.
-
-### Phase 15 – Study-guide wrapper (next)
-- [ ] Week-by-week study plan per cert, in the order Network+ → Security+ → GICSP → CySA+ → GRID. The plan
-      combines labs, question-bank objectives and flashcard decks, uses the owner's weekly schedule from
-      Settings, and tracks progress.
-- [ ] A "Ready to book?" dashboard per cert, combining:
-      - question-bank readiness (`certReadiness` in `src/core/quiz.ts`)
-      - recent mock scores against the target
-      - the PXC-<CERT> practical exam result
-      - lab coverage
-
-      Present it as a study aid, never as a pass prediction.
-- [ ] **Command practice mode**: timed terminal tasks validated by outcome (e.g. "give eth0 the third usable
-      address in 10.20.30.64/27"). This is currently a `<Planned>` panel in `src/ui/pages/Pages.tsx`
-      (Command Library page).
-- [ ] Tidy stale "planned" labels:
-      - The "Cybersecurity Sandbox" nav item (`tag: 'planned'` in `src/ui/App.tsx`) and its page
-        `CyberSandbox` show "SOC investigation simulator" (phase 6) and "Security hardening sandbox" (phase 4)
-        as planned, but SOC/SEC labs now exist. Either build the sandbox or relabel the page to point at the
-        relevant labs.
-      - `EXAMS.filter(status === 'planned')`: check whether any are left.
-      - README status block: its first paragraph still says "Phase 7 complete … 137 labs … nine practical
-        exams", and the architecture section says "137-lab" and "~400 KB".
-- [ ] **Project portfolio** (`Portfolio` page, currently `<Planned>`): project write-ups built from completed
-      labs and attempts, each labelled as simulated training, real lab experience or self-reported, never as
-      production experience. It should have an exportable skills report.
-- [ ] Docs + verification (§7).
+The agreed roadmap from 2026-11-26 is complete through Phase 15.
 
 ### Longer-term / not scheduled (keep labelled "planned")
 - AI tutor (would need a server-side key); built-in hints exist instead.
@@ -237,7 +211,7 @@ as `CERT-OBJ-n` in file order, so **append new questions at the end of an object
 existing IDs stable** (saved answers reference them).
 
 ### 5.5 Git
-- Work on a feature branch and commit with descriptive messages (`Phase 15 (0.20.0): …`). Don't commit secrets.
+- Work on a feature branch and commit with descriptive messages (`Phase <number> (<version>): …`). Don't commit secrets.
 - Commit the rebuilt `dist/index.html` together with source changes.
 
 ---
@@ -248,7 +222,7 @@ existing IDs stable** (saved answers reference them).
 npm install                                   # first time only
 npm run dev                                   # dev server, http://localhost:5173
 npx tsc --noEmit -p .                         # type check – must be clean
-npx vitest run                                # full suite – 785 tests, ~32 min on Windows (every lab × 200 seeds × 4 modes)
+npx vitest run                                # full suite – 793 tests, ~32 min on Windows (every lab × 200 seeds × 4 modes)
 npx vitest run tests/labs.test.ts -t "NET-02" # only some labs
 npx vitest run tests/quiz.test.ts             # question bank (fast)
 npx vite build                                # produces dist/index.html
@@ -263,7 +237,7 @@ Test suites:
 - `sync.test.ts` – cloud sync.
 - Engine/domain suites: `engine`, `linux`, `windows`, `security`, `eth`, `ics`, `ics7`, `soc`, `l2sec`,
   `ipv6x`.
-- Per-phase wrong-approach suites: `phase2*`, `phase9`, `phase11`, `phase12`, `phase14`.
+- Per-phase wrong-approach suites: `phase2*`, `phase9`, `phase11`, `phase12`, `phase14`, `phase15`.
 
 The full suite is slow. Run targeted suites while developing, and run the full suite once per phase (in the
 background is fine).
@@ -274,8 +248,7 @@ background is fine).
 1. The full test suite passes, `tsc` is clean, and `npx vite build` succeeds.
 2. Browser check: open `dist/index.html` (e.g. with Playwright/Chromium), solve a couple of the new labs in the
    UI, and confirm there are **no console errors**.
-3. Update `README.md` (status block + "Simulator scope (honest limits)"), `CHANGELOG.md` (new version entry,
-   next is **0.20.0**), `IMPLEMENTATION_CHECKLIST.md`, and the Status/Remaining sections of **both**
+3. Update `README.md` (status block + "Simulator scope (honest limits)"), `CHANGELOG.md` (new version entry), `IMPLEMENTATION_CHECKLIST.md`, and the Status/Remaining sections of **both**
    `CLAUDE.md` and this `AGENTS.md`, including the test count.
 4. Report to the owner:
    - what was completed and what is functional
@@ -301,6 +274,10 @@ background is fine).
   - question-bank readiness
   - next lab for the weakest domain
   - exam version editing
+- Study Guide (`#study`): weekly plans sized from Settings. Progress uses successful lab attempts, distinct questions and reviewed cards. Its readiness dashboard includes scored mocks and the aligned practical exam.
+- Command practice (`#command-practice`): two-minute drills in the existing terminal, graded on simulated state.
+- Project Portfolio (`#portfolio`): lab evidence, self-reported external experience and Markdown skills report.
+- Cybersecurity Labs (`#cyber`): links to functional SOC and security labs.
 - Network Sandbox (templates, snapshots, fault injection), Daily Training, Learning Paths, and a Review Queue
   (spaced review).
 - Flashcards (built-in + custom, Leitner), Command Library, Mistake Journal, Knowledge Base, and Performance
@@ -309,9 +286,8 @@ background is fine).
   delete-all with typed confirmation.
 
 ## 9. Known issues and limitations
-- **Stale docs/labels to fix in Phase 15:**
-  - The "Cybersecurity Sandbox" nav item and page are still labelled planned, although the SOC/SEC labs exist.
-  - `package.json` version is still `0.1.0`; app versions are tracked in `CHANGELOG.md`.
+- App release versions are tracked in `CHANGELOG.md`. `package.json` retains the original private package version.
+- Command drills reset when leaving the page. Weekly plans use duration estimates, and external portfolio work is self-reported.
 - Simulation simplifications are documented in README "Simulator scope (honest limits)". The main ones:
   - OSPF/STP/IKE converge instantly; there is no ECMP; there is no TLS on the wire.
   - IPv6 has no NAT/DAD/RA Guard, and ufw is IPv4 only.
@@ -333,4 +309,4 @@ background is fine).
 
 ## 10. Exactly where to resume
 
-**Start Phase 15 (study-guide wrapper), version 0.20.0.** Phases 1–14 are complete. See §4 for the ordered roadmap. The current Network+ practical coverage includes NET-024, NET-025 and NET-026, with regression checks in tests/phase14.test.ts.
+**Phase 15 (study guide), version 0.20.0, completes the agreed roadmap.** No next phase is scheduled. See §4 for future ideas and the README for entry points. The focused Phase 15 tests are in `tests/phase15.test.ts`.

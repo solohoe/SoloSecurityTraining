@@ -5,20 +5,24 @@ import { Dashboard, Analytics } from './pages/Dashboard';
 import { Checklist, Library, LearningPaths } from './pages/Curriculum';
 import { LabPage } from './pages/LabPage';
 import { NetworkSandbox } from './pages/Sandbox';
-import { CertTracker, CommandLibrary, CyberSandbox, DailyTraining, Flashcards, KnowledgeBase, MistakeJournal, Portfolio, PracticalExams, ReviewQueue, Settings } from './pages/Pages';
+import { CertTracker, CommandLibrary, CyberSandbox, DailyTraining, Flashcards, KnowledgeBase, MistakeJournal, PracticalExams, ReviewQueue, Settings } from './pages/Pages';
 import { QuestionBank } from './pages/QuestionBank';
+import { StudyGuide } from './pages/StudyGuide';
+import { CommandPractice } from './pages/CommandPractice';
+import { Portfolio } from './pages/Portfolio';
 import { ToastHost } from './components/common';
 import { DialogHost } from './components/dialogs';
 import { onSync, syncState } from '../store/cloud';
 
 const NAV: { id: string; label: string; ico: string; tag?: string }[] = [
   { id: 'dashboard', label: 'Dashboard', ico: '◧' },
+  { id: 'study', label: 'Study Guide', ico: '▤' },
   { id: 'daily', label: 'Daily Training', ico: '☀' },
   { id: 'paths', label: 'Learning Paths', ico: '⤳' },
   { id: 'library', label: 'Lab Library', ico: '▤' },
   { id: 'checklist', label: 'Master Lab Checklist', ico: '☑' },
   { id: 'sandbox', label: 'Network Sandbox', ico: '⌬' },
-  { id: 'cyber', label: 'Cybersecurity Sandbox', ico: '⛨', tag: 'planned' },
+  { id: 'cyber', label: 'Cybersecurity Labs', ico: '⛨' },
   { id: 'exams', label: 'Practical Exams', ico: '⏱' },
   { id: 'questions', label: 'Question Bank', ico: '?' },
   { id: 'review', label: 'Review Queue', ico: '↻' },
@@ -27,7 +31,7 @@ const NAV: { id: string; label: string; ico: string; tag?: string }[] = [
   { id: 'flashcards', label: 'Flashcards', ico: '❏' },
   { id: 'mistakes', label: 'Mistake Journal', ico: '✎' },
   { id: 'kb', label: 'Knowledge Base', ico: '📓' },
-  { id: 'portfolio', label: 'Project Portfolio', ico: '🗂', tag: 'planned' },
+  { id: 'portfolio', label: 'Project Portfolio', ico: '🗂' },
   { id: 'analytics', label: 'Performance Analytics', ico: '📈' },
   { id: 'app-settings', label: 'Settings', ico: '⚙' },
 ];
@@ -60,11 +64,12 @@ export function App() {
     document.documentElement.dataset.theme = data.settings.theme;
   }, [data.settings.theme]);
   const isWork = parts[0] === 'lab' && parts[2] === 'work';
-  const current = parts[0] === 'lab' ? 'library' : parts[0];
-  const title = parts[0] === 'lab' ? parts[1] : NAV.find((n) => n.id === parts[0])?.label ?? '';
+  const current = parts[0] === 'lab' ? 'library' : parts[0] === 'command-practice' ? 'commands' : parts[0];
+  const title = parts[0] === 'lab' ? parts[1] : NAV.find((n) => n.id === current)?.label ?? '';
 
   let page;
   switch (parts[0]) {
+    case 'study': page = <StudyGuide />; break;
     case 'daily': page = <DailyTraining />; break;
     case 'paths': page = <LearningPaths />; break;
     case 'library': page = <Library />; break;
@@ -72,11 +77,12 @@ export function App() {
     case 'sandbox': page = <NetworkSandbox />; break;
     case 'cyber': page = <CyberSandbox />; break;
     case 'exams': page = <PracticalExams />; break;
-    case 'questions': page = <QuestionBank />; break;
+    case 'questions': page = <QuestionBank key={route} initialCert={parts[1]} initialDomain={parts[2]} initialObjective={parts[3]} />; break;
     case 'review': page = <ReviewQueue />; break;
     case 'certs': page = <CertTracker />; break;
     case 'commands': page = <CommandLibrary />; break;
-    case 'flashcards': page = <Flashcards />; break;
+    case 'command-practice': page = <CommandPractice />; break;
+    case 'flashcards': page = <Flashcards key={route} initialTopic={parts[1]} />; break;
     case 'mistakes': page = <MistakeJournal />; break;
     case 'kb': page = <KnowledgeBase />; break;
     case 'portfolio': page = <Portfolio />; break;
