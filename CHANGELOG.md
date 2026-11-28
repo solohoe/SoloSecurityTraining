@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.7 – Network+ key terms
+- Adds 194 vocabulary entries and a memory note for each of the 25 objective lessons.
+- Makes terminology the first thing shown and keeps the longer explanations and practice available on demand.
+
 ## 0.23.6 – Reading-first Network+ guide
 - Opens directly to the reading with a lesson picker and next/previous links.
 - Groups recall, spaced review and lab activities under Optional practice.

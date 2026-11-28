@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gradeLessonRecall, lessonRecallKey } from '../../core/lessonRecall';
 import { certMap } from '../../data/objectives';
 import { NETWORK_PLUS_OUTLINE, networkExercises, networkLessons } from '../../data/networkCourse';
+import { networkTerms } from '../../data/networkTerms';
 import { studyTopics } from '../../data/studyTopics';
 import { CATALOG } from '../../labs/catalog';
 import { flush, getData, update, useData } from '../../store/store';
@@ -50,6 +51,7 @@ function LessonBody({ objectiveId, dueCount }: { objectiveId?: string; dueCount:
   const objective = objectives[index];
   const domain = domains.find((item) => item.objectives.includes(objective))!;
   const lesson = networkLessons.get(objective.id)!;
+  const vocabulary = networkTerms.get(objective.id)!;
 
   useLayoutEffect(() => {
     if (objectiveId) heading.current?.focus();
@@ -76,12 +78,24 @@ function LessonBody({ objectiveId, dueCount }: { objectiveId?: string; dueCount:
         </header>
 
         <div className="net-lesson-body">
-          {lesson.sections.map((section) => (
-            <section className="net-reading" key={section.title}>
-              <h3>{section.title}</h3>
-              <p>{section.text}</p>
-            </section>
-          ))}
+          <section className="net-vocabulary">
+            <h3>Key terms</h3>
+            <dl>
+              {vocabulary.terms.map(({ term, definition }) => (
+                <div key={term}><dt>{term}</dt><dd>{definition}</dd></div>
+              ))}
+            </dl>
+            <p className="net-reminder"><strong>Remember</strong> {vocabulary.reminder}</p>
+          </section>
+          <details className="net-reading net-background">
+            <summary>Read the full explanation</summary>
+            {lesson.sections.map((section) => (
+              <section key={section.title}>
+                <h3>{section.title}</h3>
+                <p>{section.text}</p>
+              </section>
+            ))}
+          </details>
         </div>
 
         <footer className="net-lesson-footer">

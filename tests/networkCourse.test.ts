@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NETWORK_PLUS_OUTLINE, networkExercises, networkLessons } from '../src/data/networkCourse';
+import { networkTerms } from '../src/data/networkTerms';
 import { certMap } from '../src/data/objectives';
 import { BANK } from '../src/data/questions';
 import { CATALOG } from '../src/labs/catalog';
@@ -10,6 +11,13 @@ describe('Network+ N10-009 course', () => {
   it('teaches all 25 objectives in blueprint order with a knowledge check', () => {
     const ids = domains.flatMap(({ objectives }) => objectives.map(({ id }) => id));
     expect([...networkLessons.keys()]).toEqual(ids);
+    expect([...networkTerms.keys()]).toEqual(ids);
+    for (const { terms, reminder } of networkTerms.values()) {
+      expect(terms.length).toBeGreaterThanOrEqual(5);
+      expect(new Set(terms.map(({ term }) => term)).size).toBe(terms.length);
+      expect(terms.every(({ term, definition }) => term.trim() && definition.trim())).toBe(true);
+      expect(reminder.trim().length).toBeGreaterThan(20);
+    }
     expect(ids).toHaveLength(25);
     expect(domains.reduce((total, domain) => total + (domain.weight ?? 0), 0)).toBe(100);
     expect(new URL(NETWORK_PLUS_OUTLINE).protocol).toBe('https:');

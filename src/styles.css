@@ -198,6 +198,19 @@ table.t tr:hover td { background: var(--panel2); }
 .net-reading { max-width: 68ch; min-width: 0; }
 .net-reading h3, .net-recall h3 { font-size: 16px; margin-bottom: 5px; }
 .net-reading summary { cursor: pointer; }
+.net-vocabulary { width: 100%; min-width: 0; }
+.net-vocabulary h3 { font-size: 16px; }
+.net-vocabulary dl { margin: 8px 0 14px; border-top: 1px solid var(--border); }
+.net-vocabulary dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.net-vocabulary dt { font-weight: 650; overflow-wrap: anywhere; }
+.net-vocabulary dd { margin: 0; }
+.net-reminder { padding: 10px 12px; background: var(--bg2); border-inline-start: 3px solid var(--accent); }
+.net-reminder strong { margin-inline-end: 5px; }
+.net-background > summary { font-weight: 600; }
+.net-background section { margin-top: 14px; }
+@media (max-width: 490px) {
+  .net-vocabulary dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
 .net-lesson-footer { border-top: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; }
 .net-recall { display: grid; justify-items: start; gap: 12px; width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: clamp(14px, 3vw, 22px); }
 .net-recall .net-prompt { font-size: 18px; line-height: 1.45; font-weight: 650; }
