@@ -17,8 +17,30 @@ const DECKS: Record<CertId, Record<string, string[]>> = {
   GRID: { R1: ['Asset Inventory'], R2: ['DNP3 & IEC 104'], R3: ['OT Anomaly Detection', 'ICS Threat Intel'], R4: ['OT Incident Response', 'OT Defense'], R5: ['OT IR Planning'] },
 };
 
+const EXTRA_CERT_DECKS: Record<CertId, string[]> = {
+  NETP: [
+    'Networking', 'Ports', 'Layer 1', 'IPv6', 'IPv6 Services', 'IPv6 Security',
+    'IPv6 Troubleshooting', 'STP', 'EtherChannel', 'OSPF', 'OSPFv3', 'HSRP', 'NAT',
+    'Network Operations', 'Segmentation', 'ACLs', 'VPN', 'Traffic Analysis', 'Design',
+  ],
+  SECP: [
+    'Security Controls', 'Threats & Mitigations', 'Security Architecture', 'Security Operations',
+    'Governance', 'PKI', 'Hashing', 'Identity', 'MFA', 'Hardening', 'Backups', 'Third Parties',
+    'Assessment', 'Incident Response', 'Phishing', 'Logs', 'Segmentation', 'IDS',
+  ],
+  GICSP: [
+    'ICS Components', 'SCADA', 'Polling', 'OPC UA', 'ICS Firewall', 'IDMZ', 'IEC 62443',
+    'Asset Inventory', 'OT Incident Response', 'OT IR Planning', 'OT Defense',
+  ],
+  CYSA: [
+    'SOC Analysis', 'Traffic Analysis', 'Timeline', 'IOC', 'ATT&CK', 'Email Headers',
+    'Event IDs', 'CVSS', 'Vuln Scanning', 'Remediation', 'Validation', 'SOC',
+  ],
+  GRID: ['Modbus', 'OPC UA', 'OT Remote Access', 'ICS Firewall', 'SIS & Safety', 'Timeline'],
+};
+
 export function certificationDecks(cert: CertId) {
-  return new Set(Object.values(DECKS[cert]).flat());
+  return new Set([...Object.values(DECKS[cert]).flat(), ...EXTRA_CERT_DECKS[cert]]);
 }
 
 export interface StudyItem {

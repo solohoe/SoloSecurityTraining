@@ -356,7 +356,8 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
   const query = search.trim().toLowerCase();
   const terms = deck.filter((card) => !query || `${card.front} ${card.back}`.toLowerCase().includes(query));
   const pool = deck.filter((c) => mode === 'all' || (mode === 'due' ? (data.flash[c.id]?.due ?? 0) <= now : (data.flash[c.id]?.wrong ?? 0) > 0 && (data.flash[c.id]?.box ?? 0) <= 1));
-  const card = pool[idx % Math.max(1, pool.length)];
+  const position = idx % Math.max(1, pool.length);
+  const card = pool[position];
   const grade = (ok: boolean) => {
     if (!card) return;
     const p = data.flash[card.id] ?? { box: 0, due: 0, correct: 0, wrong: 0 };
@@ -364,7 +365,8 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
     const k = dayKey(now);
     update((d) => ({ ...d, flash: { ...d.flash, [card.id]: { box, due: now + BOX_DAYS[box] * DAY, correct: p.correct + (ok ? 1 : 0), wrong: p.wrong + (ok ? 0 : 1), lastAt: now } }, activity: { ...d.activity, [k]: (d.activity[k] ?? 0) + 0.5 } }));
     setFlip(false);
-    if (mode === 'all') setIdx((i) => i + 1);
+    const staysInPool = mode === 'all' || !ok || (mode === 'missed' && box <= 1);
+    setIdx(position + (staysInPool ? 1 : 0));
   };
   const seen = Object.values(data.flash);
   return (
@@ -402,7 +404,7 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
           <div className="flash" onClick={() => setFlip(!flip)}>{flip ? <div><div className="tiny muted">{card.front}</div><div style={{ marginTop: 8 }}>{card.back}</div></div> : card.front}</div>
           <div className="row" style={{ justifyContent: 'center' }}>
             {!flip ? <button className="btn" onClick={() => setFlip(true)}>Show answer</button> : <><button className="btn danger" onClick={() => grade(false)}>Missed it</button><button className="btn primary" onClick={() => grade(true)}>Got it</button></>}
-            {mode === 'all' && <button className="btn ghost" onClick={() => { setIdx(idx + 1); setFlip(false); }}>Skip →</button>}
+            {mode === 'all' && <button className="btn ghost" onClick={() => { setIdx(position + 1); setFlip(false); }}>Skip →</button>}
           </div>
         </div>
       ) : <div className="card small muted">No cards in this set. {mode === 'due' ? 'Nothing due – try All cards or browse Terms & Definitions.' : ''}</div>}

@@ -315,4 +315,4 @@ background is fine).
 
 ## 10. Exactly where to resume
 
-**Phase 18 (flashcard study), version 0.23.0, is complete.** The first Projects workflow is available at `#projects`. Project-specific checks live in `tests/projects.test.ts`. See §4 for future ideas.
+**Phase 18 (flashcard study), version 0.23.1, is complete.** This update expands all five certification decks and advances practice after a missed card. The first Projects workflow is available at `#projects`. Project-specific checks live in `tests/projects.test.ts`. See §4 for future ideas.

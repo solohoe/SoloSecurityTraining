@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.1 – Flashcard coverage and practice
+- Adds 88 cards and brings existing topic decks into the five certification filters. Existing card IDs and progress are preserved.
+- Advances practice after a missed card when another card is available. Missed cards remain eligible for review.
+
 ## 0.23.0 – Phase 18: Flashcard study (2026-11-28)
 - Adds certification and topic filters, searchable side-by-side terms and definitions, and direct Study Guide links.
 - Keeps recall practice, review progress and custom cards in the same Flashcards page.

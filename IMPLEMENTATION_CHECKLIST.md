@@ -2,7 +2,7 @@
 
 Legend: [x] done & tested · [~] partial · [ ] planned
 
-## Phase 18 (0.23.0)
+## Phase 18 (0.23.1)
 - [x] Certification and topic filters backed by the Study Guide decks
 - [x] Searchable Terms & Definitions and separate recall practice
 
