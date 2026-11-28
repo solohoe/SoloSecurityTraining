@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.2 – Certification Study Guide lessons
+- Opens the Study Guide in Lessons and keeps the schedule and readiness evidence in a separate view.
+- Adds 24 offline lessons with explanations for 100 mapped objectives across five certifications, plus worked examples, knowledge checks and links to practice.
+
 ## 0.23.1 – Flashcard coverage and practice
 - Adds 88 cards and brings existing topic decks into the five certification filters. Existing card IDs and progress are preserved.
 - Advances practice after a missed card when another card is available. Missed cards remain eligible for review.

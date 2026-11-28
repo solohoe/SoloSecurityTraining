@@ -50,7 +50,7 @@ Use Node.js 24 LTS for local development.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 808 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
+npm test           # 810 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -145,7 +145,7 @@ Projects are multi-step assignments with an open investigation order and a deliv
 
 ## Study guide and skills report
 
-Open **Study Guide** to choose a certification. Weekly estimates use the hours in Settings and keep individual activities together. Use **Ready to book?** to compare academy evidence across questions, mocks, practical exams and labs. Open **Command Library → Timed command practice** for a two-minute drill, or **Project Portfolio** to review and export your completed lab evidence.
+Open **Study Guide**, choose a certification, and start in **Lessons**. Read the objective explanations, work through the example, then reveal the answer to the knowledge check and practise with the linked questions or labs. All 24 lessons and 100 objective explanations work offline. Open **Weekly plan & readiness** for the schedule and readiness evidence. Weekly estimates use the hours in Settings and keep individual activities together. Use **Ready to book?** to compare academy evidence across questions, mocks, practical exams and labs. Open **Command Library → Timed command practice** for a two-minute drill, or **Project Portfolio** to review and export your completed lab evidence.
 
 ## Simulator scope (honest limits)
 

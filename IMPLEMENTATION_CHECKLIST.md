@@ -2,6 +2,11 @@
 
 Legend: [x] done & tested · [~] partial · [ ] planned
 
+## Study Guide lessons (0.23.2)
+- [x] 24 lessons with 100 mapped objective explanations, worked examples, and self-checks
+- [x] Objective questions, mapped labs, and certification flashcard links
+- [x] Weekly plan and readiness remain available in a separate view
+
 ## Phase 18 (0.23.1)
 - [x] Certification and topic filters backed by the Study Guide decks
 - [x] Searchable Terms & Definitions and separate recall practice

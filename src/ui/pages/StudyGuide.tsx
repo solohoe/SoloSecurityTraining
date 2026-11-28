@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
 import { STUDY_ORDER, studyPlan, studyReadiness } from '../../core/study';
-import { CERTS } from '../../labs/catalog';
+import { certMap, domainLabs } from '../../data/objectives';
+import { lessonExplanations, lessonScenarios } from '../../data/studyLessons';
+import { CATALOG, CERTS } from '../../labs/catalog';
 import type { CertId } from '../../labs/types';
 import { useData } from '../../store/store';
 import { Bar, fmtDate } from '../components/common';
 
 export function StudyGuide() {
   const [cert, setCert] = useState<CertId>(STUDY_ORDER[0]);
+  const [view, setView] = useState<'lessons' | 'plan'>('lessons');
   const data = useData();
   const plan = useMemo(() => studyPlan(cert, data), [cert, data]);
   const status = useMemo(() => studyReadiness(cert, data, Date.now()), [cert, data]);
@@ -14,13 +17,21 @@ export function StudyGuide() {
   const name = CERTS.find((item) => item.id === cert)!.name;
   return (
     <div className="col" style={{ gap: 12, maxWidth: 1100 }}>
-      <div className="row"><h1 className="grow">Study guide</h1><a className="btn" href="#review-coach">Network+ Review Coach</a></div>
+      <h1>Study guide</h1>
       <div className="row" style={{ flexWrap: 'wrap' }}>
         {STUDY_ORDER.map((id) => (
           <button key={id} className={`btn ${id === cert ? 'primary' : ''}`} aria-pressed={id === cert}
             onClick={() => setCert(id)}>{CERTS.find((item) => item.id === id)!.name}</button>
         ))}
       </div>
+      <div className="row study-actions" aria-label="Study guide views">
+        <button className={view === 'lessons' ? 'btn primary' : 'btn'} aria-pressed={view === 'lessons'}
+          onClick={() => setView('lessons')}>Lessons</button>
+        <button className={view === 'plan' ? 'btn primary' : 'btn'} aria-pressed={view === 'plan'}
+          onClick={() => setView('plan')}>Weekly plan &amp; readiness</button>
+        {cert === 'NETP' && <a className="btn" href="#review-coach">Network+ Review Coach</a>}
+      </div>
+      {view === 'lessons' ? <CertificationLessons key={cert} cert={cert} name={name} /> : <>
       <section className="card col">
         <h2>Ready to book?</h2>
         <p className="small muted">Use this academy evidence to plan your next review. It cannot predict a certification result.</p>
@@ -66,6 +77,75 @@ export function StudyGuide() {
         ))}
         <div className="tiny muted">Progress uses successful lab attempts, three distinct questions answered per objective and one review of each card in a deck.</div>
       </section>
+      </>}
     </div>
+  );
+}
+
+function CertificationLessons({ cert, name }: { cert: CertId; name: string }) {
+  const map = certMap(cert);
+  const domains = map.domains.filter((domain) => !domain.foundation);
+  const [domainIndex, setDomainIndex] = useState(0);
+  const domain = domains[domainIndex];
+  const scenario = lessonScenarios.get(`${cert} ${domain.id}`);
+  const practiceLabs = domainLabs(domain)
+    .map((id) => CATALOG.find((lab) => lab.id === id && lab.status === 'functional'))
+    .filter((lab) => lab !== undefined)
+    .filter((lab) => !lab.id.startsWith('ETH-'))
+    .slice(0, 3);
+
+  const openLesson = (index: number) => {
+    setDomainIndex(index);
+    requestAnimationFrame(() => document.getElementById('study-lesson-title')?.focus());
+  };
+
+  return (
+    <>
+      <div className="study-course">
+        <nav className="card col study-outline" aria-label={`${name} lesson outline`}>
+          <h2>{name} lessons</h2>
+          {domains.map((item, index) => (
+            <button key={item.id} className={index === domainIndex ? 'btn primary' : 'btn'}
+              aria-current={index === domainIndex ? 'step' : undefined}
+              onClick={() => openLesson(index)}>{item.title}</button>
+          ))}
+        </nav>
+        <article key={domain.id} className="card study-lesson" aria-labelledby="study-lesson-title">
+          <h2 id="study-lesson-title" tabIndex={-1}>{domain.title}</h2>
+          {domain.objectives.map((objective) => (
+            <section key={objective.id} className="study-topic">
+              <h3>{objective.id} · {objective.title}</h3>
+              <p>{lessonExplanations.get(`${cert} ${objective.id}`)}</p>
+              <a className="small" href={`#questions/${cert}/${domain.id}/${objective.id}`}>
+                Practise objective {objective.id}
+              </a>
+            </section>
+          ))}
+          {scenario && <section className="study-topic">
+            <h3>Worked example</h3>
+            <p>{scenario.example}</p>
+            <h3>Check your understanding</h3>
+            <p>{scenario.question}</p>
+            <details>
+              <summary>Reveal answer</summary>
+              <p>{scenario.answer}</p>
+            </details>
+          </section>}
+          <section className="study-topic">
+            <h3>Practise this lesson</h3>
+            <div className="row study-actions">
+              <a className="btn" href={`#questions/${cert}/${domain.id}`}>Domain questions</a>
+              <a className="btn" href={`#flashcards/cert/${cert}`}>Study flashcards</a>
+            </div>
+            {practiceLabs.length > 0 && <ul>
+              {practiceLabs.map((lab) => <li key={lab.id}><a href={`#lab-${lab.id}`}>{lab.title}</a></li>)}
+            </ul>}
+          </section>
+          {domainIndex + 1 < domains.length && <button className="btn primary study-next"
+            onClick={() => openLesson(domainIndex + 1)}>Next lesson · {domains[domainIndex + 1].title}</button>}
+        </article>
+      </div>
+      <p className="small muted">{map.basis}</p>
+    </>
   );
 }

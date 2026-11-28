@@ -158,3 +158,18 @@ table.t tr:hover td { background: var(--panel2); }
   .content { padding: 12px; }
   .topo-side { width: calc(100% - 16px); }
 }
+
+.study-course { display: grid; grid-template-columns: minmax(180px, 245px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.study-outline .btn, .study-next { white-space: normal; text-align: left; }
+.study-outline .btn { min-height: 40px; }
+.study-actions { flex-wrap: wrap; }
+.study-lesson { padding: clamp(14px, 2.5vw, 28px); line-height: 1.65; }
+.study-lesson h2 { font-size: clamp(19px, 2.5vw, 25px); line-height: 1.25; }
+.study-lesson h3 { font-size: 15px; margin-bottom: 0; }
+.study-topic { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.study-topic p { margin: 6px 0 8px; }
+.study-topic summary { cursor: pointer; }
+.study-next { margin-top: 14px; }
+@media (max-width: 680px) {
+  .study-course { grid-template-columns: minmax(0, 1fr); }
+}
