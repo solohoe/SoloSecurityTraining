@@ -11,6 +11,13 @@ import { fmtDateTime } from '../components/common';
 const domains = certMap('NETP').domains;
 const objectives = domains.flatMap((domain) => domain.objectives);
 const lessonHref = (id: string) => `#study/NETP/${id}`;
+const libraryHref = '#study/NETP';
+const searchableTopics = new Map(objectives.map(({ id, title }) => {
+  const lesson = networkLessons.get(id)!;
+  const { terms, reminder } = networkTerms.get(id)!;
+  return [id, [id, title, lesson.title, reminder, ...terms.flatMap(({ term, definition }) => [term, definition])]
+    .join(' ').toLowerCase()] as const;
+}));
 
 export function NetworkCourse({ objectiveId }: { objectiveId?: string }) {
   const data = useData();
@@ -26,69 +33,110 @@ export function NetworkCourse({ objectiveId }: { objectiveId?: string }) {
   const due = recall.filter(({ progress }) => progress.due <= now)
     .sort((a, b) => a.progress.due - b.progress.due);
   const review = objectiveId === 'review';
+  const isLesson = objectiveId !== undefined && networkLessons.has(objectiveId);
   const next = objectives.find(({ id }) => !data.flash[lessonRecallKey(id)]);
   const nextDue = recall.reduce<number | undefined>((earliest, { progress }) =>
     earliest === undefined ? progress.due : Math.min(earliest, progress.due), undefined);
 
   return (
     <section className="net-course" aria-label="Network+ study course">
-      <header className="net-course-head">
-        <div>
-          <div className="net-course-code">N10-009</div>
-          <h2>Network+ Study Guide</h2>
-        </div>
-        {review && <a className="btn" href={lessonHref(next?.id ?? '1.1')}>Back to lessons</a>}
-      </header>
-      {review ? <ReviewSession due={due.map(({ id }) => id)} nextDue={nextDue} nextLesson={next?.id} />
-        : <LessonBody objectiveId={objectiveId} dueCount={due.length} />}
+      {review ? <>
+        <a className="net-back" href={libraryHref}>← All topics</a>
+        <ReviewSession due={due.map(({ id }) => id)} nextDue={nextDue} nextLesson={next?.id} />
+      </> : isLesson ? <LessonBody objectiveId={objectiveId} dueCount={due.length} />
+        : <TopicLibrary dueCount={due.length} />}
     </section>
   );
 }
 
-function LessonBody({ objectiveId, dueCount }: { objectiveId?: string; dueCount: number }) {
+function TopicLibrary({ dueCount }: { dueCount: number }) {
+  const [query, setQuery] = useState('');
   const heading = useRef<HTMLHeadingElement>(null);
-  const index = Math.max(0, objectives.findIndex((objective) => objective.id === objectiveId));
+  useLayoutEffect(() => {
+    heading.current?.closest('.content')?.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, []);
+  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const matches = domains.map((domain) => ({
+    ...domain,
+    objectives: domain.objectives.filter(({ id }) => words.every((word) => searchableTopics.get(id)!.includes(word))),
+  })).filter((domain) => domain.objectives.length);
+
+  return (
+    <>
+      <header className="net-library-head">
+        <div>
+          <div className="net-course-code">COMPTIA · N10-009</div>
+          <h2 ref={heading} tabIndex={-1}>Network+ Study Library</h2>
+          <p>Pick a topic, or look up a term like DNS, VLAN or subnet mask.</p>
+        </div>
+        <a className="net-library-review" href={lessonHref('review')}>
+          Spaced review{dueCount > 0 ? ` · ${dueCount} due` : ''}
+        </a>
+      </header>
+      <form className="net-library-search" role="search" onSubmit={(event) => event.preventDefault()}>
+        <label htmlFor="net-topic-search">Find a topic or term</label>
+        <input id="net-topic-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+        {query && <button className="btn" type="button" onClick={() => setQuery('')}>Clear</button>}
+      </form>
+      {matches.length ? <div className="net-modules">
+        {matches.map((domain) => (
+          <section key={domain.id} className="net-module">
+            <header><h3>{domain.title}</h3><span>{domain.weight}% of exam</span></header>
+            <ul>
+              {domain.objectives.map(({ id }) => (
+                <li key={id}><a href={lessonHref(id)}>
+                  <span className="net-topic-id">{id}</span>
+                  <span>{networkLessons.get(id)!.title}</span>
+                  <span className="net-topic-arrow" aria-hidden="true">→</span>
+                </a></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div> : <p role="status">No topics match “{query.trim()}”. Try a shorter term.</p>}
+      <a className="small" href={NETWORK_PLUS_OUTLINE} target="_blank" rel="noreferrer">CompTIA exam objectives ↗</a>
+    </>
+  );
+}
+
+function LessonBody({ objectiveId, dueCount }: { objectiveId: string; dueCount: number }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const index = objectives.findIndex((objective) => objective.id === objectiveId);
   const objective = objectives[index];
   const domain = domains.find((item) => item.objectives.includes(objective))!;
   const lesson = networkLessons.get(objective.id)!;
   const vocabulary = networkTerms.get(objective.id)!;
 
   useLayoutEffect(() => {
-    if (objectiveId) heading.current?.focus();
+    heading.current?.closest('.content')?.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
   }, [objectiveId]);
 
   return (
     <>
-      <label className="net-lesson-picker">
-        <span>Choose a lesson</span>
-        <select value={objective.id} onChange={(event) => { window.location.hash = lessonHref(event.target.value); }}>
-          {domains.map((item) => (
-            <optgroup key={item.id} label={`${item.title} · ${item.weight}%`}>
-              {item.objectives.map((chapter) => (
-                <option key={chapter.id} value={chapter.id}>{chapter.id} · {networkLessons.get(chapter.id)?.title}</option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </label>
-      <article className="card net-lesson" aria-labelledby="study-lesson-title">
-        <header className="net-lesson-head">
-          <div className="small muted">Lesson {index + 1} of {objectives.length} · Objective {objective.id}</div>
+      <a className="net-back" href={libraryHref}>← All topics</a>
+      <article className="net-sheet" aria-labelledby="study-lesson-title">
+        <header className="net-sheet-head">
+          <div className="net-course-code">{domain.title} · {objective.id}</div>
           <h2 id="study-lesson-title" ref={heading} tabIndex={-1}>{lesson.title}</h2>
         </header>
 
-        <div className="net-lesson-body">
-          <section className="net-vocabulary">
+        <div className="net-sheet-body">
+          <aside className="net-memory">
+            <h3>Remember this</h3>
+            <p>{vocabulary.reminder}</p>
+          </aside>
+          <section className="net-term-cards">
             <h3>Key terms</h3>
             <dl>
               {vocabulary.terms.map(({ term, definition }) => (
                 <div key={term}><dt>{term}</dt><dd>{definition}</dd></div>
               ))}
             </dl>
-            <p className="net-reminder"><strong>Remember</strong> {vocabulary.reminder}</p>
           </section>
           <details className="net-reading net-background">
-            <summary>Read the full explanation</summary>
+            <summary>Read in more detail</summary>
             {lesson.sections.map((section) => (
               <section key={section.title}>
                 <h3>{section.title}</h3>
@@ -99,10 +147,10 @@ function LessonBody({ objectiveId, dueCount }: { objectiveId?: string; dueCount:
         </div>
 
         <footer className="net-lesson-footer">
-          {index > 0 && <a className="btn" href={lessonHref(objectives[index - 1].id)}>Previous lesson</a>}
+          {index > 0 && <a className="btn" href={lessonHref(objectives[index - 1].id)}>← Previous topic</a>}
           {index + 1 < objectives.length
-            ? <a className="btn primary" href={lessonHref(objectives[index + 1].id)}>Next lesson</a>
-            : <a className="btn" href={lessonHref('1.1')}>Back to first lesson</a>}
+            ? <a className="btn primary" href={lessonHref(objectives[index + 1].id)}>Next topic →</a>
+            : <a className="btn" href={libraryHref}>All topics</a>}
         </footer>
       </article>
       <details className="net-outline net-extras">

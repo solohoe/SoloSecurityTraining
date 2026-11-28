@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.8 – Network+ Study Library
+- Replaces the lesson picker with a searchable library grouped by exam domain.
+- Opens topics as separate study sheets with a memory cue and readable definition cards. Detailed notes and practice stay available on demand.
+
 ## 0.23.7 – Network+ key terms
 - Adds 194 vocabulary entries and a memory note for each of the 25 objective lessons.
 - Makes terminology the first thing shown and keeps the longer explanations and practice available on demand.
