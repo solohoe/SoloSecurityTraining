@@ -20,8 +20,12 @@ it('spaces successful recall, caps the interval and retries a miss shortly', () 
 it('keeps lesson recall records in backups with distinct keys from flashcards', () => {
   const data = emptyData();
   const key = lessonRecallKey('1.7');
+  const securityKey = lessonRecallKey('identity-and-access', 'SECP');
   data.flash[key] = gradeLessonRecall(undefined, false, 1_000_000);
+  data.flash[securityKey] = gradeLessonRecall(undefined, true, 1_000_000);
   expect(isLessonRecall(key)).toBe(true);
+  expect(isLessonRecall(securityKey)).toBe(true);
   expect(isLessonRecall('b1')).toBe(false);
   expect(parseBackup(exportJson(data)).flash[key]).toEqual(data.flash[key]);
+  expect(parseBackup(exportJson(data)).flash[securityKey]).toEqual(data.flash[securityKey]);
 });

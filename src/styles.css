@@ -195,9 +195,9 @@ table.t tr:hover td { background: var(--panel2); }
 .net-module header > span { color: var(--muted); font-size: 12px; }
 .net-module ul { list-style: none; margin: 0; padding: 4px 0; }
 .net-module li + li { border-top: 1px solid var(--border); }
-.net-module li a { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; align-items: center; gap: 7px; min-height: 45px; padding: 9px 14px; color: var(--text); text-decoration: none; }
+.net-module li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; min-height: 45px; padding: 9px 14px; color: var(--text); text-decoration: none; }
 .net-module li a:hover { background: var(--panel2); }
-.net-topic-id { font: 600 12px var(--mono); color: var(--muted); }
+.net-topic-id { display: inline-block; min-width: 2.9em; font: 600 12px var(--mono); color: var(--muted); }
 .net-topic-arrow { color: var(--accent); }
 .net-sheet { --sheet: #f6f2e9; --sheet-ink: #252c32; --sheet-rule: #d9d1c3; --sheet-card: #fffcf6; --sheet-memory: #e9e4d2; --sheet-accent: #45624d; color: var(--sheet-ink); background: var(--sheet); border: 1px solid var(--sheet-rule); border-radius: 12px; min-width: 0; }
 .net-sheet-head { padding: clamp(18px, 4vw, 34px); border-bottom: 1px solid var(--sheet-rule); }

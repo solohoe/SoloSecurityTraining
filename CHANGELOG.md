@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.9 – Study Libraries for all certifications
+- Brings searchable libraries and topic sheets to Security+, GICSP, CySA+, and GRID, with 160 definition cards and 40 memory cues.
+- Adds saved, certification-specific spaced review while preserving the existing lessons, practice links, and Network+ progress.
+
 ## 0.23.8 – Network+ Study Library
 - Replaces the lesson picker with a searchable library grouped by exam domain.
 - Opens topics as separate study sheets with a memory cue and readable definition cards. Detailed notes and practice stay available on demand.
