@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.0 – Phase 18: Flashcard study (2026-11-28)
+- Adds certification and topic filters, searchable side-by-side terms and definitions, and direct Study Guide links.
+- Keeps recall practice, review progress and custom cards in the same Flashcards page.
+
 ## 0.22.0 – Phase 17: SOC investigation project (2026-11-27)
 - Adds a Projects workspace with a seeded SOC handover, read-and-query evidence, factual checks and a report self-review rubric.
 - Saves drafts and submitted reports with training progress. Submitted reports appear separately in the portfolio and can be exported as Markdown.

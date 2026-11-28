@@ -35,6 +35,7 @@ export const ROADMAP: { phase: number; title: string; cert: string; links?: { la
   { phase: 15, title: 'Study Guide, readiness dashboard, command practice and project portfolio', cert: '', links: [{ label: 'Study Guide', route: 'study' }, { label: 'Command Practice', route: 'command-practice' }, { label: 'Project Portfolio', route: 'portfolio' }] },
   { phase: 16, title: 'Network+ Review Coach, unseen troubleshooting, expanded questions and device handoff', cert: 'Network+', links: [{ label: 'Review Coach', route: 'review-coach' }, { label: 'Network Sandbox', route: 'sandbox' }, { label: 'Device handoff', route: 'app-settings' }] },
   { phase: 17, title: 'SOC investigation project with an incident report', cert: '', links: [{ label: 'Projects', route: 'projects' }, { label: 'Project Portfolio', route: 'portfolio' }] },
+  { phase: 18, title: 'Certification flashcards and Terms & Definitions', cert: '', links: [{ label: 'Flashcards', route: 'flashcards' }] },
 ];
 
 const PHASE_OVERRIDE: Record<string, number> = { 'ICS-012': 7, 'ICS-013': 7, 'ICS-014': 7, 'ICS-015': 7, 'NET-021': 9, 'SEC-021': 9, 'ICS-016': 9, 'ADV-016': 10, 'ADV-017': 10, 'ADV-018': 10, 'NET-022': 11, 'NET-023': 11, 'ICS-017': 12, 'ICS-018': 12, 'ICS-019': 12, 'ICS-020': 12, 'NET-024': 14, 'NET-025': 14, 'NET-026': 14 };

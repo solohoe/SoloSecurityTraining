@@ -135,6 +135,10 @@ Open **Review Coach** for a 30-minute Network+ session based on recent misses an
 
 Open the academy on both devices from the standalone build or the same static site. In **Settings → Desktop and iPad handoff**, export a copy of your training data to a private location both devices can access. On the other device use **Import and resume** and confirm replacement of its current data. Export a backup there first if it has independent work. A handoff is a one-way snapshot. The app rejects invalid backup structures and restores the accepted snapshot in a single local database transaction. It preserves the current lab state and progress, pauses its practice timer in the copy, and leaves exam clocks running.
 
+## Flashcards by certification
+
+Open **Flashcards**, choose a certification or topic, then select **Terms & Definitions** to search and read cards side by side. Switch to **Flashcard practice** for due, missed or all cards in the same selection. The **Study flashcards** button in each certification’s Study Guide opens its decks directly.
+
 ## Projects
 
 Projects are multi-step assignments with an open investigation order and a deliverable. Open **Projects** to start the simulated SOC investigation. It uses three evidence sources and a one-hour handover brief. Enter the evidence references, write your own report, and complete the self-review. The app checks the facts separately from the report rubric. Submitted reports can be exported individually or included in the **Project Portfolio** skills report. Drafts and submissions are kept with the rest of your training data.

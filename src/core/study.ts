@@ -17,6 +17,10 @@ const DECKS: Record<CertId, Record<string, string[]>> = {
   GRID: { R1: ['Asset Inventory'], R2: ['DNP3 & IEC 104'], R3: ['OT Anomaly Detection', 'ICS Threat Intel'], R4: ['OT Incident Response', 'OT Defense'], R5: ['OT IR Planning'] },
 };
 
+export function certificationDecks(cert: CertId) {
+  return new Set(Object.values(DECKS[cert]).flat());
+}
+
 export interface StudyItem {
   key: string;
   title: string;
