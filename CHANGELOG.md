@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.10 – Flashcard study list
+- Opens Flashcards to a searchable study list with a term box and a definition box for each card.
+- Supports showing all answers, hiding all answers, and revealing or hiding individual definitions during self-study.
+- Retains the existing practice, scheduling, filters and custom cards.
+
 ## 0.23.9 – Study Libraries for all certifications
 - Brings searchable libraries and topic sheets to Security+, GICSP, CySA+, and GRID, with 160 definition cards and 40 memory cues.
 - Adds saved, certification-specific spaced review while preserving the existing lessons, practice links, and Network+ progress.

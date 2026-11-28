@@ -137,7 +137,7 @@ Open the academy on both devices from the standalone build or the same static si
 
 ## Flashcards by certification
 
-Open **Flashcards**, choose a certification or topic, then select **Terms & Definitions** to search and read cards side by side. Switch to **Flashcard practice** for due, missed or all cards in the same selection. The **Study flashcards** button in each certification’s Study Guide opens its decks directly. Marking a card **Missed it** advances practice and keeps the card available for review.
+Open **Flashcards** and use the **Study list** to search or filter terms and definitions shown side by side. Choose **Hide all definitions** to quiz yourself, tap the definition box to reveal or hide one answer, or choose **Show all definitions** to read the deck. Switch to **Flashcard practice** for due, missed or all cards in the same selection. The **Study flashcards** button in each certification’s Study Guide opens its decks directly. Marking a card **Missed it** advances practice and keeps the card available for review.
 
 ## Projects
 
