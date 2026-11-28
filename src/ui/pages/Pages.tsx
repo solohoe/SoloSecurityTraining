@@ -174,7 +174,7 @@ export function ReviewQueue() {
         <List title="Overdue" items={overdue} extra={(r) => `due ${fmtDate(r.dueAt)}`} />
         <List title="Weakest skills" items={weakest} extra={(r) => MASTERY_LABELS[r.level]} />
         <List title="Previously failed / expired" items={failed} />
-        <List title="Not practised in 14+ days" items={stale} extra={(r) => `last ${fmtDate(r.last)}`} />
+        <List title="Not practiced in 14+ days" items={stale} extra={(r) => `last ${fmtDate(r.last)}`} />
         <List title="Coming up" items={upcoming} extra={(r) => fmtDate(r.dueAt)} />
       </div>
       <div className="card small">Recommended refreshers: for each due lab, start a <b>randomized</b> scenario in <b>practice</b> or <b>challenge</b> mode – repeating the original scenario tests memory, not skill.</div>

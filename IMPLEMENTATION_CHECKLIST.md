@@ -2,6 +2,11 @@
 
 Legend: [x] done & tested · [~] partial · [ ] planned
 
+## Expanded certification study (0.23.3)
+- [x] 55 detailed topics and original practice questions across all five certifications
+- [x] Official outlines and additional CS0-004 theory
+- [ ] Full audit of each individual exam subtopic and CS0-004 Question Bank remap
+
 ## Study Guide lessons (0.23.2)
 - [x] 24 lessons with 100 mapped objective explanations, worked examples, and self-checks
 - [x] Objective questions, mapped labs, and certification flashcard links

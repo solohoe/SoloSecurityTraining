@@ -50,7 +50,7 @@ Use Node.js 24 LTS for local development.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 810 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
+npm test           # 811 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -129,7 +129,7 @@ Hosts must serve the full `dist/` directory over HTTPS for this feature. Opening
 
 ## Review coach and troubleshooting
 
-Open **Review Coach** for a 30-minute Network+ session based on recent misses and lab checks. Choose a particular objective to revisit it after practising. Network Sandbox has a **Start unseen troubleshooting drill** button. Inspect the reported symptoms, diagnose and repair the simulated network, and use **Check repair** to compare it to the working baseline. After solving or revealing, the debrief shows the cause and the initial findings.
+Open **Review Coach** for a 30-minute Network+ session based on recent misses and lab checks. Choose a particular objective to revisit it after practicing. Network Sandbox has a **Start unseen troubleshooting drill** button. Inspect the reported symptoms, diagnose and repair the simulated network, and use **Check repair** to compare it to the working baseline. After solving or revealing, the debrief shows the cause and the initial findings.
 
 ## Desktop and iPad handoff
 
@@ -145,7 +145,7 @@ Projects are multi-step assignments with an open investigation order and a deliv
 
 ## Study guide and skills report
 
-Open **Study Guide**, choose a certification, and start in **Lessons**. Read the objective explanations, work through the example, then reveal the answer to the knowledge check and practise with the linked questions or labs. All 24 lessons and 100 objective explanations work offline. Open **Weekly plan & readiness** for the schedule and readiness evidence. Weekly estimates use the hours in Settings and keep individual activities together. Use **Ready to book?** to compare academy evidence across questions, mocks, practical exams and labs. Open **Command Library → Timed command practice** for a two-minute drill, or **Project Portfolio** to review and export your completed lab evidence.
+Open **Study Guide**, choose a certification, and start in **Lessons**. Read the detailed topics, try the practice questions, and check your answers. Then use the worked examples, objective summaries, labs, and practice sets. The 24 domains, 55 detailed topics and 100 objective summaries work offline. Each certification links to its official outline for checking remaining coverage. CySA+ includes new CS0-004 material alongside the earlier academy question mappings. Open **Weekly plan & readiness** for the schedule and readiness evidence. Weekly estimates use the hours in Settings and keep individual activities together. Use **Ready to book?** to compare academy evidence across questions, mocks, practical exams and labs. Open **Command Library → Timed command practice** for a two-minute drill, or **Project Portfolio** to review and export your completed lab evidence.
 
 ## Simulator scope (honest limits)
 

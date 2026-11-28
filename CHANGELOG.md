@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.3 – Expanded certification study material
+- Adds 55 detailed study topics with original practice questions and explanations across all five certification tracks.
+- Adds official exam outline links and teaches newer CySA+ material, including AI governance and application and supply-chain assessment. The existing CySA+ question mapping remains labeled.
+- Uses American spelling for practice across the app.
+
 ## 0.23.2 – Certification Study Guide lessons
 - Opens the Study Guide in Lessons and keeps the schedule and readiness evidence in a separate view.
 - Adds 24 offline lessons with explanations for 100 mapped objectives across five certifications, plus worked examples, knowledge checks and links to practice.

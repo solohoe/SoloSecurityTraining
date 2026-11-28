@@ -2,10 +2,19 @@ import { useMemo, useState } from 'react';
 import { STUDY_ORDER, studyPlan, studyReadiness } from '../../core/study';
 import { certMap, domainLabs } from '../../data/objectives';
 import { lessonExplanations, lessonScenarios } from '../../data/studyLessons';
+import { studyTopics } from '../../data/studyTopics';
 import { CATALOG, CERTS } from '../../labs/catalog';
 import type { CertId } from '../../labs/types';
 import { useData } from '../../store/store';
 import { Bar, fmtDate } from '../components/common';
+
+const EXAM_OUTLINES: Record<CertId, string> = {
+  NETP: 'https://assets.ctfassets.net/82ripq7fjls2/113XqW3JHT7AlIU33M63I0/af42da2af7383a38f318bad10aa9afbd/Network_Plus_N10-009_Exam_Objectives.pdf',
+  SECP: 'https://assets.ctfassets.net/82ripq7fjls2/6TYWUym0Nudqa8nGEnegjG/0f9b974d3b1837fe85ab8e6553f4d623/CompTIA-Security-Plus-SY0-701-Exam-Objectives.pdf',
+  CYSA: 'https://assets.ctfassets.net/82ripq7fjls2/7Jv57l5txHwf8jLAOsJLJy/fbd613435dca8013df644cc765d8f212/CompTIA_CySA__CS0-004_Exam_Objectives_2.0.pdf',
+  GICSP: 'https://www.giac.org/certifications/global-industrial-cyber-security-professional-gicsp/',
+  GRID: 'https://www.giac.org/certifications/response-industrial-defense-grid/',
+};
 
 export function StudyGuide() {
   const [cert, setCert] = useState<CertId>(STUDY_ORDER[0]);
@@ -38,7 +47,7 @@ export function StudyGuide() {
         <div className="grid g4">
           <div className="stat"><div className="k">Question-bank readiness</div>
             <div className="v">{status.hasQuestionEvidence ? `${status.questionReadiness}%` : '—'}</div>
-            <a className="small" href={`#questions/${cert}`}>Practise questions</a>
+            <a className="small" href={`#questions/${cert}`}>Practice questions</a>
           </div>
           <div className="stat"><div className="k">Recent timed mocks · target {status.mockTarget}%</div>
             {status.mocks.length ? <ul className="small">{status.mocks.map((mock) => (
@@ -88,6 +97,7 @@ function CertificationLessons({ cert, name }: { cert: CertId; name: string }) {
   const [domainIndex, setDomainIndex] = useState(0);
   const domain = domains[domainIndex];
   const scenario = lessonScenarios.get(`${cert} ${domain.id}`);
+  const topics = studyTopics(cert, domain.id);
   const practiceLabs = domainLabs(domain)
     .map((id) => CATALOG.find((lab) => lab.id === id && lab.status === 'functional'))
     .filter((lab) => lab !== undefined)
@@ -104,6 +114,7 @@ function CertificationLessons({ cert, name }: { cert: CertId; name: string }) {
       <div className="study-course">
         <nav className="card col study-outline" aria-label={`${name} lesson outline`}>
           <h2>{name} lessons</h2>
+          <a className="small" href={EXAM_OUTLINES[cert]} target="_blank" rel="noreferrer">Official exam outline ↗</a>
           {domains.map((item, index) => (
             <button key={item.id} className={index === domainIndex ? 'btn primary' : 'btn'}
               aria-current={index === domainIndex ? 'step' : undefined}
@@ -112,15 +123,35 @@ function CertificationLessons({ cert, name }: { cert: CertId; name: string }) {
         </nav>
         <article key={domain.id} className="card study-lesson" aria-labelledby="study-lesson-title">
           <h2 id="study-lesson-title" tabIndex={-1}>{domain.title}</h2>
-          {domain.objectives.map((objective) => (
-            <section key={objective.id} className="study-topic">
-              <h3>{objective.id} · {objective.title}</h3>
-              <p>{lessonExplanations.get(`${cert} ${objective.id}`)}</p>
-              <a className="small" href={`#questions/${cert}/${domain.id}/${objective.id}`}>
-                Practise objective {objective.id}
-              </a>
+          {topics.map((topic) => (
+            <section key={topic.title} className="study-topic">
+              <h3>{topic.title}</h3>
+              <p>{topic.lesson}</p>
+              <details>
+                <summary>Practice question</summary>
+                <p>{topic.question}</p>
+                <details>
+                  <summary>Reveal answer</summary>
+                  <p>{topic.answer}</p>
+                </details>
+              </details>
             </section>
           ))}
+          <details className="study-topic">
+            <summary>Objective summaries and practice sets</summary>
+            {cert === 'CYSA' && <p className="small muted">
+              These summaries and question sets use the academy’s earlier objective numbering.
+            </p>}
+            {domain.objectives.map((objective) => (
+              <section key={objective.id} className="study-topic">
+                <h3>{objective.id} · {objective.title}</h3>
+                <p>{lessonExplanations.get(`${cert} ${objective.id}`)}</p>
+                <a className="small" href={`#questions/${cert}/${domain.id}/${objective.id}`}>
+                  Practice objective {objective.id}
+                </a>
+              </section>
+            ))}
+          </details>
           {scenario && <section className="study-topic">
             <h3>Worked example</h3>
             <p>{scenario.example}</p>
@@ -132,7 +163,7 @@ function CertificationLessons({ cert, name }: { cert: CertId; name: string }) {
             </details>
           </section>}
           <section className="study-topic">
-            <h3>Practise this lesson</h3>
+            <h3>Practice this lesson</h3>
             <div className="row study-actions">
               <a className="btn" href={`#questions/${cert}/${domain.id}`}>Domain questions</a>
               <a className="btn" href={`#flashcards/cert/${cert}`}>Study flashcards</a>
