@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.12 – Review missed Network+ questions
+- Links missed Network+ practice and graded mock questions to the matching study sheet.
+- Starts a different question on the same objective directly from that sheet.
+
 ## 0.23.11 – Continue studying
 - Adds a dashboard shortcut to the last study sheet, a count of due study sheet reviews, and one suggested next activity.
 - Saves the last sheet with existing local settings and backups.

@@ -7,7 +7,7 @@ import { NetworkCourse } from './NetworkCourse';
 
 import { CertificationCourse } from './CertificationCourse';
 
-export function StudyGuide({ certification, topic }: { certification?: string; topic?: string }) {
+export function StudyGuide({ certification, topic, missedQuestion }: { certification?: string; topic?: string; missedQuestion?: string }) {
   const cert = STUDY_ORDER.find((id) => id === certification) ?? STUDY_ORDER[0];
   const [view, setView] = useState<'lessons' | 'plan'>(topic === 'plan' ? 'plan' : 'lessons');
   const data = useData();
@@ -30,7 +30,7 @@ export function StudyGuide({ certification, topic }: { certification?: string; t
           </button>
         </div>
       </div>
-      {view === 'lessons' ? (cert === 'NETP' ? <NetworkCourse objectiveId={topic} />
+      {view === 'lessons' ? (cert === 'NETP' ? <NetworkCourse objectiveId={topic} missedQuestion={missedQuestion} />
         : <CertificationCourse cert={cert} name={name} selected={topic} />) : <>
       <section className="card col">
         <h2>Ready to book?</h2>

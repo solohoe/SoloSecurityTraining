@@ -50,7 +50,7 @@ Use Node.js 24 LTS for local development.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 816 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
+npm test           # 817 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -144,6 +144,8 @@ Open **Flashcards** and use the **Study list** to search or filter terms and def
 Projects are multi-step assignments with an open investigation order and a deliverable. Open **Projects** to start the simulated SOC investigation. It uses three evidence sources and a one-hour handover brief. Enter the evidence references, write your own report, and complete the self-review. The app checks the facts separately from the report rubric. Submitted reports can be exported individually or included in the **Project Portfolio** skills report. Drafts and submissions are kept with the rest of your training data.
 
 ## Study guide and skills report
+
+After missing a Network+ question, choose **Review this topic** to open its study sheet. **Try a different question** starts a follow-up on the same objective.
 
 On the **Dashboard**, use **Continue studying** to resume your last study sheet, open a due review queue, or try one related activity.
 

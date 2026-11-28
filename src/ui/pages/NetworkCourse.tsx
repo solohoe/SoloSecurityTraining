@@ -1,4 +1,5 @@
 import { certMap } from '../../data/objectives';
+import { networkReviewQuestion } from '../../core/questionReview';
 import { NETWORK_PLUS_OUTLINE, networkExercises, networkLessons } from '../../data/networkCourse';
 import { networkTerms } from '../../data/networkTerms';
 import { studyTopics } from '../../data/studyTopics';
@@ -27,13 +28,13 @@ const groups = domains.map((domain) => ({
 }));
 const recallTopics = [...networkLessons.values()];
 
-export function NetworkCourse({ objectiveId }: { objectiveId?: string }) {
+export function NetworkCourse({ objectiveId, missedQuestion }: { objectiveId?: string; missedQuestion?: string }) {
   const review = useStudyReview('NETP', recallTopics);
   return (
     <section className="net-course" aria-label="Network+ study course">
       {objectiveId === 'review' ? <StudyReview cert="NETP" libraryHref={libraryHref} {...review} />
         : objectiveId && networkLessons.has(objectiveId)
-          ? <LessonBody objectiveId={objectiveId} dueCount={review.due.length} />
+          ? <LessonBody objectiveId={objectiveId} missedQuestion={missedQuestion} dueCount={review.due.length} />
           : <StudyLibrary name="Network+" exam="COMPTIA · N10-009" groups={groups} outline={NETWORK_PLUS_OUTLINE}
             examples="DNS, VLAN or subnet mask"
             action={<a className="net-library-review" href={lessonHref('review')}>
@@ -43,20 +44,22 @@ export function NetworkCourse({ objectiveId }: { objectiveId?: string }) {
   );
 }
 
-function LessonBody({ objectiveId, dueCount }: { objectiveId: string; dueCount: number }) {
+function LessonBody({ objectiveId, missedQuestion, dueCount }: { objectiveId: string; missedQuestion?: string; dueCount: number }) {
   const index = objectives.findIndex((objective) => objective.id === objectiveId);
   const objective = objectives[index];
   const domain = domains.find((item) => item.objectives.includes(objective))!;
   const lesson = networkLessons.get(objective.id)!;
   const vocabulary = networkTerms.get(objective.id)!;
+  const missed = networkReviewQuestion(missedQuestion, objective.id, domain.id);
 
   return (
     <>
       <StudySheet cert="NETP" topic={objective.id} libraryHref={libraryHref} label={`${domain.title} · ${objective.id}`} title={lesson.title}
         vocabulary={vocabulary} footer={<>
+          {missed && <a className="btn primary" href={`#questions/NETP/${domain.id}/${objective.id}/${missed.id}`}>Try a different question</a>}
           {index > 0 && <a className="btn" href={lessonHref(objectives[index - 1].id)}>← Previous topic</a>}
           {index + 1 < objectives.length
-            ? <a className="btn primary" href={lessonHref(objectives[index + 1].id)}>Next topic →</a>
+            ? <a className={missed ? 'btn' : 'btn primary'} href={lessonHref(objectives[index + 1].id)}>Next topic →</a>
             : <a className="btn" href={libraryHref}>All topics</a>}
         </>}>
         <details className="net-reading net-background">

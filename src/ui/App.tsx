@@ -74,7 +74,7 @@ export function App() {
 
   let page;
   switch (parts[0]) {
-    case 'study': page = <StudyGuide key={route} certification={parts[1]} topic={parts[2]} />; break;
+    case 'study': page = <StudyGuide key={route} certification={parts[1]} topic={parts[2]} missedQuestion={parts[3]} />; break;
     case 'daily': page = <DailyTraining />; break;
     case 'paths': page = <LearningPaths />; break;
     case 'library': page = <Library />; break;
@@ -82,7 +82,7 @@ export function App() {
     case 'sandbox': page = <NetworkSandbox />; break;
     case 'cyber': page = <CyberSandbox />; break;
     case 'exams': page = <PracticalExams />; break;
-    case 'questions': page = <QuestionBank key={route} initialCert={parts[1]} initialDomain={parts[2]} initialObjective={parts[3]} />; break;
+    case 'questions': page = <QuestionBank key={route} initialCert={parts[1]} initialDomain={parts[2]} initialObjective={parts[3]} retryQuestion={parts[4]} />; break;
     case 'review-coach': page = <ReviewCoach />; break;
     case 'review': page = <ReviewQueue />; break;
     case 'certs': page = <CertTracker />; break;
