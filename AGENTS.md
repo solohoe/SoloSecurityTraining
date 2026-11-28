@@ -128,7 +128,7 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 | 17 | 0.22.0 | SOC investigation project with an open-order evidence workspace, saved incident reports and portfolio integration |
 | 18 | 0.23.0 | Certification flashcard filters and searchable Terms & Definitions view |
 
-**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **813 automated tests**.
+**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **815 automated tests**.
 
 ---
 
@@ -224,7 +224,7 @@ existing IDs stable** (saved answers reference them).
 npm install                                   # first time only
 npm run dev                                   # dev server, http://localhost:5173
 npx tsc --noEmit -p .                         # type check – must be clean
-npx vitest run                                # full suite – 813 tests, ~32 min on Windows (every lab × 200 seeds × 4 modes)
+npx vitest run                                # full suite – 815 tests, ~32 min on Windows (every lab × 200 seeds × 4 modes)
 npx vitest run tests/labs.test.ts -t "NET-02" # only some labs
 npx vitest run tests/quiz.test.ts             # question bank (fast)
 npx vite build                                # produces dist/index.html
@@ -315,4 +315,4 @@ background is fine).
 
 ## 10. Exactly where to resume
 
-**Version 0.23.4 rebuilds Network+ as a 25-lesson offline course with five domain exercises.** Each of the 24 mapped certification domains has objective explanations, a worked example and a knowledge check. The weekly plan and readiness dashboard remain available. The first Projects workflow is available at `#projects`. Project-specific checks live in `tests/projects.test.ts`. See §4 for future ideas.
+**Version 0.23.5 gives the 25-lesson Network+ course a focused Learn, Recall and Apply layout with spaced review.** Each of the 24 mapped certification domains has objective explanations, a worked example and a knowledge check. The weekly plan and readiness dashboard remain available. The first Projects workflow is available at `#projects`. Project-specific checks live in `tests/projects.test.ts`. See §4 for future ideas.

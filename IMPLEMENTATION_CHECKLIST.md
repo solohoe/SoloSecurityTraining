@@ -2,6 +2,11 @@
 
 Legend: [x] done & tested · [~] partial · [ ] planned
 
+## Network+ recall and study layout (0.23.5)
+- [x] Focused Learn, Recall and Apply lesson activities
+- [x] Collapsible course outline and scheduled review queue
+- [x] Offline rating persistence and compatibility with existing backups
+
 ## Network+ course (0.23.4)
 - [x] 25 N10-009 objective lessons based on CompTIA document version 6.0
 - [x] Five domain exercises with worked solutions and simulator lab links

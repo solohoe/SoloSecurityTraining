@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.5 – Network+ learning layout and spaced review
+- Replaces the dense Network+ study page with a focused lesson view, collapsible course outline and Learn, Recall and Apply activities.
+- Adds self-rated recall with explanations, short retries for misses and progressively spaced reviews for successful recall. Review ratings are included in existing backups.
+
 ## 0.23.4 – Network+ N10-009 course
 - Rebuilds Network+ Lessons around all 25 numbered objectives in CompTIA’s N10-009 exam outline, document version 6.0.
 - Adds individual lesson links, original knowledge checks, five domain exercises and worked solutions, and direct access to existing labs, flashcards, practice questions and mocks.

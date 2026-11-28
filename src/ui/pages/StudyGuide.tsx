@@ -25,25 +25,23 @@ export function StudyGuide({ networkObjective }: { networkObjective?: string }) 
   const active = plan.weeks.findIndex((week) => week.items.some((item) => !item.done));
   const name = CERTS.find((item) => item.id === cert)!.name;
   return (
-    <div className="col" style={{ gap: 12, maxWidth: 1100 }}>
-      <h1>Study guide</h1>
-      <div className="row" style={{ flexWrap: 'wrap' }}>
-        {STUDY_ORDER.map((id) => (
-          <button key={id} className={`btn ${id === cert ? 'primary' : ''}`} aria-pressed={id === cert}
-            onClick={() => setCert(id)}>{CERTS.find((item) => item.id === id)!.name}</button>
-        ))}
-      </div>
-      <div className="row study-actions" aria-label="Study guide views">
-        <button className={view === 'lessons' ? 'btn primary' : 'btn'} aria-pressed={view === 'lessons'}
-          onClick={() => setView('lessons')}>Lessons</button>
-        <button className={view === 'plan' ? 'btn primary' : 'btn'} aria-pressed={view === 'plan'}
-          onClick={() => setView('plan')}>Weekly plan &amp; readiness</button>
-        {cert === 'NETP' && <a className="btn" href="#review-coach">Network+ Review Coach</a>}
+    <div className="col study-guide">
+      <div className="study-toolbar">
+        <h1>Study Guide</h1>
+        <div className="row study-actions">
+          <select aria-label="Certification" value={cert} onChange={(event) => setCert(event.target.value as CertId)}>
+            {STUDY_ORDER.map((id) => <option key={id} value={id}>{CERTS.find((item) => item.id === id)!.name}</option>)}
+          </select>
+          <button className="btn" onClick={() => setView(view === 'lessons' ? 'plan' : 'lessons')}>
+            {view === 'lessons' ? 'Weekly plan & readiness' : 'Back to lessons'}
+          </button>
+        </div>
       </div>
       {view === 'lessons' ? (cert === 'NETP' ? <NetworkCourse objectiveId={networkObjective} />
         : <CertificationLessons key={cert} cert={cert} name={name} />) : <>
       <section className="card col">
         <h2>Ready to book?</h2>
+        {cert === 'NETP' && <a href="#review-coach">Network+ Review Coach</a>}
         <p className="small muted">Use this academy evidence to plan your next review. It cannot predict a certification result.</p>
         <div className="grid g4">
           <div className="stat"><div className="k">Question-bank readiness</div>

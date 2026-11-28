@@ -6,6 +6,7 @@ import { getData, replaceData, update, useData } from '../../store/store';
 import { attemptsCsv, download, exportJson, parseBackup, storageMode } from '../../store/db';
 import { syncState } from '../../store/cloud';
 import { certificationDecks, STUDY_ORDER } from '../../core/study';
+import { isLessonRecall } from '../../core/lessonRecall';
 import type { CertId } from '../../labs/types';
 import { BUILTIN_CARDS } from '../../data/flashcards';
 import { COMMANDS } from '../../data/commands';
@@ -203,7 +204,7 @@ export function CertTracker() {
         const weakest = lr.filter((r) => r.attempts.length).sort((a, b) => a.level - b.level).slice(0, 3);
         const version = data.settings.certVersions[c.id] ?? c.exam;
         const flashTopicAcc = (() => {
-          const seen = Object.values(data.flash);
+          const seen = Object.entries(data.flash).filter(([key]) => !isLessonRecall(key)).map(([, progress]) => progress);
           const tot = seen.reduce((x, p) => x + p.correct + p.wrong, 0);
           return tot ? Math.round((seen.reduce((x, p) => x + p.correct, 0) / tot) * 100) : null;
         })();
@@ -368,7 +369,7 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
     const staysInPool = mode === 'all' || !ok || (mode === 'missed' && box <= 1);
     setIdx(position + (staysInPool ? 1 : 0));
   };
-  const seen = Object.values(data.flash);
+  const seen = Object.entries(data.flash).filter(([key]) => !isLessonRecall(key)).map(([, progress]) => progress);
   return (
     <div className="col" style={{ gap: 12, maxWidth: 900 }}>
       <div className="row"><h1 className="grow">Flashcards</h1><button className="btn" onClick={() => setEditing({ id: uid('card'), topic: topic || 'Custom', front: '', back: '', custom: true })}>+ Custom card</button></div>
