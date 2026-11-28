@@ -1,7 +1,7 @@
 // Persistent data model. Everything is JSON-serialisable for IndexedDB and backup/restore.
 
 import type { Topology } from '../engine/types';
-import type { LearningMode, SessionEvent } from '../labs/types';
+import type { CertId, LearningMode, SessionEvent } from '../labs/types';
 import type { TimerMode, TimerState } from './timer';
 
 export const SCHEMA_VERSION = 1;
@@ -76,6 +76,7 @@ export interface Settings {
   reviewIntervals: number[]; // days
   sidebarCollapsed: boolean;
   certVersions: Record<string, string>;
+  lastStudy?: { cert: CertId; topic: string };
 }
 
 export interface Note {

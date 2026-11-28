@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.11 – Continue studying
+- Adds a dashboard shortcut to the last study sheet, a count of due study sheet reviews, and one suggested next activity.
+- Saves the last sheet with existing local settings and backups.
+
 ## 0.23.10 – Flashcard study list
 - Opens Flashcards to a searchable study list with a term box and a definition box for each card.
 - Supports showing all answers, hiding all answers, and revealing or hiding individual definitions during self-study.

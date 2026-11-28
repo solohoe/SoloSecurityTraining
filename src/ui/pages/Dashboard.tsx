@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CATALOG, CERTS, MODULES, FUNCTIONAL_IDS, labById } from '../../labs';
 import { activityByDay, isIndependent, labRows, minutesInRange, nextRecommendedLab, personalRecords, startOfMonth, startOfWeek, streaks, DAY, type LabRow } from '../../core/progress';
 import { useData } from '../../store/store';
 import { Bar, BarChart, fmtDate, fmtMin, LineChart, MasteryBar, navigate } from '../components/common';
 import type { AppData, Attempt } from '../../core/model';
+import { studyResume } from '../../core/studyResume';
 
 type Period = 'week' | 'month' | 'year' | 'all';
 
@@ -46,6 +47,39 @@ export function summarize(data: AppData, now: number) {
   };
 }
 
+function ContinueStudying({ data }: { data: AppData }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const resume = studyResume(data, now);
+  const name = CERTS.find(({ id }) => id === resume.cert)?.name;
+  const reviewName = CERTS.find(({ id }) => id === resume.review?.cert)?.name;
+  return (
+    <section className="card col study-resume" aria-labelledby="continue-studying-title">
+      <h2 id="continue-studying-title">Continue studying</h2>
+      <div className="study-resume-items">
+        <div>
+          <h3>Pick up where you left off</h3>
+          <p>{resume.topic ? `${name} · ${resume.topic.title}` : 'Choose a study sheet to save your place.'}</p>
+          <a className="btn primary" href={resume.href}>{resume.topic ? 'Resume study sheet' : 'Open Study Guide'}</a>
+        </div>
+        <div>
+          <h3>Review</h3>
+          <p>{resume.review ? `${resume.dueCount} due across your certifications` : 'No study sheet reviews due.'}</p>
+          {resume.review && <a className="btn" href={`#study/${resume.review.cert}/review`}>Review {reviewName} ({resume.review.count})</a>}
+        </div>
+        <div>
+          <h3>Suggested next activity</h3>
+          <p>{resume.topic ? 'Try questions related to your last study sheet.' : 'Start with how a packet moves through the network.'}</p>
+          <a className="btn" href={resume.practice}>{resume.topic ? 'Try related questions' : 'Read the first Network+ sheet'}</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function Dashboard() {
   const data = useData();
   const now = Date.now();
@@ -73,6 +107,7 @@ export function Dashboard() {
       <div className="row"><h1 className="grow">Dashboard</h1>
         <div className="row small">{(['week', 'month', 'year', 'all'] as Period[]).map((p) => <button key={p} className={`btn sm ${period === p ? 'primary' : ''}`} onClick={() => setPeriod(p)}>{p === 'all' ? 'All time' : `This ${p}`}</button>)}</div>
       </div>
+      <ContinueStudying data={data} />
       {fresh && <div className="card small">Your progress starts at zero – nothing here is pre-filled. Start with <a href={`#lab-${next}`}>{next}</a>, or open the <a href="#checklist">Master Lab Checklist</a>.</div>}
       <div className="grid g4">
         {stat('Total labs', CATALOG.length, `${FUNCTIONAL_IDS.length} functional · ${CATALOG.length - FUNCTIONAL_IDS.length} planned`)}

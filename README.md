@@ -50,7 +50,7 @@ Use Node.js 24 LTS for local development.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 815 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
+npm test           # 816 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -144,6 +144,8 @@ Open **Flashcards** and use the **Study list** to search or filter terms and def
 Projects are multi-step assignments with an open investigation order and a deliverable. Open **Projects** to start the simulated SOC investigation. It uses three evidence sources and a one-hour handover brief. Enter the evidence references, write your own report, and complete the self-review. The app checks the facts separately from the report rubric. Submitted reports can be exported individually or included in the **Project Portfolio** skills report. Drafts and submissions are kept with the rest of your training data.
 
 ## Study guide and skills report
+
+On the **Dashboard**, use **Continue studying** to resume your last study sheet, open a due review queue, or try one related activity.
 
 Open **Study Guide → CompTIA Network+ → Lessons** for the N10-009 course. The five weighted domains contain 25 individually linkable objective lessons based on CompTIA’s objectives document version 6.0. The **Study Library** lists all 25 topics by exam domain. Search using a topic name or a term such as VLAN. Select a topic to open a study sheet with a memory cue and key-term cards. **Read in more detail** opens the longer explanation, and **All topics** returns to the library. **Optional practice** contains the recall question, scheduled reviews and links to related activities. Misses return after ten minutes, and successful recalls move to 1, 3, 7, 14, then 30 days. Ratings are stored with local progress and included in backups. The optional activities link to existing objective questions and simulator labs. Each domain also includes an original performance-based exercise with a worked solution. The entire course works offline. Use the CompTIA outline linked in the course to check the scope for your appointment.
 

@@ -68,6 +68,13 @@ table.t th { text-align: left; font-weight: 600; color: var(--muted); font-size:
 table.t th, table.t td { padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 table.t tr:hover td { background: var(--panel2); }
 .flash-study { width: 100%; max-width: 1000px; margin-inline: auto; gap: 14px; }
+.study-resume { gap: 10px; }
+.study-resume h2 { margin: 0; }
+.study-resume-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 8px; }
+.study-resume-items > div { border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.study-resume-items h3 { margin: 0; }
+.study-resume-items p { color: var(--muted); font-size: 13px; margin: 6px 0 10px; }
+.study-resume-items .btn { white-space: normal; text-decoration: none; }
 .flash-tabs { border-bottom: 1px solid var(--border); }
 .flash-tabs .btn { padding: 9px 13px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); }
 .flash-tabs .btn[aria-pressed='true'] { color: var(--text); border-color: var(--accent); font-weight: 650; }

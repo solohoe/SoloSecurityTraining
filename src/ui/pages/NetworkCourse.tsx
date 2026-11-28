@@ -52,7 +52,7 @@ function LessonBody({ objectiveId, dueCount }: { objectiveId: string; dueCount: 
 
   return (
     <>
-      <StudySheet libraryHref={libraryHref} label={`${domain.title} · ${objective.id}`} title={lesson.title}
+      <StudySheet cert="NETP" topic={objective.id} libraryHref={libraryHref} label={`${domain.title} · ${objective.id}`} title={lesson.title}
         vocabulary={vocabulary} footer={<>
           {index > 0 && <a className="btn" href={lessonHref(objectives[index - 1].id)}>← Previous topic</a>}
           {index + 1 < objectives.length

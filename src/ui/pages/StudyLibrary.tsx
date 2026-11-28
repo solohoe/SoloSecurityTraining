@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import type { CertId } from '../../labs/types';
+import { flush, update } from '../../store/store';
 
 interface TopicGroup {
   id: string;
@@ -72,7 +74,9 @@ export function StudyLibrary({ name, exam, groups, outline, examples, action }: 
   );
 }
 
-export function StudySheet({ libraryHref, label, title, vocabulary, children, footer }: {
+export function StudySheet({ cert, topic, libraryHref, label, title, vocabulary, children, footer }: {
+  cert: CertId;
+  topic: string;
   libraryHref: string;
   label: string;
   title: string;
@@ -81,6 +85,12 @@ export function StudySheet({ libraryHref, label, title, vocabulary, children, fo
   footer: ReactNode;
 }) {
   const heading = useStudyHeading();
+  useLayoutEffect(() => {
+    update((data) => data.settings.lastStudy?.cert === cert && data.settings.lastStudy.topic === topic ? data : ({
+      ...data, settings: { ...data.settings, lastStudy: { cert, topic } },
+    }));
+    void flush();
+  }, [cert, topic]);
   return (
     <>
       <a className="net-back" href={libraryHref}>← All topics</a>

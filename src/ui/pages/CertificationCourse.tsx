@@ -1,4 +1,5 @@
 import { certMap, domainLabs } from '../../data/objectives';
+import { certificationTopicId } from '../../core/studyResume';
 import { certificationVocabulary } from '../../data/certificationVocabulary';
 import { lessonExplanations, lessonScenarios } from '../../data/studyLessons';
 import { studyTopics } from '../../data/studyTopics';
@@ -18,7 +19,6 @@ const EXAMPLES: Record<Certification, string> = {
   SECP: 'zero trust or encryption', GICSP: 'PLC or Purdue',
   CYSA: 'SIEM or vulnerability', GRID: 'containment or historian',
 };
-const sheetId = (domain: string, title: string) => `${domain}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}`;
 
 export function CertificationCourse({ cert, name, selected }: { cert: Certification; name: string; selected?: string }) {
   const map = certMap(cert);
@@ -28,7 +28,7 @@ export function CertificationCourse({ cert, name, selected }: { cert: Certificat
     ...domain,
     topics: studyTopics(cert, domain.id).map((topic) => {
       const vocabulary = certificationVocabulary.get(topic.title)!;
-      const id = sheetId(domain.id, topic.title);
+      const id = certificationTopicId(domain.id, topic.title);
       return {
         id,
         title: topic.title,
@@ -50,7 +50,7 @@ export function CertificationCourse({ cert, name, selected }: { cert: Certificat
   return (
     <section className="net-course" aria-label={`${name} study course`}>
       {selected === 'review' ? <StudyReview cert={cert} libraryHref={libraryHref} {...review} /> : sheet ? <>
-        <StudySheet libraryHref={libraryHref} label={sheet.domain.title} title={sheet.title} vocabulary={sheet.vocabulary}
+        <StudySheet cert={cert} topic={sheet.id} libraryHref={libraryHref} label={sheet.domain.title} title={sheet.title} vocabulary={sheet.vocabulary}
           footer={<>
             {index > 0 && <a className="btn" href={sheets[index - 1].href}>← Previous topic</a>}
             {index + 1 < sheets.length ? <a className="btn primary" href={sheets[index + 1].href}>Next topic →</a>
