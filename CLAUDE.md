@@ -107,8 +107,8 @@ Build output is one self-contained file: `dist/index.html`.
   - Phase 15 (0.20.0): Study Guide, Ready to book? dashboard, three timed command drills, Cybersecurity Labs navigation and a Project Portfolio with Markdown export. Focused tests: `tests/phase15.test.ts`.
   - Phase 16 (0.21.0): Network+ Review Coach, unseen troubleshooting drills, 24 new Network+ questions and file-based device handoff. Focused tests: tests/phase16.test.ts.
   - Phase 17 (0.22.0): Projects workspace with a simulated SOC investigation, separate factual checks and report rubric, saved drafts, and incident-report export.
-  - Phase 18 (0.23.0): Flashcards supports certification selection, topic filters, searchable Terms & Definitions and recall practice. Version 0.23.1 adds 88 cards and fixes advancement after a miss. Version 0.23.2 adds 24 offline lessons with explanations for all 100 mapped objectives, plus examples and checks. Version 0.23.3 adds 55 detailed topics and official exam outline links.
-- 152 functional labs (all), 14 practical exams, 324 questions. The full suite contains 811 tests.
+  - Phase 18 (0.23.0): Flashcards supports certification selection, topic filters, searchable Terms & Definitions and recall practice. Version 0.23.1 adds 88 cards and fixes advancement after a miss. Version 0.23.2 adds 24 offline lessons with explanations for all 100 mapped objectives, plus examples and checks. Version 0.23.3 adds 55 detailed topics and official exam outline links. Version 0.23.4 adds the Network+ N10-009 objective-by-objective course.
+- 152 functional labs (all), 14 practical exams, 324 questions. The full suite contains 813 tests.
 
 ## Remaining
 - Phases 1–18 of the agreed roadmap are complete. Future scope is listed in `AGENTS.md` and awaits direction.

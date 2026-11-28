@@ -50,7 +50,7 @@ Use Node.js 24 LTS for local development.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 811 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
+npm test           # 813 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -145,7 +145,9 @@ Projects are multi-step assignments with an open investigation order and a deliv
 
 ## Study guide and skills report
 
-Open **Study Guide**, choose a certification, and start in **Lessons**. Read the detailed topics, try the practice questions, and check your answers. Then use the worked examples, objective summaries, labs, and practice sets. The 24 domains, 55 detailed topics and 100 objective summaries work offline. Each certification links to its official outline for checking remaining coverage. CySA+ includes new CS0-004 material alongside the earlier academy question mappings. Open **Weekly plan & readiness** for the schedule and readiness evidence. Weekly estimates use the hours in Settings and keep individual activities together. Use **Ready to book?** to compare academy evidence across questions, mocks, practical exams and labs. Open **Command Library → Timed command practice** for a two-minute drill, or **Project Portfolio** to review and export your completed lab evidence.
+Open **Study Guide → CompTIA Network+ → Lessons** for the N10-009 course. The five weighted domains contain 25 individually linkable objective lessons based on CompTIA’s objectives document version 6.0. Each lesson teaches the concepts, includes an answer reveal and links directly to existing objective questions and simulator labs. Each domain also includes an original performance-based exercise with a worked solution. The entire course works offline. Use the CompTIA outline linked in the course to check the scope for your appointment.
+
+Open **Study Guide**, choose another certification, and start in **Lessons**. Read the detailed topics, try the practice questions, and check your answers. Then use the worked examples, objective summaries, labs, and practice sets. The 24 domains, 55 detailed topics and 100 objective summaries work offline. Each certification links to its official outline for checking remaining coverage. CySA+ includes new CS0-004 material alongside the earlier academy question mappings. Open **Weekly plan & readiness** for the schedule and readiness evidence. Weekly estimates use the hours in Settings and keep individual activities together. Use **Ready to book?** to compare academy evidence across questions, mocks, practical exams and labs. Open **Command Library → Timed command practice** for a two-minute drill, or **Project Portfolio** to review and export your completed lab evidence.
 
 ## Simulator scope (honest limits)
 

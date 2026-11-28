@@ -7,16 +7,16 @@ import { CATALOG, CERTS } from '../../labs/catalog';
 import type { CertId } from '../../labs/types';
 import { useData } from '../../store/store';
 import { Bar, fmtDate } from '../components/common';
+import { NetworkCourse } from './NetworkCourse';
 
-const EXAM_OUTLINES: Record<CertId, string> = {
-  NETP: 'https://assets.ctfassets.net/82ripq7fjls2/113XqW3JHT7AlIU33M63I0/af42da2af7383a38f318bad10aa9afbd/Network_Plus_N10-009_Exam_Objectives.pdf',
+const EXAM_OUTLINES: Record<Exclude<CertId, 'NETP'>, string> = {
   SECP: 'https://assets.ctfassets.net/82ripq7fjls2/6TYWUym0Nudqa8nGEnegjG/0f9b974d3b1837fe85ab8e6553f4d623/CompTIA-Security-Plus-SY0-701-Exam-Objectives.pdf',
   CYSA: 'https://assets.ctfassets.net/82ripq7fjls2/7Jv57l5txHwf8jLAOsJLJy/fbd613435dca8013df644cc765d8f212/CompTIA_CySA__CS0-004_Exam_Objectives_2.0.pdf',
   GICSP: 'https://www.giac.org/certifications/global-industrial-cyber-security-professional-gicsp/',
   GRID: 'https://www.giac.org/certifications/response-industrial-defense-grid/',
 };
 
-export function StudyGuide() {
+export function StudyGuide({ networkObjective }: { networkObjective?: string }) {
   const [cert, setCert] = useState<CertId>(STUDY_ORDER[0]);
   const [view, setView] = useState<'lessons' | 'plan'>('lessons');
   const data = useData();
@@ -40,7 +40,8 @@ export function StudyGuide() {
           onClick={() => setView('plan')}>Weekly plan &amp; readiness</button>
         {cert === 'NETP' && <a className="btn" href="#review-coach">Network+ Review Coach</a>}
       </div>
-      {view === 'lessons' ? <CertificationLessons key={cert} cert={cert} name={name} /> : <>
+      {view === 'lessons' ? (cert === 'NETP' ? <NetworkCourse objectiveId={networkObjective} />
+        : <CertificationLessons key={cert} cert={cert} name={name} />) : <>
       <section className="card col">
         <h2>Ready to book?</h2>
         <p className="small muted">Use this academy evidence to plan your next review. It cannot predict a certification result.</p>
@@ -91,7 +92,7 @@ export function StudyGuide() {
   );
 }
 
-function CertificationLessons({ cert, name }: { cert: CertId; name: string }) {
+function CertificationLessons({ cert, name }: { cert: Exclude<CertId, 'NETP'>; name: string }) {
   const map = certMap(cert);
   const domains = map.domains.filter((domain) => !domain.foundation);
   const [domainIndex, setDomainIndex] = useState(0);

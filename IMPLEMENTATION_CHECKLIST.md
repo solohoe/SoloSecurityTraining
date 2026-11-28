@@ -2,6 +2,11 @@
 
 Legend: [x] done & tested · [~] partial · [ ] planned
 
+## Network+ course (0.23.4)
+- [x] 25 N10-009 objective lessons based on CompTIA document version 6.0
+- [x] Five domain exercises with worked solutions and simulator lab links
+- [x] Offline lesson navigation, objective questions, flashcards and timed mock links
+
 ## Expanded certification study (0.23.3)
 - [x] 55 detailed topics and original practice questions across all five certifications
 - [x] Official outlines and additional CS0-004 theory

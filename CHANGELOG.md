@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.4 – Network+ N10-009 course
+- Rebuilds Network+ Lessons around all 25 numbered objectives in CompTIA’s N10-009 exam outline, document version 6.0.
+- Adds individual lesson links, original knowledge checks, five domain exercises and worked solutions, and direct access to existing labs, flashcards, practice questions and mocks.
+
 ## 0.23.3 – Expanded certification study material
 - Adds 55 detailed study topics with original practice questions and explanations across all five certification tracks.
 - Adds official exam outline links and teaches newer CySA+ material, including AI governance and application and supply-chain assessment. The existing CySA+ question mapping remains labeled.

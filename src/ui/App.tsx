@@ -74,7 +74,7 @@ export function App() {
 
   let page;
   switch (parts[0]) {
-    case 'study': page = <StudyGuide />; break;
+    case 'study': page = <StudyGuide key={route} networkObjective={parts[1] === 'NETP' ? parts[2] : undefined} />; break;
     case 'daily': page = <DailyTraining />; break;
     case 'paths': page = <LearningPaths />; break;
     case 'library': page = <Library />; break;
