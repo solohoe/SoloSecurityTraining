@@ -35,22 +35,17 @@ export function NetworkCourse({ objectiveId }: { objectiveId?: string }) {
         <div>
           <div className="net-course-code">N10-009</div>
           <h2>Network+ Study Guide</h2>
-          <p>{recall.length} of {objectives.length} lessons practiced</p>
         </div>
-        <a className={review ? 'btn' : 'btn primary'} href={review ? lessonHref(next?.id ?? '1.1') : lessonHref('review')}>
-          {review ? 'Back to lessons' : `Review due (${due.length})`}
-        </a>
+        {review && <a className="btn" href={lessonHref(next?.id ?? '1.1')}>Back to lessons</a>}
       </header>
       {review ? <ReviewSession due={due.map(({ id }) => id)} nextDue={nextDue} nextLesson={next?.id} />
-        : <LessonBody objectiveId={objectiveId} />}
+        : <LessonBody objectiveId={objectiveId} dueCount={due.length} />}
     </section>
   );
 }
 
-function LessonBody({ objectiveId }: { objectiveId?: string }) {
+function LessonBody({ objectiveId, dueCount }: { objectiveId?: string; dueCount: number }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const outline = useRef<HTMLDetailsElement>(null);
-  const [mode, setMode] = useState<'learn' | 'recall' | 'apply'>('learn');
   const index = Math.max(0, objectives.findIndex((objective) => objective.id === objectiveId));
   const objective = objectives[index];
   const domain = domains.find((item) => item.objectives.includes(objective))!;
@@ -62,59 +57,49 @@ function LessonBody({ objectiveId }: { objectiveId?: string }) {
 
   return (
     <>
-      <details ref={outline} className="net-outline">
-        <summary>Course outline <span>{domain.title} · {domain.weight}%</span></summary>
-        <nav aria-label="Network+ course outline">
+      <label className="net-lesson-picker">
+        <span>Choose a lesson</span>
+        <select value={objective.id} onChange={(event) => { window.location.hash = lessonHref(event.target.value); }}>
           {domains.map((item) => (
-            <div key={item.id} className="net-outline-domain">
-              <h3>{item.title} <span>{item.weight}%</span></h3>
+            <optgroup key={item.id} label={`${item.title} · ${item.weight}%`}>
               {item.objectives.map((chapter) => (
-                <a key={chapter.id} href={lessonHref(chapter.id)}
-                  aria-current={chapter.id === objective.id ? 'page' : undefined}
-                  onClick={() => { if (outline.current) outline.current.open = false; }}>
-                  <span>{chapter.id}</span> {networkLessons.get(chapter.id)?.title}
-                </a>
+                <option key={chapter.id} value={chapter.id}>{chapter.id} · {networkLessons.get(chapter.id)?.title}</option>
               ))}
-            </div>
+            </optgroup>
           ))}
-          <a className="small" href={NETWORK_PLUS_OUTLINE} target="_blank" rel="noreferrer">CompTIA exam objectives ↗</a>
-        </nav>
-      </details>
+        </select>
+      </label>
       <article className="card net-lesson" aria-labelledby="study-lesson-title">
         <header className="net-lesson-head">
           <div className="small muted">Lesson {index + 1} of {objectives.length} · Objective {objective.id}</div>
           <h2 id="study-lesson-title" ref={heading} tabIndex={-1}>{lesson.title}</h2>
-          <div className="net-steps" aria-label="Lesson activities">
-            {(['learn', 'recall', 'apply'] as const).map((step, position) => (
-              <button key={step} type="button" aria-pressed={mode === step} onClick={() => setMode(step)}>
-                <span aria-hidden="true">{position + 1}</span>{step === 'learn' ? 'Learn' : step === 'recall' ? 'Recall' : 'Apply'}
-              </button>
-            ))}
-          </div>
         </header>
 
-        {mode === 'learn' && <div className="net-lesson-body">
+        <div className="net-lesson-body">
           {lesson.sections.map((section) => (
             <section className="net-reading" key={section.title}>
               <h3>{section.title}</h3>
               <p>{section.text}</p>
             </section>
           ))}
-          <button className="btn primary" onClick={() => { setMode('recall'); heading.current?.focus(); }}>Try from memory</button>
-        </div>}
-        {mode === 'recall' && <div className="net-lesson-body">
-          <RecallCard key={objective.id} id={objective.id} />
-          <button className="btn" onClick={() => { setMode('apply'); heading.current?.focus(); }}>Apply this lesson</button>
-        </div>}
-        {mode === 'apply' && <div className="net-lesson-body"><LessonPractice objective={objective} domain={domain} /></div>}
+        </div>
 
         <footer className="net-lesson-footer">
           {index > 0 && <a className="btn" href={lessonHref(objectives[index - 1].id)}>Previous lesson</a>}
           {index + 1 < objectives.length
-            ? <a className="btn" href={lessonHref(objectives[index + 1].id)}>Next lesson</a>
-            : <a className="btn" href="#questions/NETP/mock">Take a timed mock</a>}
+            ? <a className="btn primary" href={lessonHref(objectives[index + 1].id)}>Next lesson</a>
+            : <a className="btn" href={lessonHref('1.1')}>Back to first lesson</a>}
         </footer>
       </article>
+      <details className="net-outline net-extras">
+        <summary>Optional practice{dueCount > 0 && <span>{dueCount} due for review</span>}</summary>
+        <div className="net-lesson-body">
+          <RecallCard key={objective.id} id={objective.id} />
+          <a href={lessonHref('review')}>Open spaced review</a>
+          <LessonPractice objective={objective} domain={domain} />
+          <a href={NETWORK_PLUS_OUTLINE} target="_blank" rel="noreferrer">CompTIA exam objectives ↗</a>
+        </div>
+      </details>
     </>
   );
 }

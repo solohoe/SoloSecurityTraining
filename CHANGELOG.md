@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.6 – Reading-first Network+ guide
+- Opens directly to the reading with a lesson picker and next/previous links.
+- Groups recall, spaced review and lab activities under Optional practice.
+- Provides a direct way back from Network+ objective questions to the matching lesson.
+
 ## 0.23.5 – Network+ learning layout and spaced review
 - Replaces the dense Network+ study page with a focused lesson view, collapsible course outline and Learn, Recall and Apply activities.
 - Adds self-rated recall with explanations, short retries for misses and progressively spaced reviews for successful recall. Review ratings are included in existing backups.

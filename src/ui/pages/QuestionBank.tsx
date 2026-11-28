@@ -25,6 +25,9 @@ export function QuestionBank({ initialCert, initialDomain, initialObjective }: {
   return (
     <div className="col" style={{ gap: 12, maxWidth: 1000 }}>
       <h1>Question bank</h1>
+      {cert === 'NETP' && requestedCert === 'NETP' && initialObjective && (
+        <a href={`#study/NETP/${initialObjective}`}>Back to the study lesson</a>
+      )}
       <div className="card small">
         Exam-style scenario questions mapped to each certification's objectives, with an explanation for every option. These are <b>original practice items written for this academy</b>, not real exam questions, and scores describe your performance here only – they do not predict an exam result. Labs stay the main training method; questions check the theory around them.
       </div>

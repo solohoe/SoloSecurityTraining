@@ -178,29 +178,21 @@ table.t tr:hover td { background: var(--panel2); }
 .study-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .study-toolbar h1 { margin: 0; }
 .study-toolbar select { max-width: 100%; min-height: 36px; }
-.net-course { display: grid; gap: 12px; width: 100%; max-width: 830px; margin-inline: auto; }
+.net-course { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; max-width: 830px; margin-inline: auto; }
 .net-course-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 18px clamp(14px, 4vw, 30px); border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 11%, var(--panel)), var(--panel)); }
 .net-course-code { color: var(--accent); font: 650 12px var(--mono); letter-spacing: .06em; }
 .net-course-head h2 { font-size: clamp(20px, 4vw, 31px); line-height: 1.2; margin: 5px 0; }
-.net-course-head p { margin: 0; color: var(--muted); }
 .net-outline { border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
 .net-outline > summary { padding: 11px 16px; cursor: pointer; font-weight: 600; }
 .net-outline > summary span { margin-inline-start: 8px; color: var(--muted); font-size: 12px; font-weight: 400; }
-.net-outline nav { display: grid; gap: 12px; padding: 0 16px 16px; }
-.net-outline-domain h3 { margin: 0; padding: 6px 0; }
-.net-outline-domain h3 span { color: var(--muted); font-weight: 400; }
-.net-outline-domain a { display: block; padding: 5px 8px; border-radius: 6px; text-decoration: none; color: var(--text); }
-.net-outline-domain a span { color: var(--muted); font-family: var(--mono); margin-inline-end: 4px; }
-.net-outline-domain a:hover, .net-outline-domain a[aria-current] { background: var(--panel2); }
+.net-lesson-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.net-lesson-picker > span { font-weight: 600; }
+.net-lesson-picker select { flex: 1 1 16rem; min-width: 0; max-width: 100%; min-height: 42px; }
 .net-lesson.card { border-radius: 12px; padding: 0; min-width: 0; }
 .net-lesson-head, .net-lesson-body, .net-lesson-footer { padding: clamp(15px, 4vw, 28px); }
 .net-lesson.card.net-lesson-body { padding: clamp(15px, 4vw, 28px); }
 .net-lesson-head { padding-bottom: 0; }
-.net-lesson-head h2 { font-size: clamp(19px, 4vw, 28px); line-height: 1.22; margin: 5px 0 16px; }
-.net-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-bottom: 1px solid var(--border); }
-.net-steps button { padding: 9px 4px; min-height: 44px; color: var(--muted); border: 0; border-bottom: 2px solid transparent; background: transparent; cursor: pointer; }
-.net-steps button[aria-pressed='true'] { color: var(--text); border-color: var(--accent); font-weight: 650; }
-.net-steps span { margin-inline-end: 4px; color: var(--muted); font-size: 11px; }
+.net-lesson-head h2 { font-size: clamp(19px, 4vw, 28px); line-height: 1.22; margin: 5px 0 0; }
 .net-lesson-body { display: grid; justify-items: start; gap: 20px; font-size: 15px; line-height: 1.7; }
 .net-lesson-body p, .net-lesson-body h2, .net-lesson-body h3 { margin: 0; }
 .net-reading { max-width: 68ch; min-width: 0; }
