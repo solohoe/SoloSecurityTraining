@@ -88,7 +88,7 @@ export function App() {
     case 'certs': page = <CertTracker />; break;
     case 'commands': page = <CommandLibrary />; break;
     case 'command-practice': page = <CommandPractice />; break;
-    case 'flashcards': page = <Flashcards key={route} initialTopic={parts[1]} />; break;
+    case 'flashcards': page = <Flashcards key={route} initialTopic={parts[1]} initialCert={parts[2]} />; break;
     case 'mistakes': page = <MistakeJournal />; break;
     case 'kb': page = <KnowledgeBase />; break;
     case 'projects': page = <Projects key={route} runId={parts[1]} />; break;

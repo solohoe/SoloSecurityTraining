@@ -47,7 +47,7 @@ export function StudyGuide() {
         </div>
       </section>
       <section className="card col">
-        <h2>{name} weekly plan</h2>
+        <div className="row"><h2 className="grow">{name} weekly plan</h2><a className="btn sm" href={`#flashcards/cert/${cert}`}>Study flashcards</a></div>
         <div className="small">{plan.completed}/{plan.total} activities complete · {plan.budget / 60} hours per week from <a href="#app-settings">Settings</a></div>
         <Bar pct={100 * plan.completed / Math.max(1, plan.total)} />
         {plan.budget === 0 && <div className="muted">Set a weekly schedule to group activities into weeks.</div>}

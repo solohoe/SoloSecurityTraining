@@ -126,6 +126,7 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 | 15 | 0.20.0 | Schedule-based Study Guide, Ready to book? dashboard, timed command drills and Project Portfolio with Markdown skills report |
 | 16 | 0.21.0 | Network+ Review Coach, unseen troubleshooting and debriefs, 24 new Network+ questions, desktop/iPad file handoff |
 | 17 | 0.22.0 | SOC investigation project with an open-order evidence workspace, saved incident reports and portfolio integration |
+| 18 | 0.23.0 | Certification flashcard filters and searchable Terms & Definitions view |
 
 **Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **808 automated tests**.
 
@@ -133,7 +134,7 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 
 ## 4. Remaining phases and implementation checklist
 
-The agreed roadmap from 2026-11-26 is complete through Phase 17.
+The agreed roadmap from 2026-11-26 is complete through Phase 18.
 
 ### Longer-term / not scheduled (keep labelled "planned")
 - AI tutor (would need a server-side key); built-in hints exist instead.
@@ -314,4 +315,4 @@ background is fine).
 
 ## 10. Exactly where to resume
 
-**Phase 17 (SOC investigation project), version 0.22.0, is complete.** The first Projects workflow is available at `#projects`. Project-specific checks live in `tests/projects.test.ts`. See §4 for future ideas.
+**Phase 18 (flashcard study), version 0.23.0, is complete.** The first Projects workflow is available at `#projects`. Project-specific checks live in `tests/projects.test.ts`. See §4 for future ideas.

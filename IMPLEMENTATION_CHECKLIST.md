@@ -2,6 +2,10 @@
 
 Legend: [x] done & tested · [~] partial · [ ] planned
 
+## Phase 18 (0.23.0)
+- [x] Certification and topic filters backed by the Study Guide decks
+- [x] Searchable Terms & Definitions and separate recall practice
+
 ## Phase 17 (0.22.0)
 - [x] Separate Projects entry with one open-order simulated SOC investigation
 - [x] Seeded identity, endpoint and firewall evidence in the existing simulated terminal
