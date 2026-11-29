@@ -31,7 +31,7 @@ export function StudyGuide({ certification, topic, missedQuestion }: { certifica
         </div>
       </div>
       {view === 'lessons' ? (cert === 'NETP' ? <NetworkCourse objectiveId={topic} missedQuestion={missedQuestion} />
-        : <CertificationCourse cert={cert} name={name} selected={topic} />) : <>
+        : <CertificationCourse cert={cert} name={name} selected={topic} missedQuestion={missedQuestion} />) : <>
       <section className="card col">
         <h2>Ready to book?</h2>
         {cert === 'NETP' && <a href="#review-coach">Network+ Review Coach</a>}

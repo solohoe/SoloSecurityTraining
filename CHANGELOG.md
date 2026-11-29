@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.13 – Review missed questions across all certifications
+- Adds study-sheet links and different-question follow-ups for Security+, GICSP, CySA+, and GRID alongside Network+.
+- Shows the specific missed objective on the corresponding study sheet, with the existing Question Bank mapping preserved.
+
 ## 0.23.12 – Review missed Network+ questions
 - Links missed Network+ practice and graded mock questions to the matching study sheet.
 - Starts a different question on the same objective directly from that sheet.

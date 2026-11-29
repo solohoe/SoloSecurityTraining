@@ -145,7 +145,7 @@ Projects are multi-step assignments with an open investigation order and a deliv
 
 ## Study guide and skills report
 
-After missing a Network+ question, choose **Review this topic** to open its study sheet. **Try a different question** starts a follow-up on the same objective.
+After missing a question in any of the five certifications, choose **Review this topic** to open its study sheet. **Try a different question** starts a follow-up on the same objective.
 
 On the **Dashboard**, use **Continue studying** to resume your last study sheet, open a due review queue, or try one related activity.
 

@@ -1,18 +1,22 @@
 import { expect, it } from 'vitest';
 import { BANK } from '../src/data/questions';
-import { differentQuestion, networkReviewHref, networkReviewQuestion } from '../src/core/questionReview';
+import { differentQuestion, questionReviewHref, questionRetryHref, questionStudyTopic, reviewQuestion } from '../src/core/questionReview';
 
-it('offers a different question for every Network+ objective and rejects mismatched review links', () => {
-  for (const missed of BANK.filter(({ cert }) => cert === 'NETP')) {
-    expect(networkReviewHref(missed)).toBe(`#study/NETP/${missed.obj}/${missed.id}`);
-    expect(networkReviewQuestion(missed.id, missed.obj, missed.domain)).toBe(missed);
-    expect(networkReviewQuestion(missed.id, missed.obj, 'invalid')).toBeUndefined();
-    expect(networkReviewQuestion(missed.id, 'invalid')).toBeUndefined();
+it('opens a mapped study sheet and offers a different question for every certification objective', () => {
+  for (const missed of BANK) {
+    const topic = questionStudyTopic(missed);
+    expect(topic, missed.id).toBeTruthy();
+    expect(questionReviewHref(missed)).toBe(`#study/${missed.cert}/${topic}/${missed.id}`);
+    expect(questionRetryHref(missed)).toBe(`#questions/${missed.cert}/${missed.domain}/${missed.obj}/${missed.id}`);
+    expect(reviewQuestion(missed.id, missed.cert, { objective: missed.obj, domain: missed.domain, topic })).toBe(missed);
+    expect(reviewQuestion(missed.id, missed.cert, { domain: 'invalid' })).toBeUndefined();
+    expect(reviewQuestion(missed.id, missed.cert, { objective: 'invalid' })).toBeUndefined();
+    expect(reviewQuestion(missed.id, missed.cert, { topic: 'invalid' })).toBeUndefined();
     const retry = differentQuestion(missed, []);
     expect(retry).toHaveLength(1);
-    expect(retry[0]).toMatchObject({ cert: 'NETP', obj: missed.obj, domain: missed.domain });
+    expect(retry[0]).toMatchObject({ cert: missed.cert, obj: missed.obj, domain: missed.domain });
     expect(retry[0].id).not.toBe(missed.id);
   }
   const other = BANK.find(({ cert }) => cert !== 'NETP')!;
-  expect(networkReviewQuestion(other.id, other.obj, other.domain)).toBeUndefined();
+  expect(reviewQuestion(other.id, 'NETP', { objective: other.obj, domain: other.domain })).toBeUndefined();
 });

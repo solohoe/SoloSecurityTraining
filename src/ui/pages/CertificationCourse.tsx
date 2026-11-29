@@ -1,5 +1,6 @@
 import { certMap, domainLabs } from '../../data/objectives';
 import { certificationTopicId } from '../../core/studyResume';
+import { questionRetryHref, reviewQuestion } from '../../core/questionReview';
 import { certificationVocabulary } from '../../data/certificationVocabulary';
 import { lessonExplanations, lessonScenarios } from '../../data/studyLessons';
 import { studyTopics } from '../../data/studyTopics';
@@ -20,7 +21,9 @@ const EXAMPLES: Record<Certification, string> = {
   CYSA: 'SIEM or vulnerability', GRID: 'containment or historian',
 };
 
-export function CertificationCourse({ cert, name, selected }: { cert: Certification; name: string; selected?: string }) {
+export function CertificationCourse({ cert, name, selected, missedQuestion }: {
+  cert: Certification; name: string; selected?: string; missedQuestion?: string;
+}) {
   const map = certMap(cert);
   const libraryHref = `#study/${cert}`;
   const hrefFor = (id: string) => `${libraryHref}/${id}`;
@@ -46,16 +49,23 @@ export function CertificationCourse({ cert, name, selected }: { cert: Certificat
   const review = useStudyReview(cert, sheets);
   const index = sheets.findIndex(({ id }) => id === selected);
   const sheet = sheets[index];
+  const missed = sheet ? reviewQuestion(missedQuestion, cert, { topic: sheet.id, domain: sheet.domain.id }) : undefined;
+  const missedObjective = missed && sheet.domain.objectives.find(({ id }) => id === missed.obj);
 
   return (
     <section className="net-course" aria-label={`${name} study course`}>
       {selected === 'review' ? <StudyReview cert={cert} libraryHref={libraryHref} {...review} /> : sheet ? <>
         <StudySheet cert={cert} topic={sheet.id} libraryHref={libraryHref} label={sheet.domain.title} title={sheet.title} vocabulary={sheet.vocabulary}
           footer={<>
+            {missed && <a className="btn primary" href={questionRetryHref(missed)}>Try a different question</a>}
             {index > 0 && <a className="btn" href={sheets[index - 1].href}>← Previous topic</a>}
-            {index + 1 < sheets.length ? <a className="btn primary" href={sheets[index + 1].href}>Next topic →</a>
+            {index + 1 < sheets.length ? <a className={missed ? 'btn' : 'btn primary'} href={sheets[index + 1].href}>Next topic →</a>
               : <a className="btn" href={libraryHref}>All topics</a>}
           </>}>
+          {missedObjective && <section className="net-reading">
+            <h3>{missedObjective.title}</h3>
+            <p>{lessonExplanations.get(`${cert} ${missedObjective.id}`)}</p>
+          </section>}
           <details className="net-reading net-background">
             <summary>Read in more detail</summary>
             <section><p>{sheet.lesson}</p></section>

@@ -1,5 +1,5 @@
 import { certMap } from '../../data/objectives';
-import { networkReviewQuestion } from '../../core/questionReview';
+import { questionRetryHref, reviewQuestion } from '../../core/questionReview';
 import { NETWORK_PLUS_OUTLINE, networkExercises, networkLessons } from '../../data/networkCourse';
 import { networkTerms } from '../../data/networkTerms';
 import { studyTopics } from '../../data/studyTopics';
@@ -50,13 +50,13 @@ function LessonBody({ objectiveId, missedQuestion, dueCount }: { objectiveId: st
   const domain = domains.find((item) => item.objectives.includes(objective))!;
   const lesson = networkLessons.get(objective.id)!;
   const vocabulary = networkTerms.get(objective.id)!;
-  const missed = networkReviewQuestion(missedQuestion, objective.id, domain.id);
+  const missed = reviewQuestion(missedQuestion, 'NETP', { objective: objective.id, domain: domain.id });
 
   return (
     <>
       <StudySheet cert="NETP" topic={objective.id} libraryHref={libraryHref} label={`${domain.title} · ${objective.id}`} title={lesson.title}
         vocabulary={vocabulary} footer={<>
-          {missed && <a className="btn primary" href={`#questions/NETP/${domain.id}/${objective.id}/${missed.id}`}>Try a different question</a>}
+          {missed && <a className="btn primary" href={questionRetryHref(missed)}>Try a different question</a>}
           {index > 0 && <a className="btn" href={lessonHref(objectives[index - 1].id)}>← Previous topic</a>}
           {index + 1 < objectives.length
             ? <a className={missed ? 'btn' : 'btn primary'} href={lessonHref(objectives[index + 1].id)}>Next topic →</a>
