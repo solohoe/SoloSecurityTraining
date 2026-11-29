@@ -50,7 +50,7 @@ Use Node.js 24 LTS for local development.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 808 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
+npm test           # 817 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
@@ -129,7 +129,7 @@ Hosts must serve the full `dist/` directory over HTTPS for this feature. Opening
 
 ## Review coach and troubleshooting
 
-Open **Review Coach** for a 30-minute Network+ session based on recent misses and lab checks. Choose a particular objective to revisit it after practising. Network Sandbox has a **Start unseen troubleshooting drill** button. Inspect the reported symptoms, diagnose and repair the simulated network, and use **Check repair** to compare it to the working baseline. After solving or revealing, the debrief shows the cause and the initial findings.
+Open **Review Coach** for a 30-minute Network+ session based on recent misses and lab checks. Choose a particular objective to revisit it after practicing. Network Sandbox has a **Start unseen troubleshooting drill** button. Inspect the reported symptoms, diagnose and repair the simulated network, and use **Check repair** to compare it to the working baseline. After solving or revealing, the debrief shows the cause and the initial findings.
 
 ## Desktop and iPad handoff
 
@@ -137,7 +137,7 @@ Open the academy on both devices from the standalone build or the same static si
 
 ## Flashcards by certification
 
-Open **Flashcards**, choose a certification or topic, then select **Terms & Definitions** to search and read cards side by side. Switch to **Flashcard practice** for due, missed or all cards in the same selection. The **Study flashcards** button in each certification’s Study Guide opens its decks directly.
+Open **Flashcards** and use the **Study list** to search or filter terms and definitions shown side by side. Choose **Hide all definitions** to quiz yourself, tap the definition box to reveal or hide one answer, or choose **Show all definitions** to read the deck. Switch to **Flashcard practice** for due, missed or all cards in the same selection. The **Study flashcards** button in each certification’s Study Guide opens its decks directly. Marking a card **Missed it** advances practice and keeps the card available for review.
 
 ## Projects
 
@@ -145,7 +145,13 @@ Projects are multi-step assignments with an open investigation order and a deliv
 
 ## Study guide and skills report
 
-Open **Study Guide** to choose a certification. Weekly estimates use the hours in Settings and keep individual activities together. Use **Ready to book?** to compare academy evidence across questions, mocks, practical exams and labs. Open **Command Library → Timed command practice** for a two-minute drill, or **Project Portfolio** to review and export your completed lab evidence.
+After missing a question in any of the five certifications, choose **Review this topic** to open its study sheet. **Try a different question** starts a follow-up on the same objective.
+
+On the **Dashboard**, use **Continue studying** to resume your last study sheet, open a due review queue, or try one related activity.
+
+Open **Study Guide → CompTIA Network+ → Lessons** for the N10-009 course. The five weighted domains contain 25 individually linkable objective lessons based on CompTIA’s objectives document version 6.0. The **Study Library** lists all 25 topics by exam domain. Search using a topic name or a term such as VLAN. Select a topic to open a study sheet with a memory cue and key-term cards. **Read in more detail** opens the longer explanation, and **All topics** returns to the library. **Optional practice** contains the recall question, scheduled reviews and links to related activities. Misses return after ten minutes, and successful recalls move to 1, 3, 7, 14, then 30 days. Ratings are stored with local progress and included in backups. The optional activities link to existing objective questions and simulator labs. Each domain also includes an original performance-based exercise with a worked solution. The entire course works offline. Use the CompTIA outline linked in the course to check the scope for your appointment.
+
+Use the certification selector for the Security+, GICSP, CySA+, and GRID libraries. Their 40 study sheets include key-term cards, memory cues, and optional practice. The detailed lessons and domain objective summaries still work offline. Recall ratings and due reviews are tracked separately by certification. Each certification links to its official outline for checking remaining coverage. CySA+ includes new CS0-004 material alongside the earlier academy question mappings. Open **Weekly plan & readiness** for the schedule and readiness evidence. Weekly estimates use the hours in Settings and keep individual activities together. Use **Ready to book?** to compare academy evidence across questions, mocks, practical exams and labs. Open **Command Library → Timed command practice** for a two-minute drill, or **Project Portfolio** to review and export your completed lab evidence.
 
 ## Simulator scope (honest limits)
 

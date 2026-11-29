@@ -1,5 +1,60 @@
 # Changelog
 
+## 0.23.13 – Review missed questions across all certifications
+- Adds study-sheet links and different-question follow-ups for Security+, GICSP, CySA+, and GRID alongside Network+.
+- Shows the specific missed objective on the corresponding study sheet, with the existing Question Bank mapping preserved.
+
+## 0.23.12 – Review missed Network+ questions
+- Links missed Network+ practice and graded mock questions to the matching study sheet.
+- Starts a different question on the same objective directly from that sheet.
+
+## 0.23.11 – Continue studying
+- Adds a dashboard shortcut to the last study sheet, a count of due study sheet reviews, and one suggested next activity.
+- Saves the last sheet with existing local settings and backups.
+
+## 0.23.10 – Flashcard study list
+- Opens Flashcards to a searchable study list with a term box and a definition box for each card.
+- Supports showing all answers, hiding all answers, and revealing or hiding individual definitions during self-study.
+- Retains the existing practice, scheduling, filters and custom cards.
+
+## 0.23.9 – Study Libraries for all certifications
+- Brings searchable libraries and topic sheets to Security+, GICSP, CySA+, and GRID, with 160 definition cards and 40 memory cues.
+- Adds saved, certification-specific spaced review while preserving the existing lessons, practice links, and Network+ progress.
+
+## 0.23.8 – Network+ Study Library
+- Replaces the lesson picker with a searchable library grouped by exam domain.
+- Opens topics as separate study sheets with a memory cue and readable definition cards. Detailed notes and practice stay available on demand.
+
+## 0.23.7 – Network+ key terms
+- Adds 194 vocabulary entries and a memory note for each of the 25 objective lessons.
+- Makes terminology the first thing shown and keeps the longer explanations and practice available on demand.
+
+## 0.23.6 – Reading-first Network+ guide
+- Opens directly to the reading with a lesson picker and next/previous links.
+- Groups recall, spaced review and lab activities under Optional practice.
+- Provides a direct way back from Network+ objective questions to the matching lesson.
+
+## 0.23.5 – Network+ learning layout and spaced review
+- Replaces the dense Network+ study page with a focused lesson view, collapsible course outline and Learn, Recall and Apply activities.
+- Adds self-rated recall with explanations, short retries for misses and progressively spaced reviews for successful recall. Review ratings are included in existing backups.
+
+## 0.23.4 – Network+ N10-009 course
+- Rebuilds Network+ Lessons around all 25 numbered objectives in CompTIA’s N10-009 exam outline, document version 6.0.
+- Adds individual lesson links, original knowledge checks, five domain exercises and worked solutions, and direct access to existing labs, flashcards, practice questions and mocks.
+
+## 0.23.3 – Expanded certification study material
+- Adds 55 detailed study topics with original practice questions and explanations across all five certification tracks.
+- Adds official exam outline links and teaches newer CySA+ material, including AI governance and application and supply-chain assessment. The existing CySA+ question mapping remains labeled.
+- Uses American spelling for practice across the app.
+
+## 0.23.2 – Certification Study Guide lessons
+- Opens the Study Guide in Lessons and keeps the schedule and readiness evidence in a separate view.
+- Adds 24 offline lessons with explanations for 100 mapped objectives across five certifications, plus worked examples, knowledge checks and links to practice.
+
+## 0.23.1 – Flashcard coverage and practice
+- Adds 88 cards and brings existing topic decks into the five certification filters. Existing card IDs and progress are preserved.
+- Advances practice after a missed card when another card is available. Missed cards remain eligible for review.
+
 ## 0.23.0 – Phase 18: Flashcard study (2026-11-28)
 - Adds certification and topic filters, searchable side-by-side terms and definitions, and direct Study Guide links.
 - Keeps recall practice, review progress and custom cards in the same Flashcards page.

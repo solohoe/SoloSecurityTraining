@@ -1433,14 +1433,14 @@ OT Remote Access|Why record/monitor vendor sessions?|Accountability and detectio
 OT Remote Access|Common remote-access mistake in OT|Port-forwarding RDP/VNC/SSH from the internet straight to an HMI or EWS
 Exam Strategy|Network+ N10-009 format|Max. 90 questions (MCQ + performance-based), 90 minutes, pass 720 on a 100–900 scale
 Exam Strategy|Security+ SY0-701 format|Max. 90 questions (MCQ + performance-based), 90 minutes, pass 750 on a 100–900 scale
-Exam Strategy|What is a performance-based question (PBQ)?|A hands-on task (configure, drag-and-drop, analyse a log) – practise them with the labs
+Exam Strategy|What is a performance-based question (PBQ)?|A hands-on task (configure, drag-and-drop, analyse a log) – practice them with the labs
 Exam Strategy|PBQ time tip|Flag long PBQs, answer the multiple-choice items first, then return – do not let one PBQ eat the clock
 Exam Strategy|"Choose TWO" questions|All chosen options must be right – no partial credit is assumed; read each option against the scenario
 Exam Strategy|Key words to spot in a stem|FIRST, BEST, MOST, LEAST, NEXT – the answer can be a correct action that is still not the best one
 Exam Strategy|Eliminate distractors|Strike options that are wrong for the scenario's layer, role or phase before choosing between the rest
 Exam Strategy|GIAC exams (GICSP, GRID) – book policy|Open book with printed notes; build a tabbed index of your notes before the exam
 Exam Strategy|Why build your own index for a GIAC exam?|Time is limited – you must find a fact in your printed notes in seconds
-Exam Strategy|How should you use mock exam results?|Review every missed question's explanation and practise the weakest objectives – not just retake the mock
+Exam Strategy|How should you use mock exam results?|Review every missed question's explanation and practice the weakest objectives – not just retake the mock
 Exam Strategy|When are you "ready to book"? (academy rule of thumb)|Consistently ≥80% on fresh mocks and the mapped labs done – a study aid, not a guarantee
 Exam Strategy|Spaced practice|Short daily sessions beat cramming – revisit missed questions after a few days
 Exam Strategy|Verify the exam version before booking|Objectives change between versions (e.g. CySA+ CS0-003 → CS0-004) – check the vendor site
@@ -1469,6 +1469,94 @@ Physical Installation|Which way should rack air intakes face?|The cold aisle. Ex
 Physical Installation|What determines whether a cable is suitable for a plenum?|Its listing and jacket rating for the pathway, as required by the site and applicable code.
 Physical Installation|What is included in an Ethernet channel length?|The permanent link plus the patch leads at both ends.
 Physical Installation|Why label both patch-panel ends?|A technician can trace and document the circuit without guessing or unplugging live links.
+Networking|OSI protocol data units|The physical layer carries bits, the data-link layer frames, the network layer packets and the transport layer segments or datagrams.
+Networking|Spine-leaf topology|Every leaf connects to every spine, giving east-west traffic predictable hop counts.
+Networking|East-west vs north-south traffic|East-west traffic moves between internal systems. North-south traffic enters or leaves the network boundary.
+Networking|Multicast|One sender addresses an interested receiver group. Forwarding infrastructure can replicate the traffic where paths diverge.
+Networking|Content delivery network (CDN)|A distributed delivery service that serves content from locations closer to users.
+Cloud Concepts|Virtual private cloud (VPC)|A logically isolated cloud network where you define address ranges, subnets and routing.
+Cloud Concepts|Cloud shared responsibility|The provider secures the underlying service. The customer handles responsibilities such as access and data protection according to the service model.
+Layer 1|Single-mode vs multimode fibre|Single-mode uses a small core and is suited to longer links. Multimode is commonly used for shorter runs.
+Layer 1|Optical link budget|The maximum optical loss a link can tolerate, estimated from transmitter power and receiver sensitivity with allowance for margin.
+Physical Installation|Structured cabling certification|Testing an installed link against its specified category or class, including parameters beyond continuity.
+IPv6|IPv6 unique local address (ULA)|An address from fc00::/7 intended for local routing, generally assigned from fd00::/8.
+Routing|Equal-cost multipath (ECMP)|Forwarding over multiple routes with equal cost, commonly distributing traffic by flow.
+Wireless|Received signal strength vs SNR|Signal strength measures received power. Signal-to-noise ratio compares that power with the noise floor.
+Wireless|Channel width trade-off|A wider channel can carry more data but consumes more spectrum and may reduce available non-overlapping channels.
+Wireless|Band steering|An access point may encourage capable clients to associate on a preferred frequency band. The client ultimately decides where to associate.
+Network Operations|Configuration baseline|A documented, approved device or service configuration used to compare changes and identify drift.
+Network Operations|IP address management (IPAM)|A system for tracking address blocks, assignments and related DHCP or DNS information.
+Network Operations|SNMP polling vs traps|Polling is a manager requesting values. A trap is an unsolicited notification from an agent.
+Network Operations|Flow telemetry vs packet capture|Flow telemetry summarises conversations. A capture records packet-level evidence and may include payload.
+Network Operations|Out-of-band management|A management path independent of the production data path, useful when regular connectivity fails.
+Network Operations|RTO vs RPO|Recovery time objective sets a target for service restoration. Recovery point objective sets a target for tolerable data loss measured in time.
+Network Operations|Mean time between failures (MTBF)|The average operating time between failures of a repairable system under specified conditions.
+Network Operations|Hot, warm and cold recovery sites|Hot sites are configured for fast recovery. Warm sites need some setup. Cold sites need more infrastructure or restoration work.
+Troubleshooting|One change at a time|Apply and verify one controlled change so its effects can be attributed and rolled back.
+Troubleshooting|Late collisions vs CRC errors|Late collisions can indicate duplex mismatch. CRC errors indicate corrupted frames and warrant checking the physical path and interfaces.
+Troubleshooting|Time-domain reflectometer (TDR)|A tool that locates impedance changes or faults in copper cabling by measuring reflected signals.
+Troubleshooting|Duplex mismatch symptom|A link may stay up while throughput is poor and error counters increase, especially under load.
+Security Controls|Control category vs function|Categories describe how controls are implemented, such as technical or physical. Functions describe effects such as preventive, detective or corrective.
+Security Controls|Compensating control|An alternate measure that reduces a risk when the preferred control cannot be implemented.
+Security Controls|Change rollback criteria|Conditions established before a change that trigger restoration of the previous known-good state.
+Security Controls|Zero trust policy enforcement point|A component that allows, monitors or terminates a connection based on the access decision.
+Crypto|Perfect forward secrecy|Protection of past session keys from later compromise of a long-term private key, typically using ephemeral key agreement.
+PKI|Certificate revocation list (CRL) vs OCSP|A CRL lists revoked certificates. OCSP requests status for a certificate from a responder.
+Threats & Mitigations|Threat actor vs threat vector vs attack surface|An actor is the source of the threat. A vector is a path of entry. The attack surface is the collection of exposed points.
+Threats & Mitigations|Supply-chain risk|A dependency, supplier or service can introduce security weaknesses into otherwise controlled systems.
+Threats & Mitigations|Indicators of suspicious account activity|New locations, unusual times or unexpected privileges can warrant investigation and corroboration with other evidence.
+Threats & Mitigations|Data execution prevention (DEP)|An operating system control that marks designated memory regions non-executable to reduce memory corruption risk.
+Security Architecture|Data states|Data at rest is stored, data in transit is moving and data in use is being processed.
+Security Architecture|Tokenisation vs encryption|Tokenisation substitutes a reference value. Encryption transforms data using a key so authorised parties can decrypt it.
+Security Architecture|Data sovereignty|Data can be subject to legal requirements associated with where it is stored or processed.
+Security Architecture|Immutable backup|A backup protected from modification or deletion for a configured retention period.
+Security Architecture|Fail-open vs fail-closed|A control failure allows access under fail-open behaviour and denies access under fail-closed behaviour.
+Security Operations|Secure asset lifecycle|Track acquisition, ownership, deployment, maintenance and verified disposal or sanitisation.
+Security Operations|SOAR|Security orchestration, automation and response coordinates tools and can automate repeatable playbook tasks with defined approvals.
+Security Operations|Credentialed scan|A vulnerability scan using authorised credentials to inspect local settings and patch levels.
+Security Operations|Forensic image|A verified copy of a storage source used to preserve evidence and support repeatable examination.
+Security Operations|Log correlation|Linking events from multiple sources by time, identity, systems or other shared attributes to test a hypothesis.
+Governance|Policy, standard, procedure and guideline|A policy sets direction, a standard defines mandatory requirements, a procedure gives steps and a guideline offers advice.
+Governance|Risk register|A record of identified risks, ratings, owners, treatment plans and review dates.
+Governance|Risk appetite vs tolerance|Appetite describes the level and kinds of risk an organisation accepts. Tolerance sets acceptable variation or thresholds.
+Governance|Third-party right to audit|A contractual provision for reviewing whether a supplier meets specified requirements.
+Governance|Awareness reporting metric|The rate or speed of staff reporting suspicious messages helps assess whether training encourages reporting.
+SOC Analysis|Normalising event timestamps|Convert times to a common reference while keeping original values and accounting for clock skew.
+SOC Analysis|False positive vs false negative|A false positive flags benign activity. A false negative misses malicious activity.
+SOC Analysis|Detection coverage gap|Activity a detection should identify but cannot reliably see due to missing telemetry, rule logic or validation.
+SOC Analysis|Threat hunt hypothesis|A testable statement about suspicious behaviour, tied to data sources and alternative explanations.
+SOC Analysis|Observable vs indicator of compromise|An observable is a recorded fact such as an IP address. An indicator adds context linking an observable or pattern to suspected compromise.
+SOC Analysis|Mean time to detect (MTTD)|The average elapsed time from the defined incident onset to discovery over a measured population.
+Vuln Mgmt|CVSS vs EPSS vs known exploitation|CVSS expresses severity. EPSS estimates near-term exploitation probability. Evidence of known exploitation shows observed use in the wild.
+Vuln Mgmt|Vulnerability prioritisation|Combine severity, exploit evidence, service exposure, asset importance and compensating controls.
+Vuln Mgmt|Vulnerability exception|A documented, approved, time-limited deviation with an owner, rationale and compensating measures.
+Vuln Mgmt|Remediation verification|Recheck the affected asset after remediation and confirm the finding is resolved or a documented mitigation is effective.
+Incident Response|Containment vs eradication vs recovery|Containment limits impact, eradication removes the cause, and recovery restores and monitors affected services.
+Incident Response|Evidence collection deviation|When safety or service constraints prevent normal collection order, record what was skipped, when and why, and preserve available alternatives.
+Incident Response|Tabletop exercise|A discussion-based scenario used to test roles, decisions and escalation paths.
+Reporting|Technical vs executive incident report|A technical report records evidence and actions. An executive summary prioritises impact, decisions and business risk.
+Reporting|Incident scope vs confidence|Scope identifies the systems, accounts and times affected. Confidence reflects how strongly evidence supports that assessment.
+Reporting|Remediation service-level target|An agreed time frame for addressing a finding based on severity, business context or policy.
+ICS Components|PLC watchdog timer|A timer checks that controller execution completes within its configured limit and triggers the configured fault response if it does not.
+ICS Components|Engineering workstation vs HMI|An engineering workstation configures control logic. An HMI displays process information and supports authorised operator interaction.
+SCADA|RTU vs PLC|An RTU commonly supports remote telemetry and control at dispersed sites. A PLC commonly executes local control logic.
+SCADA|Basic process control vs safety instrumented system|The control system regulates normal operation. The safety instrumented system detects dangerous conditions and acts to reach a safe state.
+OPC UA|Trust list|The set of certificates an OPC UA application is configured to trust. Review trust decisions and verify certificate identity before acceptance.
+OPC UA|Sign vs SignAndEncrypt|Sign provides message integrity and authenticity. SignAndEncrypt also protects confidentiality.
+Modbus|Exception response|A Modbus response with the high bit set in the function code and an exception code that describes the failure.
+DNP3 & IEC 104|Industrial time semantics|An event timestamp can describe when a field event occurred, while capture time records when the traffic was observed.
+IDMZ|Historian replica in an industrial DMZ|A replicated data service supports business access while separating that access from the control-network historian.
+IEC 62443 Design|Asset owner vs service provider vs product supplier|The owner operates the system, service providers integrate or maintain it, and suppliers develop components. Their security responsibilities differ.
+OT Remote Access|Vendor session approval and expiry|Authorise access for a specific scope and time window, monitor its use and verify it ends when the work is complete.
+ICS Firewall|Industrial rule validation|Confirm approved endpoints, direction and protocol operations against a reviewed process communication matrix.
+Asset Inventory|Passive inventory limitations|Silent or rarely active devices may be missed. Cross-check observations against engineering records and approved inspection.
+Asset Inventory|Inventory confidence|Record how each device identity was established, when it was last observed and what evidence still needs verification.
+OT Anomaly Detection|Process state and network baselines|Compare traffic with the baseline for the same plant state. Startup, shutdown and maintenance can produce legitimate deviations.
+OT Anomaly Detection|Network and process evidence correlation|Compare communication changes with historian trends and operator logs to assess whether a network event affected the physical process.
+ICS Threat Intel|Indicator relevance in OT|Validate that a reported indicator matches the site’s devices, versions, protocols or access paths before escalating.
+OT Incident Response|Operations-approved containment|Agree on a safe containment option with the responsible operator and account for loss of control or visibility.
+OT IR Planning|Golden-image restoration acceptance|Confirm the approved version, logic, configuration and expected behaviour with operations before returning equipment to service.
+OT IR Planning|OT recovery success criteria|Measure control stability, operator visibility and safety checks alongside IT availability.
 `;
 
 export const BUILTIN_CARDS: FlashCard[] = RAW.trim()

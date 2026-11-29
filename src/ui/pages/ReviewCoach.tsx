@@ -27,7 +27,7 @@ export function ReviewCoach() {
         <p className="small">{plan.score ? `${misses} missed out of ${recent.length} recent answers${lab?.failed ? ` and ${lab.failed} unmet checks in ${lab.id}` : ''}.`
           : 'Start with this objective to gather more review evidence.'}</p>
         <ol className="col">
-          <li><a href={`#questions/NETP/${domain.id}/${objective.id}`}>Practise this objective</a> · 7 min</li>
+          <li><a href={`#questions/NETP/${domain.id}/${objective.id}`}>Practice this objective</a> · 7 min</li>
           <li>{lab ? <a href={`#lab-${lab.id}`}>{lab.id} {labById(lab.id)?.title}</a> : <a href="#sandbox">Try an unseen troubleshooting drill</a>} · 18 min
             {weakTask && <div className="small muted">Focus on the check you missed: {weakTask.text}</div>}</li>
           <li><a href={`#flashcards/${encodeURIComponent(deck)}`}>{deck} flashcards</a> · 5 min</li>

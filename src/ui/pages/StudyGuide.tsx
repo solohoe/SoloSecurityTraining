@@ -1,33 +1,45 @@
 import { useMemo, useState } from 'react';
 import { STUDY_ORDER, studyPlan, studyReadiness } from '../../core/study';
 import { CERTS } from '../../labs/catalog';
-import type { CertId } from '../../labs/types';
 import { useData } from '../../store/store';
 import { Bar, fmtDate } from '../components/common';
+import { NetworkCourse } from './NetworkCourse';
 
-export function StudyGuide() {
-  const [cert, setCert] = useState<CertId>(STUDY_ORDER[0]);
+import { CertificationCourse } from './CertificationCourse';
+
+export function StudyGuide({ certification, topic, missedQuestion }: { certification?: string; topic?: string; missedQuestion?: string }) {
+  const cert = STUDY_ORDER.find((id) => id === certification) ?? STUDY_ORDER[0];
+  const [view, setView] = useState<'lessons' | 'plan'>(topic === 'plan' ? 'plan' : 'lessons');
   const data = useData();
   const plan = useMemo(() => studyPlan(cert, data), [cert, data]);
   const status = useMemo(() => studyReadiness(cert, data, Date.now()), [cert, data]);
   const active = plan.weeks.findIndex((week) => week.items.some((item) => !item.done));
   const name = CERTS.find((item) => item.id === cert)!.name;
   return (
-    <div className="col" style={{ gap: 12, maxWidth: 1100 }}>
-      <div className="row"><h1 className="grow">Study guide</h1><a className="btn" href="#review-coach">Network+ Review Coach</a></div>
-      <div className="row" style={{ flexWrap: 'wrap' }}>
-        {STUDY_ORDER.map((id) => (
-          <button key={id} className={`btn ${id === cert ? 'primary' : ''}`} aria-pressed={id === cert}
-            onClick={() => setCert(id)}>{CERTS.find((item) => item.id === id)!.name}</button>
-        ))}
+    <div className="col study-guide">
+      <div className="study-toolbar">
+        <h1>Study Guide</h1>
+        <div className="row study-actions">
+          <select aria-label="Certification" value={cert} onChange={(event) => {
+            window.location.hash = `study/${event.target.value}${view === 'plan' ? '/plan' : ''}`;
+          }}>
+            {STUDY_ORDER.map((id) => <option key={id} value={id}>{CERTS.find((item) => item.id === id)!.name}</option>)}
+          </select>
+          <button className="btn" onClick={() => setView(view === 'lessons' ? 'plan' : 'lessons')}>
+            {view === 'lessons' ? 'Weekly plan & readiness' : 'Back to lessons'}
+          </button>
+        </div>
       </div>
+      {view === 'lessons' ? (cert === 'NETP' ? <NetworkCourse objectiveId={topic} missedQuestion={missedQuestion} />
+        : <CertificationCourse cert={cert} name={name} selected={topic} missedQuestion={missedQuestion} />) : <>
       <section className="card col">
         <h2>Ready to book?</h2>
+        {cert === 'NETP' && <a href="#review-coach">Network+ Review Coach</a>}
         <p className="small muted">Use this academy evidence to plan your next review. It cannot predict a certification result.</p>
         <div className="grid g4">
           <div className="stat"><div className="k">Question-bank readiness</div>
             <div className="v">{status.hasQuestionEvidence ? `${status.questionReadiness}%` : '—'}</div>
-            <a className="small" href={`#questions/${cert}`}>Practise questions</a>
+            <a className="small" href={`#questions/${cert}`}>Practice questions</a>
           </div>
           <div className="stat"><div className="k">Recent timed mocks · target {status.mockTarget}%</div>
             {status.mocks.length ? <ul className="small">{status.mocks.map((mock) => (
@@ -66,6 +78,7 @@ export function StudyGuide() {
         ))}
         <div className="tiny muted">Progress uses successful lab attempts, three distinct questions answered per objective and one review of each card in a deck.</div>
       </section>
+      </>}
     </div>
   );
 }

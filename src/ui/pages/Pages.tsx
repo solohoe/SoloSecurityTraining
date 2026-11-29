@@ -6,6 +6,7 @@ import { getData, replaceData, update, useData } from '../../store/store';
 import { attemptsCsv, download, exportJson, parseBackup, storageMode } from '../../store/db';
 import { syncState } from '../../store/cloud';
 import { certificationDecks, STUDY_ORDER } from '../../core/study';
+import { isLessonRecall } from '../../core/lessonRecall';
 import type { CertId } from '../../labs/types';
 import { BUILTIN_CARDS } from '../../data/flashcards';
 import { COMMANDS } from '../../data/commands';
@@ -174,7 +175,7 @@ export function ReviewQueue() {
         <List title="Overdue" items={overdue} extra={(r) => `due ${fmtDate(r.dueAt)}`} />
         <List title="Weakest skills" items={weakest} extra={(r) => MASTERY_LABELS[r.level]} />
         <List title="Previously failed / expired" items={failed} />
-        <List title="Not practised in 14+ days" items={stale} extra={(r) => `last ${fmtDate(r.last)}`} />
+        <List title="Not practiced in 14+ days" items={stale} extra={(r) => `last ${fmtDate(r.last)}`} />
         <List title="Coming up" items={upcoming} extra={(r) => fmtDate(r.dueAt)} />
       </div>
       <div className="card small">Recommended refreshers: for each due lab, start a <b>randomized</b> scenario in <b>practice</b> or <b>challenge</b> mode – repeating the original scenario tests memory, not skill.</div>
@@ -203,7 +204,7 @@ export function CertTracker() {
         const weakest = lr.filter((r) => r.attempts.length).sort((a, b) => a.level - b.level).slice(0, 3);
         const version = data.settings.certVersions[c.id] ?? c.exam;
         const flashTopicAcc = (() => {
-          const seen = Object.values(data.flash);
+          const seen = Object.entries(data.flash).filter(([key]) => !isLessonRecall(key)).map(([, progress]) => progress);
           const tot = seen.reduce((x, p) => x + p.correct + p.wrong, 0);
           return tot ? Math.round((seen.reduce((x, p) => x + p.correct, 0) / tot) * 100) : null;
         })();
@@ -346,8 +347,10 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
   const certCards = decks ? all.filter((card) => decks.has(card.topic)) : all;
   const topics = [...new Set(certCards.map((card) => card.topic))].sort((a, b) => a.localeCompare(b));
   const [topic, setTopic] = useState(() => initialTopic === 'cert' ? '' : topics.find((name) => encodeURIComponent(name) === initialTopic) ?? '');
-  const [view, setView] = useState<'practice' | 'terms'>(cert ? 'terms' : 'practice');
+  const [view, setView] = useState<'practice' | 'terms'>(topic ? 'practice' : 'terms');
   const [search, setSearch] = useState('');
+  const [showDefinitions, setShowDefinitions] = useState(true);
+  const [revealed, setRevealed] = useState(() => new Set<string>());
   const [mode, setMode] = useState<'due' | 'missed' | 'all'>('due');
   const [flip, setFlip] = useState(false);
   const [idx, setIdx] = useState(0);
@@ -356,7 +359,8 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
   const query = search.trim().toLowerCase();
   const terms = deck.filter((card) => !query || `${card.front} ${card.back}`.toLowerCase().includes(query));
   const pool = deck.filter((c) => mode === 'all' || (mode === 'due' ? (data.flash[c.id]?.due ?? 0) <= now : (data.flash[c.id]?.wrong ?? 0) > 0 && (data.flash[c.id]?.box ?? 0) <= 1));
-  const card = pool[idx % Math.max(1, pool.length)];
+  const position = idx % Math.max(1, pool.length);
+  const card = pool[position];
   const grade = (ok: boolean) => {
     if (!card) return;
     const p = data.flash[card.id] ?? { box: 0, due: 0, correct: 0, wrong: 0 };
@@ -364,36 +368,65 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
     const k = dayKey(now);
     update((d) => ({ ...d, flash: { ...d.flash, [card.id]: { box, due: now + BOX_DAYS[box] * DAY, correct: p.correct + (ok ? 1 : 0), wrong: p.wrong + (ok ? 0 : 1), lastAt: now } }, activity: { ...d.activity, [k]: (d.activity[k] ?? 0) + 0.5 } }));
     setFlip(false);
-    if (mode === 'all') setIdx((i) => i + 1);
+    const staysInPool = mode === 'all' || !ok || (mode === 'missed' && box <= 1);
+    setIdx(position + (staysInPool ? 1 : 0));
   };
-  const seen = Object.values(data.flash);
+  const seen = Object.entries(data.flash).filter(([key]) => !isLessonRecall(key)).map(([, progress]) => progress);
   return (
-    <div className="col" style={{ gap: 12, maxWidth: 900 }}>
+    <div className="col flash-study">
       <div className="row"><h1 className="grow">Flashcards</h1><button className="btn" onClick={() => setEditing({ id: uid('card'), topic: topic || 'Custom', front: '', back: '', custom: true })}>+ Custom card</button></div>
-      <div className="small muted">{all.length} cards · {all.filter((c) => (data.flash[c.id]?.due ?? 0) <= now).length} due · theory score kept separate from practical mastery ({seen.reduce((x, p) => x + p.correct, 0)} correct / {seen.reduce((x, p) => x + p.wrong, 0)} missed).</div>
-      <div className="row" style={{ flexWrap: 'wrap' }}>
+      <div className="row flash-tabs" aria-label="Flashcard views">
+        <button className="btn" aria-pressed={view === 'terms'} onClick={() => { setView('terms'); setFlip(false); }}>Study list</button>
+        <button className="btn" aria-pressed={view === 'practice'} onClick={() => { setView('practice'); setFlip(false); }}>Flashcard practice</button>
+      </div>
+      <div className="row flash-filters">
         <label className="f">Certification<select value={cert} onChange={(event) => {
           setCert(event.target.value as CertId | ''); setTopic(''); setIdx(0); setFlip(false);
         }}><option value="">All certifications</option>{STUDY_ORDER.map((id) => <option key={id} value={id}>{CERTS.find((entry) => entry.id === id)?.name}</option>)}</select></label>
         <label className="f">Topic<select value={topic} onChange={(event) => { setTopic(event.target.value); setIdx(0); setFlip(false); }}><option value="">All topics</option>{topics.map((t) => <option key={t}>{t}</option>)}</select></label>
-      </div>
-      <div className="row" style={{ flexWrap: 'wrap' }}>
-        <button className={`btn ${view === 'practice' ? 'primary' : ''}`} aria-pressed={view === 'practice'} onClick={() => { setView('practice'); setFlip(false); }}>Flashcard practice</button>
-        <button className={`btn ${view === 'terms' ? 'primary' : ''}`} aria-pressed={view === 'terms'} onClick={() => { setView('terms'); setFlip(false); }}>Terms &amp; Definitions</button>
+        {view === 'terms' && <label className="f flash-search">Search terms and definitions
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>}
       </div>
       {view === 'terms' ? <>
-        <label className="f">Search terms and definitions<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-        <span className="small muted">{terms.length} cards in this view</span>
-        {terms.length ? <table className="flash-terms card">
-          <thead><tr><th scope="col">Term</th><th scope="col">Definition</th></tr></thead>
-          <tbody>{terms.map((entry) => <tr key={entry.id}>
-            <th scope="row">{entry.front}{entry.custom && <div><button className="btn sm" onClick={() => setEditing(entry)}>Edit card</button></div>}</th>
-            <td>{entry.back}</td>
-          </tr>)}</tbody>
-        </table> : <div className="card small muted">No terms match the current filters.</div>}
+        <div className="row flash-list-tools">
+          <span className="small muted grow">{terms.length} {terms.length === 1 ? 'card' : 'cards'}</span>
+          <button className="btn" aria-pressed={showDefinitions} onClick={() => setShowDefinitions(true)}>Show all definitions</button>
+          <button className="btn" aria-pressed={!showDefinitions} onClick={() => {
+            setShowDefinitions(false); setRevealed(new Set());
+          }}>Hide all definitions</button>
+        </div>
+        {terms.length ? <ul className="flash-pairs" aria-label="Terms and definitions">
+          {terms.map((entry) => {
+            const open = revealed.has(entry.id);
+            return <li className="flash-pair" key={entry.id}>
+              <div className="flash-term-panel">
+                <span className="flash-panel-label">Term</span>
+                <div className="flash-pair-text">{entry.front}</div>
+                {entry.custom && <button className="btn sm" onClick={() => setEditing(entry)}>Edit card</button>}
+              </div>
+              {showDefinitions ? <div className="flash-definition-panel">
+                <span className="flash-panel-label">Definition</span>
+                <div className="flash-pair-text">{entry.back}</div>
+              </div> : <button type="button" className="flash-definition-panel flash-reveal" aria-expanded={open}
+                aria-label={open ? undefined : `Reveal definition for ${entry.front}`}
+                onClick={() => setRevealed((previous) => {
+                  const next = new Set(previous);
+                  if (next.has(entry.id)) next.delete(entry.id);
+                  else next.add(entry.id);
+                  return next;
+                })}>
+                <span className="flash-panel-label">Definition</span>
+                {open && <span className="flash-pair-text">{entry.back}</span>}
+                <span className="flash-reveal-action">{open ? 'Hide definition' : 'Reveal definition'}</span>
+              </button>}
+            </li>;
+          })}
+        </ul> : <div className="card small muted" role="status">No terms match the current filters.</div>}
       </> : <>
+      <div className="small muted">{seen.reduce((x, p) => x + p.correct, 0)} correct · {seen.reduce((x, p) => x + p.wrong, 0)} missed</div>
       <div className="row" style={{ flexWrap: 'wrap' }}>
-        {(['due', 'missed', 'all'] as const).map((m) => <button key={m} className={`btn sm ${mode === m ? 'primary' : ''}`} onClick={() => { setMode(m); setIdx(0); setFlip(false); }}>{m === 'due' ? 'Due' : m === 'missed' ? 'Missed' : 'All cards'}</button>)}
+        {(['due', 'missed', 'all'] as const).map((m) => <button key={m} className={`btn sm ${mode === m ? 'primary' : ''}`} aria-pressed={mode === m} onClick={() => { setMode(m); setIdx(0); setFlip(false); }}>{m === 'due' ? 'Due' : m === 'missed' ? 'Missed' : 'All cards'}</button>)}
         <span className="small muted">{pool.length} in this set</span>
       </div>
       {card ? (
@@ -402,10 +435,10 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
           <div className="flash" onClick={() => setFlip(!flip)}>{flip ? <div><div className="tiny muted">{card.front}</div><div style={{ marginTop: 8 }}>{card.back}</div></div> : card.front}</div>
           <div className="row" style={{ justifyContent: 'center' }}>
             {!flip ? <button className="btn" onClick={() => setFlip(true)}>Show answer</button> : <><button className="btn danger" onClick={() => grade(false)}>Missed it</button><button className="btn primary" onClick={() => grade(true)}>Got it</button></>}
-            {mode === 'all' && <button className="btn ghost" onClick={() => { setIdx(idx + 1); setFlip(false); }}>Skip →</button>}
+            {mode === 'all' && <button className="btn ghost" onClick={() => { setIdx(position + 1); setFlip(false); }}>Skip →</button>}
           </div>
         </div>
-      ) : <div className="card small muted">No cards in this set. {mode === 'due' ? 'Nothing due – try All cards or browse Terms & Definitions.' : ''}</div>}
+      ) : <div className="card small muted">No cards in this set. {mode === 'due' ? 'Try All cards or open the Study list.' : ''}</div>}
       </>}
       {editing && <CardEditor card={editing} onClose={() => setEditing(null)} />}
       <div className="small muted">Scenario-style exam questions with explanations are in the <a href="#questions">Question Bank</a>.</div>

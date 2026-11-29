@@ -94,7 +94,7 @@ function LabOverview({ labId }: { labId: string }) {
 
         {lab ? (
           <div className="card col">
-            <h2>Start practising</h2>
+            <h2>Start practicing</h2>
             {active && (
               <div className="row" style={{ background: 'var(--panel2)', padding: 8, borderRadius: 6 }}>
                 <span className="grow small">Attempt #{active.attemptNo} in progress ({active.mode}, started {fmtDateTime(active.startedAt)})</span>
@@ -483,7 +483,7 @@ function Workspace({ attempt }: { attempt: Attempt }) {
             onDeviceChange={setTermDev}
             consoleDevices={sc.consoleDevices}
             onExec={onExec}
-            disabled={ended ? 'Attempt ended – environment is read-only. Start a new attempt to practise again.' : undefined}
+            disabled={ended ? 'Attempt ended – environment is read-only. Start a new attempt to practice again.' : undefined}
             fullscreen={fs === 'term'}
             onToggleFullscreen={() => setFs(fs === 'term' ? null : 'term')}
           />

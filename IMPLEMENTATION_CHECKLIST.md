@@ -2,7 +2,27 @@
 
 Legend: [x] done & tested · [~] partial · [ ] planned
 
-## Phase 18 (0.23.0)
+## Network+ recall and study layout (0.23.5)
+- [x] Focused Learn, Recall and Apply lesson activities
+- [x] Collapsible course outline and scheduled review queue
+- [x] Offline rating persistence and compatibility with existing backups
+
+## Network+ course (0.23.4)
+- [x] 25 N10-009 objective lessons based on CompTIA document version 6.0
+- [x] Five domain exercises with worked solutions and simulator lab links
+- [x] Offline lesson navigation, objective questions, flashcards and timed mock links
+
+## Expanded certification study (0.23.3)
+- [x] 55 detailed topics and original practice questions across all five certifications
+- [x] Official outlines and additional CS0-004 theory
+- [ ] Full audit of each individual exam subtopic and CS0-004 Question Bank remap
+
+## Study Guide lessons (0.23.2)
+- [x] 24 lessons with 100 mapped objective explanations, worked examples, and self-checks
+- [x] Objective questions, mapped labs, and certification flashcard links
+- [x] Weekly plan and readiness remain available in a separate view
+
+## Phase 18 (0.23.1)
 - [x] Certification and topic filters backed by the Study Guide decks
 - [x] Searchable Terms & Definitions and separate recall practice
 

@@ -7,6 +7,7 @@ import { certMap } from '../../data/objectives';
 import { BANK, QUESTION_BY_ID } from '../../data/questions';
 import { certReadiness, gradeMock, isCorrect, MOCK, mockPlan, pickPractice, readiness, type Question } from '../../core/quiz';
 import { labRows } from '../../core/progress';
+import { differentQuestion, questionReviewHref, reviewQuestion } from '../../core/questionReview';
 import { useData } from '../../store/store';
 import { abandonMock, answerMock, answerPractice, finishMock, settleMocks, startMock } from '../../store/quiz';
 import { ask } from '../components/dialogs';
@@ -14,7 +15,9 @@ import { Bar, fmtDate } from '../components/common';
 
 const fmtLeft = (ms: number) => (ms <= 0 ? '0:00' : `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 
-export function QuestionBank({ initialCert, initialDomain, initialObjective }: { initialCert?: string; initialDomain?: string; initialObjective?: string }) {
+export function QuestionBank({ initialCert, initialDomain, initialObjective, retryQuestion }: {
+  initialCert?: string; initialDomain?: string; initialObjective?: string; retryQuestion?: string;
+}) {
   const data = useData();
   const requestedCert = CERTS.find((item) => item.id === initialCert)?.id ?? 'NETP';
   const [cert, setCert] = useState<CertId>(requestedCert);
@@ -22,9 +25,14 @@ export function QuestionBank({ initialCert, initialDomain, initialObjective }: {
   const quiz = data.quiz ?? { answers: [], mocks: [] };
   const count = BANK.filter((q) => q.cert === cert).length;
   const answered = new Set(quiz.answers.map((a) => a.qid).filter((id) => QUESTION_BY_ID[id]?.cert === cert)).size;
+  const retry = cert === requestedCert && initialObjective && initialDomain
+    ? reviewQuestion(retryQuestion, cert, { objective: initialObjective, domain: initialDomain }) : undefined;
+  const studyHref = retry ? questionReviewHref(retry)
+    : cert === 'NETP' && requestedCert === 'NETP' && initialObjective ? `#study/NETP/${initialObjective}` : undefined;
   return (
     <div className="col" style={{ gap: 12, maxWidth: 1000 }}>
       <h1>Question bank</h1>
+      {studyHref && <a href={studyHref}>Back to the study lesson</a>}
       <div className="card small">
         Exam-style scenario questions mapped to each certification's objectives, with an explanation for every option. These are <b>original practice items written for this academy</b>, not real exam questions, and scores describe your performance here only – they do not predict an exam result. Labs stay the main training method; questions check the theory around them.
       </div>
@@ -40,7 +48,8 @@ export function QuestionBank({ initialCert, initialDomain, initialObjective }: {
         ))}
       </div>
       {tab === 'practice' && <Practice key={cert} cert={cert} initialDomain={cert === requestedCert ? initialDomain : undefined}
-        initialObjective={cert === requestedCert ? initialObjective : undefined} />}
+        initialObjective={cert === requestedCert ? initialObjective : undefined}
+        retryQuestion={cert === requestedCert ? retryQuestion : undefined} />}
       {tab === 'mock' && <Mock key={cert} cert={cert} />}
       {tab === 'readiness' && <Readiness cert={cert} />}
     </div>
@@ -48,15 +57,23 @@ export function QuestionBank({ initialCert, initialDomain, initialObjective }: {
 }
 
 // ---------------------------------------------------------------- practice
-function Practice({ cert, initialDomain, initialObjective }: { cert: CertId; initialDomain?: string; initialObjective?: string }) {
+function practiceOrder(questions: Question[]) {
+  return questions.map((q) => q.options.map((_, i) => ({ i, r: Math.random() })).sort((a, b) => a.r - b.r).map(({ i }) => i));
+}
+
+function Practice({ cert, initialDomain, initialObjective, retryQuestion }: {
+  cert: CertId; initialDomain?: string; initialObjective?: string; retryQuestion?: string;
+}) {
   const data = useData();
   const m = certMap(cert);
   const requestedDomain = m.domains.find((item) => !item.foundation && item.id === initialDomain);
   const [domain, setDomain] = useState(requestedDomain?.id ?? '');
   const [obj, setObj] = useState(requestedDomain?.objectives.find((item) => item.id === initialObjective)?.id ?? '');
   const [missed, setMissed] = useState(false);
-  const [set, setSet] = useState<Question[] | null>(null);
-  const [order, setOrder] = useState<number[][]>([]);
+  const [followUp, setFollowUp] = useState(() => initialObjective && initialDomain
+    ? reviewQuestion(retryQuestion, cert, { objective: initialObjective, domain: initialDomain }) : undefined);
+  const [set, setSet] = useState<Question[] | null>(() => followUp ? differentQuestion(followUp, data.quiz.answers) : null);
+  const [order, setOrder] = useState<number[][]>(() => practiceOrder(set ?? []));
   const [idx, setIdx] = useState(0);
   const [chosen, setChosen] = useState<number[]>([]);
   const [result, setResult] = useState<boolean | null>(null);
@@ -67,13 +84,15 @@ function Practice({ cert, initialDomain, initialObjective }: { cert: CertId; ini
     const s = pickPractice(BANK, data.quiz?.answers ?? [], { cert, domain: domain || undefined, obj: obj || undefined, missedOnly: missed }, 10);
     setSet(s);
     // shuffle option order per question (answers are recorded against the question's own option indexes)
-    setOrder(s.map((q) => q.options.map((_, i) => ({ i, r: Math.random() })).sort((a, b) => a.r - b.r).map((x) => x.i)));
+    setOrder(practiceOrder(s));
+    setFollowUp(undefined);
     setIdx(0);
     setChosen([]);
     setResult(null);
     setRight(0);
   };
   const q = set?.[idx];
+  const studyHref = q && !result ? questionReviewHref(q) : undefined;
   return (
     <div className="card col" style={{ gap: 10 }}>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -95,7 +114,9 @@ function Practice({ cert, initialDomain, initialObjective }: { cert: CertId; ini
         <button className="btn primary sm" onClick={begin}>Start a set of 10</button>
       </div>
       <div className="tiny muted">Sets pick unseen questions and your weakest objectives first.</div>
-      {set && set.length === 0 && <div className="small muted">No questions match. {missed ? 'Nothing missed here – well done.' : ''}</div>}
+      {set && set.length === 0 && <div className="small muted">
+        {followUp ? 'There is no other question for this objective yet.' : missed ? 'No missed questions match these filters.' : 'No questions match.'}
+      </div>}
       {set && set.length > 0 && !q && (
         <div className="col" style={{ gap: 6 }}>
           <b>Set finished: {right}/{set.length} correct</b>
@@ -104,7 +125,7 @@ function Practice({ cert, initialDomain, initialObjective }: { cert: CertId; ini
       )}
       {q && (
         <div className="col" style={{ gap: 8 }} data-testid="practice-question">
-          <div className="tiny muted">Question {idx + 1}/{set!.length} · {q.cert} {q.obj} · difficulty {q.diff}</div>
+          <div className="tiny muted">{followUp ? 'Follow-up question' : `Question ${idx + 1}/${set!.length}`} · {q.cert} {q.obj} · difficulty {q.diff}</div>
           <div><b>{q.stem}</b></div>
           {q.multi && <div className="tiny muted">Select all that apply.</div>}
           {(order[idx] ?? q.options.map((_, k) => k)).map((i) => {
@@ -128,7 +149,8 @@ function Practice({ cert, initialDomain, initialObjective }: { cert: CertId; ini
             ) : (
               <>
                 <b style={{ color: result ? 'var(--ok)' : 'var(--bad)' }}>{result ? 'Correct' : 'Not correct'}</b>
-                <button className="btn sm primary" onClick={() => { setIdx(idx + 1); setChosen([]); setResult(null); }}>Next →</button>
+                {studyHref && <a className="btn sm" href={studyHref}>Review this topic</a>}
+                <button className="btn sm primary" onClick={() => { setIdx(idx + 1); setChosen([]); setResult(null); }}>{followUp ? 'Finish' : 'Next →'}</button>
               </>
             )}
           </div>
@@ -251,6 +273,7 @@ function MockReview({ id }: { id: string }) {
       <div className="col" style={{ gap: 8, marginTop: 6 }}>
         {wrong.map((qid) => {
           const q = QUESTION_BY_ID[qid];
+          const studyHref = questionReviewHref(q);
           const picked = (m.answers[qid] ?? []).map((k) => m.order[qid]?.[k] ?? k);
           return (
             <div key={qid} className="col" style={{ gap: 2, borderBottom: '1px solid var(--border)', paddingBottom: 6 }}>
@@ -260,6 +283,7 @@ function MockReview({ id }: { id: string }) {
                   {o.correct ? '✓' : picked.includes(i) ? '✗' : '·'} {o.text} – <span className="muted">{o.why}</span>
                 </div>
               ))}
+              {studyHref && <div><a href={studyHref}>Review this topic</a></div>}
             </div>
           );
         })}
