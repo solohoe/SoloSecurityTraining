@@ -162,6 +162,7 @@ Legend: [x] done & tested · [~] partial · [ ] planned
 - [x] Mistake journal (auto from submitted/expired attempts, recurring detection, notes)
 - [x] Knowledge base (Markdown-lite, tags, search, lab links, export)
 - [x] Command library (searchable, all required fields)
+- [x] Study Guide notes (0.26.0): Write notes pop-up, Publish to My notes, Erase
 - [x] Academy-wide AI tutor (0.25.0): Ask the tutor on every page, page + progress aware
 - [x] AI tutor (0.24.0) – via the published Claude artifact (`sample` capability); unavailable offline, where built-in hints remain
 - [x] SOC simulator (Phase 6)

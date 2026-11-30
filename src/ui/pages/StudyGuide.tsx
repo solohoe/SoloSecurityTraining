@@ -6,15 +6,22 @@ import { Bar, fmtDate } from '../components/common';
 import { NetworkCourse } from './NetworkCourse';
 
 import { CertificationCourse } from './CertificationCourse';
+import { MyStudyNotes, StudyNotesDialog } from './StudyNotes';
+import { studyNotesFor } from '../../core/studyNotes';
+import type { Note } from '../../core/model';
 
 export function StudyGuide({ certification, topic, missedQuestion }: { certification?: string; topic?: string; missedQuestion?: string }) {
   const cert = STUDY_ORDER.find((id) => id === certification) ?? STUDY_ORDER[0];
-  const [view, setView] = useState<'lessons' | 'plan'>(topic === 'plan' ? 'plan' : 'lessons');
+  const [view, setView] = useState<'lessons' | 'plan' | 'notes'>(topic === 'plan' ? 'plan' : topic === 'notes' ? 'notes' : 'lessons');
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [editing, setEditing] = useState<Note | null>(null);
   const data = useData();
   const plan = useMemo(() => studyPlan(cert, data), [cert, data]);
   const status = useMemo(() => studyReadiness(cert, data, Date.now()), [cert, data]);
   const active = plan.weeks.findIndex((week) => week.items.some((item) => !item.done));
   const name = CERTS.find((item) => item.id === cert)!.name;
+  const noteCount = studyNotesFor(data.notes, cert).length;
+  const write = () => { setEditing(null); setNotesOpen(true); };
   return (
     <div className="col study-guide">
       <div className="study-toolbar">
@@ -25,12 +32,19 @@ export function StudyGuide({ certification, topic, missedQuestion }: { certifica
           }}>
             {STUDY_ORDER.map((id) => <option key={id} value={id}>{CERTS.find((item) => item.id === id)!.name}</option>)}
           </select>
-          <button className="btn" onClick={() => setView(view === 'lessons' ? 'plan' : 'lessons')}>
-            {view === 'lessons' ? 'Weekly plan & readiness' : 'Back to lessons'}
+          <button className="btn primary" onClick={write}>✎ Write notes</button>
+          <button className={`btn ${view === 'notes' ? 'primary' : ''}`} aria-pressed={view === 'notes'} onClick={() => setView(view === 'notes' ? 'lessons' : 'notes')}>
+            {view === 'notes' ? 'Back to lessons' : `My notes${noteCount ? ` (${noteCount})` : ''}`}
+          </button>
+          <button className="btn" onClick={() => setView(view === 'plan' ? 'lessons' : 'plan')}>
+            {view === 'plan' ? 'Back to lessons' : 'Weekly plan & readiness'}
           </button>
         </div>
       </div>
-      {view === 'lessons' ? (cert === 'NETP' ? <NetworkCourse objectiveId={topic} missedQuestion={missedQuestion} />
+      <StudyNotesDialog cert={cert} certName={name} open={notesOpen} editing={editing}
+        onClose={() => { setNotesOpen(false); setEditing(null); }} onPublished={() => { setNotesOpen(false); setEditing(null); setView('notes'); }} />
+      {view === 'notes' ? <MyStudyNotes cert={cert} certName={name} onWrite={write} onEdit={(n) => { setEditing(n); setNotesOpen(true); }} />
+        : view === 'lessons' ? (cert === 'NETP' ? <NetworkCourse objectiveId={topic} missedQuestion={missedQuestion} />
         : <CertificationCourse cert={cert} name={name} selected={topic} missedQuestion={missedQuestion} />) : <>
       <section className="card col">
         <h2>Ready to book?</h2>
