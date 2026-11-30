@@ -147,6 +147,8 @@ Projects are multi-step assignments with an open investigation order and a deliv
 
 After missing a question in any of the five certifications, choose **Review this topic** to open its study sheet. **Try a different question** starts a follow-up on the same objective.
 
+In a narrow lab workspace, use **Tasks**, **Topology** or **Terminal**. The terminal keeps its draft and output while you switch. In the **Network Sandbox**, tap **Add device**, then **Connect** and select two devices to choose their ports. Use **Fit** to reset the diagram view.
+
 On iPad or in a narrow window, tap **Menu** to open the full navigation. Choose a page to close it automatically.
 
 On the **Dashboard**, use **Continue studying** to resume your last study sheet, open a due review queue, or try one related activity.

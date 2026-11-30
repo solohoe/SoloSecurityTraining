@@ -1,3 +1,4 @@
+import { WorkspaceTabs, type WorkspacePanel } from '../components/WorkspaceTabs';
 import { objectivesForLab } from '../../data/objectives';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATALOG, CERTS, ENV_LABEL, FUNCTIONAL, MODULES, labById } from '../../labs';
@@ -247,6 +248,7 @@ function Workspace({ attempt }: { attempt: Attempt }) {
   const exam = a.mode === 'exam';
   const [tab, setTab] = useState<string>(a.mode === 'guided' ? 'guide' : 'tasks');
   const [termDev, setTermDev] = useState<string | null>(() => sc.consoleDevices?.[0] ?? sc.topology.devices.find((d) => d.kind !== 'switch')?.id ?? null);
+  const [panel, setPanel] = useState<WorkspacePanel>('tasks');
   const [report, setReport] = useState<ValidationReport | null>(null);
   const [lastEvent, setLastEvent] = useState<(CliEvent & { from: string }) | null>(null);
   const [fs, setFs] = useState<'topo' | 'term' | null>(null);
@@ -369,7 +371,9 @@ function Workspace({ attempt }: { attempt: Attempt }) {
           Timer paused{a.timer.autoPaused ? ' automatically while the app was in the background' : ''}. <button className="btn sm" onClick={pauseResume}>Resume</button>
         </div>
       )}
-      <div className="ws" style={{ ['--left' as any]: `${left}px`, flex: 1, minHeight: 0 }}>
+      <WorkspaceTabs active={panel} onChange={setPanel} />
+      <div className="ws touch-workspace" data-panel={fs === 'topo' ? 'topology' : fs === 'term' ? 'terminal' : panel}
+        style={{ ['--left' as any]: `${left}px`, flex: 1, minHeight: 0 }}>
         <div className="ws-left">
           <div className="tabs">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
           {tab === 'overview' && (
@@ -463,13 +467,13 @@ function Workspace({ attempt }: { attempt: Attempt }) {
         </div>
         <div className="split-v" onPointerDown={dragSplit('v')} role="separator" aria-label="Resize panels" />
         <div className="ws-right" ref={rightRef} style={{ ['--top' as any]: `${top}%` }}>
-          <div style={{ position: 'relative', minHeight: 0 }}>
+          <div className="workspace-topology" style={{ position: 'relative', minHeight: 0 }}>
             <Topology
               topo={a.topo}
               onChange={onTopoChange}
               hideDetails={sc.hideDetails}
               consoleDevices={sc.consoleDevices}
-              onOpenConsole={(id) => setTermDev(id)}
+              onOpenConsole={(id) => { setTermDev(id); setPanel('terminal'); if (window.matchMedia('(max-width: 1100px)').matches) setFs(null); }}
               highlight={lastEvent?.forward ? { path: [...lastEvent.forward.path, ...(lastEvent.reply?.path ?? [])], failAt: lastEvent.ok ? undefined : (lastEvent.reply && !lastEvent.reply.ok ? lastEvent.reply.lastDeviceId : lastEvent.forward.lastDeviceId), ok: lastEvent.ok } : null}
               fullscreen={fs === 'topo'}
               onToggleFullscreen={() => setFs(fs === 'topo' ? null : 'topo')}
@@ -479,6 +483,7 @@ function Workspace({ attempt }: { attempt: Attempt }) {
           <div className="split-h" onPointerDown={dragSplit('h')} role="separator" aria-label="Resize terminal" />
           <Terminal
             topo={a.topo}
+            workspace
             deviceId={termDev}
             onDeviceChange={setTermDev}
             consoleDevices={sc.consoleDevices}

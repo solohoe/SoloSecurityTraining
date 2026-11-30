@@ -1,3 +1,4 @@
+import { WorkspaceTabs, type WorkspacePanel } from '../components/WorkspaceTabs';
 import { useState } from 'react';
 import { connect, createDevice } from '../../engine/network';
 import { createRng, randomSeed } from '../../engine/rng';
@@ -183,6 +184,7 @@ export function NetworkSandbox() {
 
 function SandboxEditor({ sb, onBack }: { sb: Sandbox; onBack: () => void }) {
   const [termDev, setTermDev] = useState<string | null>(sb.topo.devices.find((d) => d.kind !== 'switch')?.id ?? null);
+  const [panel, setPanel] = useState<WorkspacePanel>('topology');
   const [ev, setEv] = useState<(CliEvent & { from: string }) | null>(null);
   const [fs, setFs] = useState<'topo' | 'term' | null>(null);
   const save = (topo: Topo) => update((d) => ({ ...d, sandboxes: d.sandboxes.map((s) => (s.id === sb.id ? { ...s, topo, updatedAt: Date.now() } : s)) }));
@@ -218,7 +220,9 @@ function SandboxEditor({ sb, onBack }: { sb: Sandbox; onBack: () => void }) {
   };
   const hostname = (id: string) => sb.topo.devices.find((d) => d.id === id)?.hostname ?? id;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 85px)', margin: -18 }}>
+    <div className="sandbox-workspace touch-workspace" data-panel={fs === 'topo' ? 'topology' : fs === 'term' ? 'terminal' : panel}>
+      <WorkspaceTabs active={panel} onChange={setPanel} onBack={onBack} />
+      <div className="sandbox-tools">
       <div className="row" style={{ padding: '6px 12px', borderBottom: '1px solid var(--border)', background: 'var(--bg2)' }}>
         <button className="btn sm ghost" onClick={onBack}>←</button>
         <b>{sb.name}</b><span className="tiny muted">auto-saved</span>
@@ -264,12 +268,13 @@ function SandboxEditor({ sb, onBack }: { sb: Sandbox; onBack: () => void }) {
           {lastCheck && !lastCheck.fixed && <div>Still broken: {lastCheck.results.filter((r) => !r.ok).slice(0, 6).map((r) => `${hostname(r.a)} → ${hostname(r.b)} (${r.reason.split('. ')[0]})`).join(' · ')}{lastCheck.results.filter((r) => !r.ok).length > 6 ? ' …' : ''}</div>}
         </div>
       )}
-      <div style={{ flex: 1, display: 'grid', gridTemplateRows: '58% 1fr', minHeight: 0 }}>
-        <div style={{ position: 'relative', minHeight: 0 }}>
-          <Topology topo={sb.topo} onChange={(t) => save(t)} sandbox onOpenConsole={setTermDev} highlight={ev?.forward ? { path: [...ev.forward.path, ...(ev.reply?.path ?? [])], failAt: ev.ok ? undefined : (ev.reply && !ev.reply.ok ? ev.reply.lastDeviceId : ev.forward.lastDeviceId), ok: ev.ok } : null} fullscreen={fs === 'topo'} onToggleFullscreen={() => setFs(fs === 'topo' ? null : 'topo')} />
+      </div>
+      <div className="sandbox-panels">
+        <div className="workspace-topology" style={{ position: 'relative', minHeight: 0 }}>
+          <Topology topo={sb.topo} onChange={(t) => save(t)} sandbox onOpenConsole={(id) => { setTermDev(id); setPanel('terminal'); if (window.matchMedia('(max-width: 1100px)').matches) setFs(null); }} highlight={ev?.forward ? { path: [...ev.forward.path, ...(ev.reply?.path ?? [])], failAt: ev.ok ? undefined : (ev.reply && !ev.reply.ok ? ev.reply.lastDeviceId : ev.forward.lastDeviceId), ok: ev.ok } : null} fullscreen={fs === 'topo'} onToggleFullscreen={() => setFs(fs === 'topo' ? null : 'topo')} />
           <PacketInspector event={ev} explain onClose={() => setEv(null)} />
         </div>
-        <Terminal topo={sb.topo} deviceId={termDev} onDeviceChange={setTermDev} onExec={(res, _l, id) => { save(res.topo); if (res.event) setEv({ ...res.event, from: sb.topo.devices.find((d) => d.id === id)?.hostname ?? id }); }} fullscreen={fs === 'term'} onToggleFullscreen={() => setFs(fs === 'term' ? null : 'term')} />
+        <Terminal workspace topo={sb.topo} deviceId={termDev} onDeviceChange={setTermDev} onExec={(res, _l, id) => { save(res.topo); if (res.event) setEv({ ...res.event, from: sb.topo.devices.find((d) => d.id === id)?.hostname ?? id }); }} fullscreen={fs === 'term'} onToggleFullscreen={() => setFs(fs === 'term' ? null : 'term')} />
       </div>
     </div>
   );

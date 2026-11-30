@@ -18,11 +18,12 @@ interface Props {
   fullscreen?: boolean;
   onToggleFullscreen?: () => void;
   initialHistory?: { device: string; cmd: string }[];
+  workspace?: boolean;
 }
 
 const isErr = (s: string) => /^(%|.*command not found|.*not recognized|Error:|RTNETLINK|.*not available|.*Operation not permitted|.*Permission denied|.*No such file or directory|[A-Z][a-z]+-[A-Za-z]+ : |.*is not recognized|Access is denied)/m.test(s) || s.includes("Invalid input detected");
 
-export function Terminal({ topo, deviceId, onDeviceChange, consoleDevices, onExec, disabled, fullscreen, onToggleFullscreen, initialHistory }: Props) {
+export function Terminal({ topo, deviceId, onDeviceChange, consoleDevices, onExec, disabled, fullscreen, onToggleFullscreen, initialHistory, workspace }: Props) {
   const [sessions, setSessions] = useState<Record<string, CliSession>>({});
   const [buffers, setBuffers] = useState<Record<string, Line[]>>({});
   const [input, setInput] = useState('');
@@ -71,17 +72,14 @@ export function Terminal({ topo, deviceId, onDeviceChange, consoleDevices, onExe
     else setEditor(null);
   };
 
-  const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') run();
-    else if (e.key === 'ArrowUp') {
-      e.preventDefault();
+  const stepHistory = (previous: boolean) => {
+    if (previous) {
       const i = histIdx === null ? history.length - 1 : Math.max(0, histIdx - 1);
       if (history[i] !== undefined) {
         setHistIdx(i);
         setInput(history[i]);
       }
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault();
+    } else {
       if (histIdx === null) return;
       const i = histIdx + 1;
       if (i >= history.length) {
@@ -91,6 +89,22 @@ export function Terminal({ topo, deviceId, onDeviceChange, consoleDevices, onExe
         setHistIdx(i);
         setInput(history[i]);
       }
+    }
+  };
+  const insert = (symbol: string) => {
+    const field = inputRef.current;
+    if (!field) return;
+    const start = field.selectionStart ?? input.length;
+    const end = field.selectionEnd ?? start;
+    setInput(input.slice(0, start) + symbol + input.slice(end));
+    requestAnimationFrame(() => field.setSelectionRange(start + symbol.length, start + symbol.length));
+  };
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === 'Enter') run();
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      stepHistory(e.key === 'ArrowUp');
     } else if (e.key === 'l' && e.ctrlKey) {
       e.preventDefault();
       if (dev) setBuffers((b) => ({ ...b, [dev.id]: [] }));
@@ -98,7 +112,10 @@ export function Terminal({ topo, deviceId, onDeviceChange, consoleDevices, onExe
   };
 
   return (
-    <div className={`term ${fullscreen ? 'fullscreen' : ''}`} style={{ height: '100%' }} onClick={() => inputRef.current?.focus()}>
+    <div className={`term ${workspace ? 'workspace-terminal' : ''} ${fullscreen ? 'fullscreen' : ''}`} style={{ height: '100%' }} onClick={(event) => {
+      if ((!workspace || window.matchMedia('(min-width: 1101px) and (pointer: fine)').matches)
+        && !(event.target as HTMLElement).closest('button,select,input,textarea')) inputRef.current?.focus();
+    }}>
       <div className="term-head">
         <b className="small" style={{ color: '#c9d4e1' }}>Terminal</b>
         <span className="sim-label" title="Commands run against the browser simulation, not a real system">Simulated – not a real system</span>
@@ -118,10 +135,16 @@ export function Terminal({ topo, deviceId, onDeviceChange, consoleDevices, onExe
           <div className="term-in">
             <span className="p">{session && promptFor(topo, session)}</span>
             <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey} autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="off" aria-label="Command input" />
+            {workspace && <button className="btn primary terminal-touch" onPointerDown={(e) => e.preventDefault()} onClick={run}>Run</button>}
           </div>
         )}
         {disabled && <div className="muted">{disabled}</div>}
       </div>
+      {workspace && dev && !disabled && <div className="terminal-shortcuts terminal-touch" aria-label="Command shortcuts">
+        <button className="btn" aria-label="Previous command" onPointerDown={(e) => e.preventDefault()} onClick={() => stepHistory(true)}>↑</button>
+        <button className="btn" aria-label="Next command" onPointerDown={(e) => e.preventDefault()} onClick={() => stepHistory(false)}>↓</button>
+        {['/', '-', '|'].map((symbol) => <button key={symbol} className="btn" onPointerDown={(e) => e.preventDefault()} onClick={() => insert(symbol)}>{symbol}</button>)}
+      </div>}
       {editor && (
         <Modal title={`${editor.edit.kind === 'sudoers' ? 'visudo' : editor.edit.kind === 'crontab' ? 'crontab -e' : 'nano'} – ${editor.edit.path}`} wide onClose={() => setEditor(null)}>
           <div className="tiny muted" style={{ marginBottom: 6 }}>Simulated editor. {editor.edit.kind === 'sudoers' ? 'The file is syntax-checked before it is saved.' : editor.edit.kind === 'crontab' ? 'Each line: minute hour day-of-month month day-of-week command.' : `Saved as ${editor.edit.asRoot ? 'root' : 'your user'} – permissions apply.`}</div>
