@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { update, useData } from '../store/store';
 import { storageMode } from '../store/db';
 import { Dashboard, Analytics } from './pages/Dashboard';
@@ -57,11 +57,35 @@ function useRoute() {
   return r;
 }
 
+function Navigation({ current, onSelect }: { current: string; onSelect: (id: string) => void }) {
+  return (
+    <ul className="nav">
+      {NAV.map((n) => (
+        <li key={n.id}>
+          <button className={current === n.id ? 'active' : ''} aria-current={current === n.id ? 'page' : undefined}
+            onClick={() => onSelect(n.id)} title={n.label} aria-label={n.label}>
+            <span className="ico" aria-hidden="true">{n.ico}</span><span className="lbl">{n.label}</span>{n.tag && <span className="tag">{n.tag}</span>}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function App() {
   const data = useData();
   const route = useRoute();
   const [, setTick] = useState(0);
+  const menu = useRef<HTMLDialogElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => onSync(() => setTick((x) => x + 1)), []);
+  useEffect(() => { menu.current?.close(); }, [route]);
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 901px)');
+    const closeOnDesktop = () => { if (desktop.matches) menu.current?.close(); };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
   const sync = syncState();
   const parts = route.split('/');
   const collapsed = data.settings.sidebarCollapsed;
@@ -71,6 +95,10 @@ export function App() {
   const isWork = parts[0] === 'lab' && parts[2] === 'work';
   const current = parts[0] === 'lab' ? 'library' : parts[0] === 'command-practice' ? 'commands' : parts[0];
   const title = parts[0] === 'lab' ? parts[1] : NAV.find((n) => n.id === current)?.label ?? '';
+  const selectPage = (id: string) => {
+    menu.current?.close();
+    location.hash = '#' + id;
+  };
 
   let page;
   switch (parts[0]) {
@@ -103,21 +131,17 @@ export function App() {
     <div className={`app ${collapsed ? 'collapsed' : ''}`}>
       <aside className="sidebar" aria-label="Main navigation">
         <div className="brand"><span className="logo">CA</span><span className="lbl">Cyber Training Academy</span></div>
-        <ul className="nav">
-          {NAV.map((n) => (
-            <li key={n.id}>
-              <button className={current === n.id ? 'active' : ''} onClick={() => (location.hash = '#' + n.id)} title={n.label}>
-                <span className="ico">{n.ico}</span><span className="lbl">{n.label}</span>{n.tag && <span className="tag">{n.tag}</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <Navigation current={current} onSelect={selectPage} />
         <div style={{ marginTop: 'auto', padding: 10 }}>
           <button className="btn sm ghost" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, sidebarCollapsed: !collapsed } }))} title="Collapse sidebar">{collapsed ? '»' : '« Collapse'}</button>
         </div>
       </aside>
       <main className="main">
         <div className="topbar">
+          <button className="btn mobile-menu-button" aria-haspopup="dialog" aria-controls="mobile-navigation"
+            aria-expanded={menuOpen} onClick={() => { menu.current?.showModal(); setMenuOpen(true); }}>
+            <span aria-hidden="true">☰</span> Menu
+          </button>
           <span className="title">{title}</span>
           <span className="spacer" />
           <OfflineStatus />
@@ -131,6 +155,18 @@ export function App() {
         </div>
         <div className={`content ${isWork ? 'flush' : ''}`}>{page}</div>
       </main>
+      <dialog id="mobile-navigation" className="mobile-navigation" ref={menu} aria-labelledby="mobile-navigation-title"
+        onClose={() => setMenuOpen(false)} onClick={(event) => {
+          if (event.target === event.currentTarget) menu.current?.close();
+        }}>
+        <div className="mobile-navigation-panel">
+          <div className="brand"><span className="logo" aria-hidden="true">CA</span>
+            <span className="grow" id="mobile-navigation-title">Cyber Training Academy</span>
+            <button className="btn ghost" autoFocus onClick={() => menu.current?.close()}>Close</button>
+          </div>
+          <nav aria-label="Main navigation"><Navigation current={current} onSelect={selectPage} /></nav>
+        </div>
+      </dialog>
       <ToastHost />
       <DialogHost />
     </div>

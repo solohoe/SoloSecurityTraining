@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.14 – Small-screen navigation menu
+- Adds a Menu button for narrow windows, with a full-label navigation drawer that closes after selecting a page.
+- Retains the desktop sidebar and its collapse preference.
+
 ## 0.23.13 – Review missed questions across all certifications
 - Adds study-sheet links and different-question follow-ups for Security+, GICSP, CySA+, and GRID alongside Network+.
 - Shows the specific missed objective on the corresponding study sheet, with the existing Question Bank mapping preserved.
