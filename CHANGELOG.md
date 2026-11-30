@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.15 – Touch-friendly lab workspace
+- Adds Tasks, Topology and Terminal tabs in narrow lab windows, with a Tools tab for the Network Sandbox.
+- Adds a larger command input, a Run button, command history and punctuation shortcuts for touch-sized layouts.
+- Adds a device picker, tap-to-connect cabling, larger device targets, and zoom and fit controls. Keeps the wide desktop workspace and keyboard shortcuts.
+
 ## 0.23.14 – Small-screen navigation menu
 - Adds a Menu button for narrow windows, with a full-label navigation drawer that closes after selecting a page.
 - Retains the desktop sidebar and its collapse preference.

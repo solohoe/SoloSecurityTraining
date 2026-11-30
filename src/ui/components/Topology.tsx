@@ -64,11 +64,27 @@ function Icon({ kind, sel }: { kind: DeviceKind; sel: boolean }) {
 
 export function Topology({ topo, onChange, sandbox, hideDetails, consoleDevices, onOpenConsole, highlight, fullscreen, onToggleFullscreen }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null);
+  const drag = useRef<{ id: string; dx: number; dy: number; x: number; y: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
   const [sel, setSel] = useState<string | null>(null);
-  const [showConnect, setShowConnect] = useState(false);
+  const [cabling, setCabling] = useState<{ a?: string; b?: string } | null>(null);
+  const [connectFrom, setConnectFrom] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [zoomCenter, setZoomCenter] = useState({ x: W / 2, y: H / 2 });
   const [dragTopo, setDragTopo] = useState<Topo | null>(null);
   const view = dragTopo ?? topo;
+  const selectDevice = (id: string) => {
+    if (connectFrom !== null) {
+      if (!connectFrom) setConnectFrom(id);
+      else if (connectFrom !== id) {
+        setCabling({ a: connectFrom, b: id });
+        setConnectFrom(null);
+      }
+      return;
+    }
+    setSel((s) => s === id ? null : id);
+  };
 
   const toSvg = (e: React.PointerEvent) => {
     const svg = svgRef.current!;
@@ -83,31 +99,41 @@ export function Topology({ topo, onChange, sandbox, hideDetails, consoleDevices,
     e.stopPropagation();
     (e.target as Element).setPointerCapture?.(e.pointerId);
     const p = toSvg(e);
-    drag.current = { id: d.id, dx: p.x - d.x, dy: p.y - d.y, moved: false };
+    suppressClick.current = false;
+    drag.current = { id: d.id, dx: p.x - d.x, dy: p.y - d.y, x: e.clientX, y: e.clientY, moved: false };
   };
   const onMove = (e: React.PointerEvent) => {
     if (!drag.current) return;
+    const start = drag.current;
+    if (!start.moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 4) return;
+    start.moved = true;
     const p = toSvg(e);
     const t = cloneTopo(view);
     const d = t.devices.find((x) => x.id === drag.current!.id)!;
     const nx = Math.max(40, Math.min(W - 40, p.x - drag.current.dx));
     const ny = Math.max(40, Math.min(H - 40, p.y - drag.current.dy));
-    if (Math.abs(nx - d.x) + Math.abs(ny - d.y) > 1) drag.current.moved = true;
     d.x = nx;
     d.y = ny;
     setDragTopo(t);
   };
   const onUp = () => {
     if (!drag.current) return;
-    const { id, moved } = drag.current;
+    const { moved } = drag.current;
     drag.current = null;
+    suppressClick.current = moved;
     if (moved && dragTopo) onChange(dragTopo, null);
-    else setSel((s) => (s === id ? null : id));
     setDragTopo(null);
   };
 
   const pathSet = new Set(highlight?.path ?? []);
   const selDev = sel ? view.devices.find((d) => d.id === sel) : undefined;
+  const viewW = W / zoom;
+  const viewH = H / zoom;
+  const zoomBy = (amount: number) => {
+    if (selDev) setZoomCenter({ x: selDev.x, y: selDev.y });
+    else if (zoom === 1) setZoomCenter({ x: W / 2, y: H / 2 });
+    setZoom(Math.max(1, Math.min(2.5, zoom + amount)));
+  };
 
   const addDevice = (kind: DeviceKind) => {
     const t = cloneTopo(topo);
@@ -118,6 +144,7 @@ export function Topology({ topo, onChange, sandbox, hideDetails, consoleDevices,
     const d = createDevice(kind, `${prefix}${n}`, 120 + ((t.devices.length * 97) % 660), 100 + ((t.devices.length * 151) % 280), rng, `${kind}-${Date.now().toString(36)}`, kind === 'pc' && n % 2 === 0 ? 'windows' : 'linux');
     t.devices.push(d);
     onChange(t, { device: d.hostname, what: `added ${kind}` });
+    setAdding(false);
   };
 
   return (
@@ -125,21 +152,23 @@ export function Topology({ topo, onChange, sandbox, hideDetails, consoleDevices,
       <div className="topo-tools">
         <b className="small">Topology</b>
         <span className="sim-label">Simulated</span>
-        <button className="btn sm" onClick={() => setShowConnect(true)}>⎯ Connect</button>
+        <button className="btn sm topology-desktop" onClick={() => setCabling({})}>⎯ Connect</button>
         {sandbox && (
           <>
-            <button className="btn sm" onClick={() => addDevice('pc')}>+ PC</button>
-            <button className="btn sm" onClick={() => addDevice('server')}>+ Server</button>
-            <button className="btn sm" onClick={() => addDevice('router')}>+ Router</button>
-            <button className="btn sm" onClick={() => addDevice('switch')}>+ Switch</button>
-            <span className="tiny muted" title="Firewalls, wireless APs, cloud devices, PLCs, HMIs and SCADA servers arrive with the phases that teach them.">More device types: planned</span>
+            <button className="btn sm topology-desktop" onClick={() => addDevice('pc')}>+ PC</button>
+            <button className="btn sm topology-desktop" onClick={() => addDevice('server')}>+ Server</button>
+            <button className="btn sm topology-desktop" onClick={() => addDevice('router')}>+ Router</button>
+            <button className="btn sm topology-desktop" onClick={() => addDevice('switch')}>+ Switch</button>
+            <span className="tiny muted topology-desktop" title="Firewalls, wireless APs, cloud devices, PLCs, HMIs and SCADA servers arrive with the phases that teach them.">More device types: planned</span>
           </>
         )}
         <span className="grow" />
-        <span className="tiny muted">Drag to move · tap to inspect</span>
+        <span className="tiny muted topology-desktop">Drag to move · tap to inspect</span>
         {onToggleFullscreen && <button className="btn sm" onClick={onToggleFullscreen}>{fullscreen ? 'Exit full screen' : '⛶'}</button>}
       </div>
-      <svg ref={svgRef} className="topo-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} onPointerDown={() => setSel(null)}>
+      <svg ref={svgRef} className="topo-svg" viewBox={zoom === 1 ? `0 0 ${W} ${H}` : `${zoomCenter.x - viewW / 2} ${zoomCenter.y - viewH / 2} ${viewW} ${viewH}`}
+        preserveAspectRatio="xMidYMid meet" onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}
+        onPointerCancel={() => { drag.current = null; setDragTopo(null); }} onPointerDown={() => setSel(null)}>
         {view.links.map((l) => {
           const a = getDevice(view, l.a.dev);
           const b = getDevice(view, l.b.dev);
@@ -179,9 +208,14 @@ export function Topology({ topo, onChange, sandbox, hideDetails, consoleDevices,
           const ip = d.ifaces.find((i) => i.ip);
           const failed = highlight?.failAt === d.id;
           return (
-            <g key={d.id} transform={`translate(${d.x},${d.y})`} onPointerDown={(e) => onDown(e, d)} style={{ cursor: 'grab' }}>
+            <g key={d.id} transform={`translate(${d.x},${d.y})`} onPointerDown={(e) => onDown(e, d)}
+              role="button" tabIndex={0} aria-label={d.hostname} aria-pressed={sel === d.id || connectFrom === d.id}
+              onClick={() => { if (!suppressClick.current) selectDevice(d.id); }}
+              onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectDevice(d.id); } }}
+              style={{ cursor: 'grab' }}>
+              <rect className="topology-hit" x={-40} y={-34} width={80} height={84} fill="transparent" />
               {pathSet.has(d.id) && <circle r={32} fill="none" stroke={failed ? 'var(--bad)' : 'var(--accent2)'} strokeWidth={3} opacity={0.8} />}
-              <Icon kind={d.kind} sel={sel === d.id} />
+              <Icon kind={d.kind} sel={sel === d.id || connectFrom === d.id} />
               <text className="node-label" y={d.kind === 'server' ? 38 : 34} textAnchor="middle">{d.hostname}</text>
               {!hideDetails && d.kind !== 'switch' && (
                 <text className="node-sub" y={d.kind === 'server' ? 51 : 47} textAnchor="middle">{d.kind === 'router' ? `${d.ifaces.filter((i) => i.ip || i.v6?.length).length} L3 ifaces` : `${d.ics ? d.ics.role.toUpperCase() + ' · ' : ''}${ip ? `${ip.ip}/${ip.prefix}` : (() => { const g = d.ifaces.flatMap((i) => addrs6(topo, d, i)).find((a) => a.scope === 'global'); return g ? `${g.addr}/${g.prefix}` : 'no IP'; })()}`}</text>
@@ -190,6 +224,29 @@ export function Topology({ topo, onChange, sandbox, hideDetails, consoleDevices,
           );
         })}
       </svg>
+      <div className="topo-touch">
+        {adding && sandbox && <div className="row topology-add" aria-label="Add a device">
+          {(['router', 'switch', 'pc', 'server'] as const).map((kind) => (
+            <button key={kind} className="btn" onClick={() => addDevice(kind)}>
+              {kind === 'pc' ? 'PC' : kind[0].toUpperCase() + kind.slice(1)}
+            </button>
+          ))}
+        </div>}
+        {connectFrom !== null && <div className="small muted" role="status">
+          {connectFrom ? 'Tap the other device.' : 'Tap the first device.'}
+        </div>}
+        <div className="row">
+          {sandbox && <button className="btn primary" aria-expanded={adding} onClick={() => setAdding(!adding)}>Add device</button>}
+          {sandbox && topo.devices.length > 1 && <button className="btn" aria-pressed={connectFrom !== null}
+            onClick={() => { setConnectFrom(connectFrom === null ? '' : null); setSel(null); }}>
+            {connectFrom === null ? 'Connect' : 'Cancel connection'}
+          </button>}
+          <button className="btn" onClick={() => { setConnectFrom(null); setCabling({}); }}>Cabling</button>
+          <button className="btn" aria-label="Zoom out" disabled={zoom <= 1} onClick={() => zoomBy(-.25)}>−</button>
+          <button className="btn" aria-label="Zoom in" disabled={zoom >= 2.5} onClick={() => zoomBy(.25)}>+</button>
+          <button className="btn" onClick={() => setZoom(1)}>Fit</button>
+        </div>
+      </div>
       {selDev && (
         <DevicePanel
           key={selDev.id}
@@ -203,7 +260,7 @@ export function Topology({ topo, onChange, sandbox, hideDetails, consoleDevices,
           onClose={() => setSel(null)}
         />
       )}
-      {showConnect && <ConnectDialog topo={topo} onClose={() => setShowConnect(false)} onChange={onChange} />}
+      {cabling && <ConnectDialog topo={topo} initial={cabling} onClose={() => setCabling(null)} onChange={onChange} />}
     </div>
   );
 }
@@ -313,10 +370,10 @@ function DevicePanel({ topo, dev, sandbox, hideDetails, canConsole, onOpenConsol
   );
 }
 
-function ConnectDialog({ topo, onClose, onChange }: { topo: Topo; onClose: () => void; onChange: Props['onChange'] }) {
+function ConnectDialog({ topo, initial, onClose, onChange }: { topo: Topo; initial: { a?: string; b?: string }; onClose: () => void; onChange: Props['onChange'] }) {
   const free = (d: Device) => d.ifaces.filter((i) => !linkFor(topo, d.id, i.name));
-  const [a, setA] = useState(topo.devices[0]?.id ?? '');
-  const [b, setB] = useState(topo.devices[1]?.id ?? '');
+  const [a, setA] = useState(initial.a ?? topo.devices[0]?.id ?? '');
+  const [b, setB] = useState(initial.b ?? topo.devices[1]?.id ?? '');
   const da = topo.devices.find((d) => d.id === a);
   const db = topo.devices.find((d) => d.id === b);
   const [ia, setIa] = useState('');
@@ -349,14 +406,14 @@ function ConnectDialog({ topo, onClose, onChange }: { topo: Topo; onClose: () =>
   };
   return (
     <Modal title="Cabling" onClose={onClose}>
-      <div className="grid g2">
+      <div className="cabling-ends">
         {[['End A', a, setA, da, ifA, setIa], ['End B', b, setB, db, ifB, setIb]].map(([label, val, set, dev, ifv, setIf]: any) => (
           <div key={label} className="col">
             <b className="small">{label}</b>
-            <select value={val} onChange={(e) => { set(e.target.value); setIf(''); }}>
+            <select aria-label={`${label} device`} value={val} onChange={(e) => { set(e.target.value); setIf(''); }}>
               {topo.devices.map((d) => <option key={d.id} value={d.id}>{d.hostname}</option>)}
             </select>
-            <select value={ifv} onChange={(e) => setIf(e.target.value)}>
+            <select aria-label={`${label} port`} value={ifv} onChange={(e) => setIf(e.target.value)}>
               {dev && free(dev).map((i: any) => <option key={i.name} value={i.name}>{i.name}</option>)}
             </select>
           </div>
