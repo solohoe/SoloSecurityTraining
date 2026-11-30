@@ -36,13 +36,14 @@ function currentTopic(): string | undefined {
 }
 
 export function StudyNotesDialog({ cert, certName, open, editing, onClose, onPublished }: {
-  cert: CertId; certName: string; open: boolean; editing: Note | null; onClose: () => void; onPublished: () => void;
+  cert: CertId; certName: string; open: boolean; editing: Note | null; onClose: () => void; onPublished: (wasEditing: boolean) => void;
 }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [topic, setTopic] = useState<string | undefined>();
   const [confirmErase, setConfirmErase] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     const d = dlg.current;
@@ -59,13 +60,18 @@ export function StudyNotesDialog({ cert, certName, open, editing, onClose, onPub
         setTitle(draft.title);
         setBody(draft.body);
       }
-      d.showModal();
+      // Non-modal: the Study Guide stays visible and scrollable beside / above the notepad.
+      d.show();
+      document.body.classList.add('notes-open');
     } else if (!open && d.open) d.close();
+    if (!open) document.body.classList.remove('notes-open');
   }, [open]);
+  useEffect(() => () => document.body.classList.remove('notes-open'), []);
 
   const change = (t: string, b: string) => {
     setTitle(t);
     setBody(b);
+    setSaved(false);
     if (!editing) saveDraft(cert, t, b);
   };
 
@@ -76,7 +82,8 @@ export function StudyNotesDialog({ cert, certName, open, editing, onClose, onPub
     setTitle('');
     setBody('');
     toast(editing ? 'Note updated in My notes' : 'Published to My notes');
-    onPublished();
+    setSaved(true);
+    onPublished(!!editing);
   };
 
   // Confirmation is shown inside the pop-up: a separate dialog would open underneath this modal one.
@@ -101,7 +108,8 @@ export function StudyNotesDialog({ cert, certName, open, editing, onClose, onPub
         <textarea id="study-note-body" className="notes-body" value={body} autoFocus
           placeholder="Write it in your own words: key terms, port numbers, a diagram in words, what confused you…"
           onChange={(e) => change(title, e.target.value)} />
-        <div className="tiny muted">{editing ? 'Editing a published note.' : 'Your draft is kept on this device until you publish or erase it.'}</div>
+        {saved ? <div className="tiny" style={{ color: 'var(--accent)' }}>Saved to My notes. Keep writing for a new note.</div>
+          : <div className="tiny muted">{editing ? 'Editing a published note.' : 'Your draft is kept on this device until you publish or erase it.'}</div>}
         {confirmErase ? (
           <div className="row notes-confirm" role="alert" style={{ gap: 8, flexWrap: 'wrap' }}>
             <span className="small grow">Erase everything you have written in this note? This cannot be undone.</span>

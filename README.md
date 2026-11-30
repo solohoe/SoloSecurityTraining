@@ -4,9 +4,9 @@ A personal, hands-on cybersecurity and networking training platform: a 152-lab c
 state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
 timers, attempt history, mastery tracking and spaced review.
 
-> **Status: 0.26.0.** The academy has 152 functional labs, 14 practical exams and 324 practice questions, study guides, flashcards, projects, and an AI tutor on every page when opened through Claude.
+> **Status: 0.26.1.** The academy has 152 functional labs, 14 practical exams and 324 practice questions, study guides, flashcards, projects, and an AI tutor on every page when opened through Claude.
 >
-> **Study notes (0.26.0):** in the Study Guide, tap **Write notes** to write while you read, **Publish** to save to the **My notes** tab (also in the Knowledge Base), or **Erase** to clear what you wrote.
+> **Study notes (0.26.0):** in the Study Guide, tap **Write notes** to open a notepad beside the lesson (below it on iPad portrait) and write while you read, **Publish** to save to the **My notes** tab (also in the Knowledge Base), or **Erase** to clear what you wrote.
 >
 > **AI tutor (0.24.0 labs, 0.25.0 everywhere):** open the academy through its published Claude artifact link. Use **Ask the tutor** on any page (it reads the page and a summary of your progress; off during timed mocks and practical exams; it will not reveal an unanswered practice question), or in a lab ask in the Hints tab (coaching, counts as hint level 3) or Results tab (debrief). It uses your own Claude account; there is no API key. In the offline file or Home Screen app it shows as unavailable. Answers can be wrong; the automatic checks stay the source of truth.
 >
