@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.26.0 – Study Guide notes
+- Adds a **Write notes** button to the Study Guide. It opens a pop-up with a title and a large writing area, labelled with the certification and the topic you are reading.
+- **Publish** saves the note to the new **My notes** tab (per certification, newest first, with Edit and Delete). Published notes are Knowledge Base notes tagged `study-guide` and the certification, so they are also searchable and exportable there, and included in backups and sync.
+- **Erase** clears what you have written, after a confirmation inside the pop-up. An unpublished draft is kept on that device until you publish or erase it.
+- Fixes confirmations opened from the AI tutor panel appearing behind it: Clear now confirms inside the panel.
+- Adds 2 tests in `tests/studyNotes.test.ts`.
+
 ## 0.25.0 – AI tutor everywhere
 - Adds an "Ask the tutor" button to every page. It opens a chat panel (a side panel on desktop, full width on small screens) that reads the page you are on and a summary of your progress for all five certifications: question-bank readiness, weakest objectives, recent mocks, mapped labs, due reviews and recent lab mistakes.
 - Page-aware suggestions: explain a lesson, a memory trick for a flashcard, the idea behind a question, what to study this week.

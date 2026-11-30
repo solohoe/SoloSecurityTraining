@@ -327,3 +327,14 @@ table.t tr:hover td { background: var(--panel2); }
 @media (max-width: 700px) { .tutor-dock { width: 100vw; border: 0; } }
 @media print { .tutor-fab { display: none; } }
 .content:not(.flush) { padding-bottom: 84px; }
+
+/* Study Guide notes (0.26.0) */
+.notes-dialog { width: min(720px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--bg2); color: var(--text); }
+.notes-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.notes-dialog-panel { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.notes-dialog input, .notes-dialog textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); }
+.notes-dialog .notes-body { min-height: min(50dvh, 420px); resize: vertical; line-height: 1.5; }
+.notes-dialog .btn { min-height: 40px; }
+.notes-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+@media (max-width: 700px) { .notes-dialog { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; border: 0; } .notes-dialog .notes-body { min-height: 45dvh; } }
+.notes-confirm { border: 1px solid var(--bad); border-radius: 8px; padding: 8px; background: var(--panel); }

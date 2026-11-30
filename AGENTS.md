@@ -129,8 +129,9 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 | 18 | 0.23.0 | Certification flashcard filters and searchable Terms & Definitions view |
 | – | 0.24.0 | AI tutor in every lab (Claude account via the published artifact; coaching during attempts, debrief after) |
 | – | 0.25.0 | Academy-wide AI tutor: "Ask the tutor" on every page, reads the page and a progress summary |
+| – | 0.26.0 | Study Guide notes: Write notes pop-up with Publish/Erase, My notes tab (Knowledge Base notes tagged `study-guide`) |
 
-**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **836 automated tests**.
+**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **838 automated tests**.
 
 ---
 
@@ -321,5 +322,7 @@ background is fine).
 - Lab tutor: `src/core/tutor.ts`, `src/ui/components/TutorPanel.tsx`, `src/store/tutor.ts`, `tests/tutor.test.ts`.
 - Academy-wide tutor: `src/core/assistant.ts` (progress summary, page context, rules, `assistantBlocked`), `src/ui/components/TutorDock.tsx` (rendered by `App.tsx` on every page except a lab workspace), `src/store/assistant.ts`, `AppData.tutor` (KV key `tutor`), `tests/assistant.test.ts`. Pages can flag content the tutor must not give away with `data-tutor-unanswered="true"` (used by Question Bank practice).
 - Both call Claude only through the published artifact's `sample` capability. Outside it they show as unavailable; a browser check can stub `window.claude.use('sample')`.
+
+**0.26.0 Study Guide notes:** `src/core/studyNotes.ts`, `src/store/studyNotes.ts`, `src/ui/pages/StudyNotes.tsx` (pop-up + My notes tab, wired in `StudyGuide.tsx`), `tests/studyNotes.test.ts`. Drafts live in localStorage per device; published notes are `AppData.notes`. Do not open `ask()` confirmations from inside a modal `<dialog>`: they render underneath it. Confirm inline instead.
 
 The agreed roadmap is complete; see §4 for remaining ideas (CySA+ CS0-004 remap, backend account sync).

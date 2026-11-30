@@ -7,7 +7,6 @@ import { tutorErrorText } from '../../core/tutor';
 import { claudeUse } from '../../store/cloud';
 import { getData, useData } from '../../store/store';
 import { clearAssistant, recordAssistantTurn } from '../../store/assistant';
-import { ask } from './dialogs';
 import { renderMd } from './markdown';
 
 type Avail = 'checking' | 'yes' | 'no' | 'denied';
@@ -24,6 +23,7 @@ export function TutorDock({ route, title }: { route: string; title: string }) {
   const [note, setNote] = useState('');
   const ctl = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -84,9 +84,10 @@ export function TutorDock({ route, title }: { route: string; title: string }) {
     }
   };
 
-  const clear = async () => {
-    if (!(await ask('Clear the tutor conversation? Lab tutor conversations are kept with their attempts.', { title: 'Clear conversation', ok: 'Clear' }))) return;
+  // Confirmation stays inside the panel: a separate dialog would open underneath this modal one.
+  const clear = () => {
     clearAssistant();
+    setConfirmClear(false);
   };
 
   return (
@@ -102,9 +103,16 @@ export function TutorDock({ route, title }: { route: string; title: string }) {
               <b id="tutor-dock-title">AI tutor</b>
               <div className="tiny muted">Looking at: {title || 'Dashboard'}</div>
             </div>
-            {turns.length > 0 && !busy && <button className="btn sm ghost" onClick={clear}>Clear</button>}
+            {turns.length > 0 && !busy && <button className="btn sm ghost" onClick={() => setConfirmClear(true)}>Clear</button>}
             <button className="btn sm" onClick={close} autoFocus>Close</button>
           </div>
+          {confirmClear && (
+            <div className="row notes-confirm" role="alert" style={{ gap: 8, flexWrap: 'wrap', padding: '8px 14px' }}>
+              <span className="small grow">Clear the tutor conversation? Lab tutor conversations stay with their attempts.</span>
+              <button className="btn sm danger" onClick={clear}>Clear</button>
+              <button className="btn sm" onClick={() => setConfirmClear(false)}>Cancel</button>
+            </div>
+          )}
           <div className="tutor-dock-body">
             {avail === 'checking' && <div className="small muted">Checking whether the tutor is available…</div>}
             {avail === 'no' && (
