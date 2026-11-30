@@ -147,6 +147,8 @@ Projects are multi-step assignments with an open investigation order and a deliv
 
 After missing a question in any of the five certifications, choose **Review this topic** to open its study sheet. **Try a different question** starts a follow-up on the same objective.
 
+On iPad or in a narrow window, tap **Menu** to open the full navigation. Choose a page to close it automatically.
+
 On the **Dashboard**, use **Continue studying** to resume your last study sheet, open a due review queue, or try one related activity.
 
 Open **Study Guide → CompTIA Network+ → Lessons** for the N10-009 course. The five weighted domains contain 25 individually linkable objective lessons based on CompTIA’s objectives document version 6.0. The **Study Library** lists all 25 topics by exam domain. Search using a topic name or a term such as VLAN. Select a topic to open a study sheet with a memory cue and key-term cards. **Read in more detail** opens the longer explanation, and **All topics** returns to the library. **Optional practice** contains the recall question, scheduled reviews and links to related activities. Misses return after ten minutes, and successful recalls move to 1, 3, 7, 14, then 30 days. Ratings are stored with local progress and included in backups. The optional activities link to existing objective questions and simulator labs. Each domain also includes an original performance-based exercise with a worked solution. The entire course works offline. Use the CompTIA outline linked in the course to check the scope for your appointment.

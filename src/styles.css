@@ -30,11 +30,17 @@ pre { white-space: pre-wrap; margin: 0; }
 .nav button.active { background: var(--panel2); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
 .nav .ico { width: 22px; text-align: center; font-size: 14px; flex: none; }
 .nav .tag { margin-left: auto; font-size: 10px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
-.collapsed .nav .lbl, .collapsed .nav .tag, .collapsed .brand .lbl { display: none; }
+.collapsed > .sidebar .nav .lbl, .collapsed > .sidebar .nav .tag, .collapsed > .sidebar .brand .lbl { display: none; }
 .main { display: flex; flex-direction: column; min-width: 0; height: 100%; }
 .topbar { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--bg2); min-height: 48px; }
 .topbar .title { font-weight: 600; }
 .topbar .spacer { flex: 1; }
+.topbar .mobile-menu-button { display: none; }
+.mobile-navigation { position: fixed; margin: 0; inset: 0 auto 0 0; width: min(330px, 90vw); height: 100%; max-width: none; max-height: none; padding: 0; border: 0; border-inline-end: 1px solid var(--border); background: var(--bg2); color: var(--text); }
+.mobile-navigation::backdrop { background: rgb(0 0 0 / 55%); }
+.mobile-navigation-panel { min-height: 100%; }
+.mobile-navigation .brand { position: sticky; top: 0; background: var(--bg2); border-bottom: 1px solid var(--border); }
+.mobile-navigation .brand .btn, .mobile-navigation .nav button { min-height: 44px; }
 .content { flex: 1; overflow: auto; padding: 18px; }
 .content.flush { padding: 0; overflow: hidden; }
 
@@ -181,8 +187,10 @@ table.t tr:hover td { background: var(--panel2); }
   .ws-right { min-height: 70vh; }
 }
 @media (max-width: 900px) {
-  .app { grid-template-columns: 56px 1fr; }
-  .app .nav .lbl, .app .nav .tag, .app .brand .lbl { display: none; }
+  .app, .app.collapsed { grid-template-columns: minmax(0, 1fr); }
+  .app > .sidebar { display: none; }
+  .topbar { flex-wrap: wrap; gap: 6px 10px; padding: 4px 10px; }
+  .topbar .mobile-menu-button { display: inline-flex; min-height: 44px; }
   .content { padding: 12px; }
   .topo-side { width: calc(100% - 16px); }
 }
