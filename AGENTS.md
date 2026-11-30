@@ -128,8 +128,9 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 | 17 | 0.22.0 | SOC investigation project with an open-order evidence workspace, saved incident reports and portfolio integration |
 | 18 | 0.23.0 | Certification flashcard filters and searchable Terms & Definitions view |
 | – | 0.24.0 | AI tutor in every lab (Claude account via the published artifact; coaching during attempts, debrief after) |
+| – | 0.25.0 | Academy-wide AI tutor: "Ask the tutor" on every page, reads the page and a progress summary |
 
-**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **828 automated tests**.
+**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **836 automated tests**.
 
 ---
 
@@ -316,4 +317,9 @@ background is fine).
 
 ## 10. Exactly where to resume
 
-**Version 0.24.0 adds the AI tutor** (see CHANGELOG). Code: `src/core/tutor.ts`, `src/ui/components/TutorPanel.tsx`, `src/store/tutor.ts`; tests in `tests/tutor.test.ts`. The tutor cannot be exercised against real Claude outside the published artifact; a browser check can stub `window.claude.use('sample')`. The agreed roadmap is complete; see §4 for remaining ideas (CySA+ CS0-004 remap, backend account sync).
+**Version 0.25.0 adds the academy-wide AI tutor** on top of the 0.24.0 lab tutor (see CHANGELOG).
+- Lab tutor: `src/core/tutor.ts`, `src/ui/components/TutorPanel.tsx`, `src/store/tutor.ts`, `tests/tutor.test.ts`.
+- Academy-wide tutor: `src/core/assistant.ts` (progress summary, page context, rules, `assistantBlocked`), `src/ui/components/TutorDock.tsx` (rendered by `App.tsx` on every page except a lab workspace), `src/store/assistant.ts`, `AppData.tutor` (KV key `tutor`), `tests/assistant.test.ts`. Pages can flag content the tutor must not give away with `data-tutor-unanswered="true"` (used by Question Bank practice).
+- Both call Claude only through the published artifact's `sample` capability. Outside it they show as unavailable; a browser check can stub `window.claude.use('sample')`.
+
+The agreed roadmap is complete; see §4 for remaining ideas (CySA+ CS0-004 remap, backend account sync).

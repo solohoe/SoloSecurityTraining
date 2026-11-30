@@ -13,6 +13,7 @@ import { Projects } from './pages/Projects';
 import { Portfolio } from './pages/Portfolio';
 import { ReviewCoach } from './pages/ReviewCoach';
 import { OfflineStatus } from './components/OfflineStatus';
+import { TutorDock } from './components/TutorDock';
 import { ToastHost } from './components/common';
 import { DialogHost } from './components/dialogs';
 import { onSync, syncState } from '../store/cloud';
@@ -167,6 +168,7 @@ export function App() {
           <nav aria-label="Main navigation"><Navigation current={current} onSelect={selectPage} /></nav>
         </div>
       </dialog>
+      <TutorDock route={route} title={title} />
       <ToastHost />
       <DialogHost />
     </div>

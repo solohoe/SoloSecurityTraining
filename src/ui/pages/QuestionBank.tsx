@@ -124,7 +124,7 @@ function Practice({ cert, initialDomain, initialObjective, retryQuestion }: {
         </div>
       )}
       {q && (
-        <div className="col" style={{ gap: 8 }} data-testid="practice-question">
+        <div className="col" style={{ gap: 8 }} data-testid="practice-question" data-tutor-unanswered={result === null ? 'true' : undefined}>
           <div className="tiny muted">{followUp ? 'Follow-up question' : `Question ${idx + 1}/${set!.length}`} · {q.cert} {q.obj} · difficulty {q.diff}</div>
           <div><b>{q.stem}</b></div>
           {q.multi && <div className="tiny muted">Select all that apply.</div>}
