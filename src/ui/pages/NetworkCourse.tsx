@@ -35,11 +35,11 @@ export function NetworkCourse({ objectiveId, missedQuestion }: { objectiveId?: s
       {objectiveId === 'review' ? <StudyReview cert="NETP" libraryHref={libraryHref} {...review} />
         : objectiveId && networkLessons.has(objectiveId)
           ? <LessonBody objectiveId={objectiveId} missedQuestion={missedQuestion} dueCount={review.due.length} />
-          : <StudyLibrary name="Network+" exam="COMPTIA · N10-009" groups={groups} outline={NETWORK_PLUS_OUTLINE}
+          : <><ExamAtAGlance /><StudyLibrary name="Network+" exam="COMPTIA · N10-009" groups={groups} outline={NETWORK_PLUS_OUTLINE}
             examples="DNS, VLAN or subnet mask"
             action={<a className="net-library-review" href={lessonHref('review')}>
               Spaced review{review.due.length > 0 ? ` · ${review.due.length} due` : ''}
-            </a>} />}
+            </a>} /></>}
     </section>
   );
 }
@@ -123,5 +123,29 @@ function LessonPractice({ objective, domain }: { objective: typeof objectives[nu
         </div>
       </details>
     </>
+  );
+}
+
+/** Exam facts and a study route through the academy (0.27.0). Facts follow CompTIA's published N10-009 details. */
+function ExamAtAGlance() {
+  const weights = domains.map((d) => `${d.id} ${d.title} ${d.weight}%`);
+  return (
+    <details className="card col exam-glance" style={{ gap: 6, marginBottom: 12 }}>
+      <summary><b>Network+ N10-009 exam at a glance</b> <span className="small muted">· format, domains and how to prepare here</span></summary>
+      <ul className="small" style={{ margin: '8px 0 0', paddingInlineStart: 18, display: 'grid', gap: 4 }}>
+        <li><b>Format:</b> up to 90 questions, multiple choice and performance-based (PBQs: hands-on tasks such as configuring or troubleshooting), 90 minutes.</li>
+        <li><b>Passing score:</b> 720 on a scale of 100–900. CompTIA recommends A+ level knowledge and about 9–12 months of networking experience.</li>
+        <li><b>Domains:</b> {weights.join(' · ')}.</li>
+        <li><b>Check before booking:</b> confirm N10-009 is still the current version and the details above on comptia.org (exam details can change).</li>
+      </ul>
+      <div className="small"><b>How to prepare in this academy</b></div>
+      <ol className="small" style={{ margin: 0, paddingInlineStart: 18, display: 'grid', gap: 4 }}>
+        <li>Read each topic below and write notes with <b>✎ Write notes</b>. Do the knowledge check and the spaced review.</li>
+        <li>Study the Network+ <a href="#flashcards/cert/NETP">flashcards</a> daily: ports, standards, the 7 troubleshooting steps, PoE and STP.</li>
+        <li>Practise in the <a href="#questions/NETP">Question Bank</a>, then use “only questions I got wrong”.</li>
+        <li>Do the NET and ADV <a href="#library">labs</a>: they are your PBQ practice (configuring, subnetting, troubleshooting).</li>
+        <li>Take timed <a href="#questions/NETP/mock">mock exams</a> until you consistently score 80% or more, then check <a href="#review-coach">Review Coach</a> and the PXC-NETP <a href="#exams">practical exam</a>.</li>
+      </ol>
+    </details>
   );
 }

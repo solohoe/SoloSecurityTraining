@@ -1557,6 +1557,36 @@ ICS Threat Intel|Indicator relevance in OT|Validate that a reported indicator ma
 OT Incident Response|Operations-approved containment|Agree on a safe containment option with the responsible operator and account for loss of control or visibility.
 OT IR Planning|Golden-image restoration acceptance|Confirm the approved version, logic, configuration and expected behaviour with operations before returning equipment to service.
 OT IR Planning|OT recovery success criteria|Measure control stability, operator visibility and safety checks alongside IT availability.
+Troubleshooting|CompTIA troubleshooting step 1|Identify the problem: gather information, question users, identify symptoms, determine what changed, duplicate the problem, approach multiple problems individually
+Troubleshooting|CompTIA troubleshooting step 2|Establish a theory of probable cause: question the obvious; consider top-to-bottom, bottom-to-top or divide and conquer
+Troubleshooting|CompTIA troubleshooting step 3|Test the theory to determine the cause: if confirmed, determine next steps; if not, establish a new theory or escalate
+Troubleshooting|CompTIA troubleshooting step 4|Establish a plan of action to resolve the problem and identify potential effects
+Troubleshooting|CompTIA troubleshooting step 5|Implement the solution or escalate as necessary
+Troubleshooting|CompTIA troubleshooting step 6|Verify full system functionality and implement preventive measures if applicable
+Troubleshooting|CompTIA troubleshooting step 7|Document findings, actions, outcomes and lessons learned
+Troubleshooting|Memory aid for the 7 steps|I Eat Tacos, Plus I Value Dessert – Identify, Establish theory, Test, Plan, Implement, Verify, Document
+Layer 1|802.3af / 802.3at / 802.3bt power per port|PoE 15.4 W · PoE+ 30 W · PoE++ 60 W (Type 3) or 90–100 W (Type 4)
+Layer 1|Cat 5e / Cat 6 / Cat 6A max Ethernet speed at 100 m|1 Gb/s · 1 Gb/s (10 Gb/s only to ~55 m) · 10 Gb/s
+Layer 1|Cat 7 and Cat 8|Cat 7: shielded, 10 Gb/s to 100 m · Cat 8: 25/40 Gb/s over short (~30 m) data-center runs
+Layer 1|STP vs UTP cable|Shielded twisted pair resists EMI near motors and power cabling; unshielded is the common default
+Layer 1|1000BASE-T vs 1000BASE-SX vs 1000BASE-LX|Gigabit over copper · short-range multimode fiber · long-range (single-mode or multimode) fiber
+Layer 1|10GBASE-T / 10GBASE-SR / 10GBASE-LR|10G copper (Cat 6A, 100 m) · 10G short-range multimode · 10G long-range single-mode (~10 km)
+Layer 1|TX/RX transposed on fiber|Transmit is connected to transmit, so the link never comes up – swap the pair (fix polarity)
+Wireless|802.11a / 802.11b / 802.11g|5 GHz 54 Mb/s · 2.4 GHz 11 Mb/s · 2.4 GHz 54 Mb/s
+Wireless|802.11n / 802.11ac / 802.11ax|Wi-Fi 4 (2.4 + 5 GHz) · Wi-Fi 5 (5 GHz) · Wi-Fi 6 (2.4 + 5 GHz), Wi-Fi 6E adds 6 GHz
+Wireless|Rogue AP vs evil twin|Unauthorized AP plugged into your network · fake AP copying a trusted SSID to lure users
+STP|802.1D port states|Blocking → Listening → Learning → Forwarding (plus Disabled); listening + learning ≈ 30 s
+STP|RSTP (802.1w) port states|Discarding, Learning, Forwarding
+DHCP|DHCP lease renewal timers|T1 = 50% of the lease: renew with the same server · T2 = 87.5%: rebind with any server
+DHCP|Cisco DHCP relay command|ip helper-address <server-IP> on the client-facing interface or SVI
+DNS|"Non-authoritative answer" in nslookup|The answer came from a resolver cache, not the server that hosts the zone
+Network Operations|Layer 1 / Layer 2 / Layer 3 diagrams|Physical cabling and racks · VLANs and trunks · subnets, gateways and routes
+Network Operations|show power inline|Shows PoE draw per port and the remaining switch power budget
+Network Operations|show mac address-table vs show arp|Which switch port learned a MAC · which MAC belongs to an IP
+Cloud Concepts|Network security group vs network security list|Workload-level stateful filter · subnet-level stateless filter (provider naming varies)
+Cloud Concepts|Direct connection to a cloud provider|A private dedicated circuit into the provider instead of the public internet
+Network Security|RBAC / geofencing / time-based authentication|Permissions by role · access by location · access by time window
+Network Security|PCI DSS vs GDPR|Payment-card data security standard · EU personal-data protection regulation
 `;
 
 export const BUILTIN_CARDS: FlashCard[] = RAW.trim()

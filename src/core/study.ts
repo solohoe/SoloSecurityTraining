@@ -21,7 +21,7 @@ const EXTRA_CERT_DECKS: Record<CertId, string[]> = {
   NETP: [
     'Networking', 'Ports', 'Layer 1', 'IPv6', 'IPv6 Services', 'IPv6 Security',
     'IPv6 Troubleshooting', 'STP', 'EtherChannel', 'OSPF', 'OSPFv3', 'HSRP', 'NAT',
-    'Network Operations', 'Segmentation', 'ACLs', 'VPN', 'Traffic Analysis', 'Design',
+    'Network Operations', 'Network Security', 'Segmentation', 'ACLs', 'VPN', 'Traffic Analysis', 'Design',
   ],
   SECP: [
     'Security Controls', 'Threats & Mitigations', 'Security Architecture', 'Security Operations',

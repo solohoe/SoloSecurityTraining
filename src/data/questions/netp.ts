@@ -692,4 +692,109 @@ export const NETP_Q = `
 - The global DNS suffix :: It is unrelated to IPv6 link scope.
 - A port number :: Routing next hops do not use transport ports.
 - A public IPv4 address :: IPv6 link scope does not depend on IPv4.
+
+@ NETP 5.1 1
+? A technician has identified the problem and established a theory of probable cause. According to the CompTIA troubleshooting methodology, what is the NEXT step?
++ Test the theory to determine the cause :: Step 3 follows establishing a theory.
+- Establish a plan of action :: That is step 4, after the theory is confirmed.
+- Document findings :: That is the final step.
+- Verify full system functionality :: That is step 6, after implementing the fix.
+
+@ NETP 5.1 2
+? A fix has been implemented and users confirm the application works again. Which TWO actions belong to the remaining steps? (Choose TWO.)
++ Implement preventive measures if applicable :: Part of step 6, verify full system functionality.
++ Document findings, actions, outcomes and lessons learned :: Step 7.
+- Question users about recent changes :: Part of step 1, identifying the problem.
+- Establish a new theory of probable cause :: Only needed when a theory is not confirmed.
+
+@ NETP 5.2 2
+? A new PTZ camera needs 50 W, but it powers off when its pan motor starts. The switch port is 802.3at. What is the most likely cause?
++ 802.3at (PoE+) supplies up to 30 W per port, so the camera needs an 802.3bt port or injector :: 802.3bt supplies 60 W or more.
+- The cable is plenum rated :: Jacket rating does not limit PoE power.
+- The camera needs a Cat 5e cable for PoE :: Cat 5e already supports PoE.
+- 802.3at supplies only 15.4 W :: That is 802.3af.
+
+@ NETP 1.5 2
+? Which cabling supports 10 Gb/s Ethernet over copper at the full 100 m channel length?
++ Cat 6A :: Cat 6A is rated for 10GBASE-T to 100 m.
+- Cat 5e :: Rated for 1 Gb/s.
+- Cat 6 :: Supports 10 Gb/s only to about 55 m.
+- RG-6 coaxial :: Not used for 10GBASE-T.
+
+@ NETP 1.5 2
+? A warehouse needs Wi-Fi that works for older clients on 2.4 GHz only and newer clients on 5 GHz. Which standard supports both bands?
++ 802.11n :: Wi-Fi 4 can operate in 2.4 GHz and 5 GHz.
+- 802.11a :: 5 GHz only.
+- 802.11b :: 2.4 GHz only, up to 11 Mb/s.
+- 802.11ac :: 5 GHz only.
+
+@ NETP 1.5 2
+? A link between buildings 8 km apart needs 10 Gb/s. Which optic fits best?
++ 10GBASE-LR over single-mode fiber :: Long-range optics reach about 10 km on single-mode.
+- 10GBASE-SR over multimode fiber :: Short range, typically a few hundred meters.
+- 10GBASE-T over Cat 6A :: Copper is limited to 100 m.
+- 1000BASE-SX :: Gigabit short-range multimode.
+
+@ NETP 2.2 2
+? A workstation is plugged into a classic 802.1D switch port and needs about 30 seconds before it can send traffic. Which STP states cause the delay?
++ Listening and learning :: Each lasts one forward-delay interval (15 s by default) before forwarding.
+- Blocking and disabled :: Disabled is an administratively shut port.
+- Discarding and forwarding :: Discarding is an RSTP state; forwarding sends traffic.
+- Root and designated :: These are port roles, not states.
+
+@ NETP 5.3 2
+? Users across several VLANs report a sudden outage. Switch CPUs are at 100%, interface broadcast counters are climbing fast, and MAC addresses flap between ports. What is the most likely cause?
++ A switching loop causing a broadcast storm :: Loops multiply broadcasts and make MACs appear on several ports.
+- DHCP pool exhaustion :: Would leave new clients without leases, not flood broadcasts.
+- An incorrect default gateway on one host :: Affects only that host.
+- A duplex mismatch :: Affects one link with collisions and errors.
+
+@ NETP 3.4 2
+? nslookup returns "Non-authoritative answer" for a public website. What does this mean?
++ The answer came from the resolver's cache rather than the zone's own server :: Authoritative answers come from a server hosting the zone.
+- The record is forged :: Non-authoritative does not mean invalid.
+- DNSSEC validation failed :: That produces a failure, not this label.
+- The record has no TTL :: Every record has a TTL.
+
+@ NETP 3.4 2
+? A DHCP lease is 8 days. When does a typical client first try to renew with its original server?
++ After 4 days (50% of the lease, T1) :: At 87.5% (T2) it rebinds with any server.
+- After 7 days :: That is T2 (87.5%) rebinding.
+- Only when the lease expires :: Clients renew well before expiry.
+- Every hour :: Renewal is based on the lease length.
+
+@ NETP 4.1 2
+? A company wants to block administrative sign-ins unless the device is physically in the US. Which control does this describe?
++ Geofencing :: Location-based access control.
+- RBAC :: Grants permissions by role, not location.
+- Time-based authentication :: Restricts by time of day.
+- Data locality :: About where data is stored.
+
+@ NETP 4.1 1
+? Which regulation or standard specifically applies to organizations that store, process or transmit payment-card data?
++ PCI DSS :: The Payment Card Industry Data Security Standard.
+- GDPR :: EU personal-data regulation.
+- SLA :: A service agreement.
+- TACACS+ :: An AAA protocol.
+
+@ NETP 4.2 2
+? An employee plugs a consumer wireless router into an office wall port to get better Wi-Fi. What is this called?
++ A rogue access point :: An unauthorized AP connected to the network.
+- An evil twin :: Impersonates a trusted SSID to lure users.
+- ARP poisoning :: Corrupts IP-to-MAC mappings.
+- MAC flooding :: Fills the switch CAM table.
+
+@ NETP 5.5 2
+? Which Cisco-style command shows how much PoE power each port draws and the remaining budget?
++ show power inline :: Displays PoE allocation and budget.
+- show mac address-table :: Maps MAC addresses to ports.
+- show vlan :: Lists VLANs and access ports.
+- show ip route :: Displays the routing table.
+
+@ NETP 1.3 2
+? A cloud architect needs a stateless filter that applies to an entire subnet. Some providers call it which of the following?
++ A network security list :: Subnet-level and stateless (rules needed in both directions).
+- A network security group :: Commonly workload-level and stateful.
+- A NAT gateway :: Provides outbound access for private workloads.
+- An internet gateway :: Provides a public routing path.
 `;
