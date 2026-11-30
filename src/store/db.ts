@@ -206,8 +206,8 @@ function csvCell(v: unknown) {
 }
 
 export function attemptsCsv(attempts: Attempt[]): string {
-  const head = ['attempt_id', 'lab_id', 'lab_version', 'attempt_no', 'started', 'ended', 'mode', 'timer_mode', 'seed', 'randomized', 'status', 'score', 'active_minutes', 'elapsed_minutes', 'objectives_passed', 'validations', 'hint_level', 'solution_viewed', 'commands', 'config_changes'];
-  const rows = attempts.map((a) => [a.id, a.labId, a.labVersion, a.attemptNo, new Date(a.startedAt).toISOString(), a.endedAt ? new Date(a.endedAt).toISOString() : '', a.mode, a.timerMode, a.seed, a.randomized, a.status, a.score ?? '', (a.activeMs / 60000).toFixed(2), (a.elapsedMs / 60000).toFixed(2), a.objectivesPassed.join(' '), a.validations.length, a.hintLevel, a.solutionViewed, a.commands.length, a.configChanges.length].map(csvCell).join(','));
+  const head = ['attempt_id', 'lab_id', 'lab_version', 'attempt_no', 'started', 'ended', 'mode', 'timer_mode', 'seed', 'randomized', 'status', 'score', 'active_minutes', 'elapsed_minutes', 'objectives_passed', 'validations', 'hint_level', 'solution_viewed', 'commands', 'config_changes', 'tutor_questions'];
+  const rows = attempts.map((a) => [a.id, a.labId, a.labVersion, a.attemptNo, new Date(a.startedAt).toISOString(), a.endedAt ? new Date(a.endedAt).toISOString() : '', a.mode, a.timerMode, a.seed, a.randomized, a.status, a.score ?? '', (a.activeMs / 60000).toFixed(2), (a.elapsedMs / 60000).toFixed(2), a.objectivesPassed.join(' '), a.validations.length, a.hintLevel, a.solutionViewed, a.commands.length, a.configChanges.length, a.tutor?.length ?? 0].map(csvCell).join(','));
   return [head.join(','), ...rows].join('\n');
 }
 

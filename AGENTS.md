@@ -127,8 +127,9 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 | 16 | 0.21.0 | Network+ Review Coach, unseen troubleshooting and debriefs, 24 new Network+ questions, desktop/iPad file handoff |
 | 17 | 0.22.0 | SOC investigation project with an open-order evidence workspace, saved incident reports and portfolio integration |
 | 18 | 0.23.0 | Certification flashcard filters and searchable Terms & Definitions view |
+| – | 0.24.0 | AI tutor in every lab (Claude account via the published artifact; coaching during attempts, debrief after) |
 
-**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **815 automated tests**.
+**Current totals:** 152 functional labs (every catalog row), 14 practical exams, 324 questions and **828 automated tests**.
 
 ---
 
@@ -137,7 +138,6 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 The agreed roadmap from 2026-11-26 is complete through Phase 18.
 
 ### Longer-term / not scheduled (keep labelled "planned")
-- AI tutor (would need a server-side key); built-in hints exist instead.
 - Account sync outside the Claude-artifact environment (needs a backend).
 - Remap CySA+ to CompTIA’s published CS0-004 Version 2.0 blueprint and add coverage where needed. The current map uses V4 domains and CS0-003 objective wording. Preserve or migrate saved question IDs.
 
@@ -310,9 +310,10 @@ background is fine).
 - CySA+ objectives use CS0-003 wording under the CS0-004 domains (this is labelled in the UI).
 - Tested layouts: desktop and iPad sizes in headless Chromium; not yet tested on a physical iPad.
 - Account sync works only inside the Claude-artifact environment; elsewhere use JSON backup/restore.
+- The AI tutor works only when the app is opened as the published Claude artifact (the `sample` runtime capability, on the viewer's Claude account). It is unavailable in the offline file and Home Screen app, and its answers can be wrong. The published artifact is https://claude.ai/artifact/EZZsB844YN9D6nq5YUX4eG and declares `db`, `downloads`, `user` and `sample`; republishing must keep all four.
 
 ---
 
 ## 10. Exactly where to resume
 
-**Version 0.23.5 gives the 25-lesson Network+ course a focused Learn, Recall and Apply layout with spaced review.** Each of the 24 mapped certification domains has objective explanations, a worked example and a knowledge check. The weekly plan and readiness dashboard remain available. The first Projects workflow is available at `#projects`. Project-specific checks live in `tests/projects.test.ts`. See §4 for future ideas.
+**Version 0.24.0 adds the AI tutor** (see CHANGELOG). Code: `src/core/tutor.ts`, `src/ui/components/TutorPanel.tsx`, `src/store/tutor.ts`; tests in `tests/tutor.test.ts`. The tutor cannot be exercised against real Claude outside the published artifact; a browser check can stub `window.claude.use('sample')`. The agreed roadmap is complete; see §4 for remaining ideas (CySA+ CS0-004 remap, backend account sync).

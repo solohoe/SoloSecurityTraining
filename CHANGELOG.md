@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.24.0 – AI tutor
+- Adds an AI tutor to every lab. Ask questions in the Hints tab during an attempt, or in the Results tab for a debrief after it ends.
+- The tutor reads the lab's tasks, the live check results, the current device configuration and recent commands. During an attempt it coaches without giving the exact fix; asking counts as hint level 3, like "Area to investigate". After the attempt it may explain the full solution, with no effect on the score. It is off while an exam is running.
+- Uses the viewer's own Claude account through the published Claude artifact (no API key). In the offline file and Home Screen app it shows as unavailable, and the built-in hints keep working.
+- Saves the conversation with the attempt (backups and sync include it) and adds a `tutor_questions` column to the attempts CSV.
+- Adds 11 tests in `tests/tutor.test.ts`.
+
 ## 0.23.15 – Touch-friendly lab workspace
 - Adds Tasks, Topology and Terminal tabs in narrow lab windows, with a Tools tab for the Network Sandbox.
 - Adds a larger command input, a Run button, command history and punctuation shortcuts for touch-sized layouts.

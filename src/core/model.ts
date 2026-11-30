@@ -43,6 +43,8 @@ export interface Attempt {
   events: SessionEvent[];
   reflection: string;
   summary?: string;
+  /** AI tutor conversation for this attempt (0.24.0; absent on older attempts). */
+  tutor?: { t: number; q: string; a: string; phase: 'during' | 'after' }[];
 }
 
 export interface ExternalCompletion {

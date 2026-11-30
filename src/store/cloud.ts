@@ -28,7 +28,7 @@ const chains = new Map<string, Promise<void>>();
 const latest = new Map<string, Record<string, unknown> | null>();
 let inflight = 0;
 
-function claudeUse(name: string): Promise<any> {
+export function claudeUse(name: string): Promise<any> {
   const c = (globalThis as any).claude;
   if (!c || typeof c.use !== 'function') return Promise.resolve(null);
   return Promise.race([c.use(name), new Promise((r) => setTimeout(() => r(null), 12000))]).catch(() => null);
