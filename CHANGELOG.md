@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.27.0 – Network+ exam coverage check
+- Audited the Network+ Study Guide against the N10-009 exam outline (all 25 objectives were already taught) and added the specific facts the exam asks for that were missing:
+  - the 7 troubleshooting steps in exact exam order with their sub-steps (5.1)
+  - 802.11 a/b/g/n/ac/ax bands and speeds, 802.3 Ethernet names (1000BASE-T, 10GBASE-SR/LR…), Cat 5e/6/6A/7/8 limits, STP vs UTP, satellite latency (1.5)
+  - PoE standards 802.3af/at/bt power, cable and transceiver faults (5.2); STP port states and roles (2.2, 5.3)
+  - DHCP lease timers T1/T2, ip helper-address, non-authoritative DNS answers (3.4); Layer 1/2/3 diagrams (3.1)
+  - RBAC, geofencing, time-based authentication, PCI DSS and GDPR (4.1); rogue APs and spoofing vs poisoning (4.2)
+  - IaC and SD-WAN vocabulary (1.8); network security groups vs lists and direct connections (1.3); Cisco-style show commands and Nmap (5.5)
+- 13 new lesson sections, 26 new key terms, 30 new Network+ flashcards (appended, so card progress is kept; new "Network Security" deck) and 15 new Network+ questions (114 in total; existing question IDs unchanged).
+- Adds a "Network+ N10-009 exam at a glance" card to the Network+ Study Guide: format, passing score, domain weights and a study route through the academy.
+
 ## 0.26.1 – Notepad beside the lesson
 - The Study Guide notepad no longer covers the screen. On desktop and iPad landscape it docks on the right and the lesson moves over to stay fully visible; on iPad portrait and narrow windows it docks along the bottom and the lesson scrolls above it. The lesson stays readable, scrollable and selectable while you write.
 - The notepad stays open, with your draft, while you move between topics or certifications.

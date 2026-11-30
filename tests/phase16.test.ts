@@ -44,7 +44,8 @@ describe('Network+ review evidence', () => {
   });
 
   it('expands the Network+ bank without moving existing objective IDs', () => {
-    expect(BANK.filter((item) => item.cert === 'NETP')).toHaveLength(99);
+    expect(BANK.filter((item) => item.cert === 'NETP')).toHaveLength(114);
+    expect(BANK.find((item) => item.id === 'NETP-5.1-5')?.stem).toContain('NEXT step');
     expect(BANK.find((item) => item.id === 'NETP-2.3-4')?.stem).toContain('site survey');
     expect(BANK.find((item) => item.id === 'NETP-5.5-3')?.stem).toContain('TLS handshake');
   });

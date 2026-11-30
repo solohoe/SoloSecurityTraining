@@ -4,7 +4,7 @@ A personal, hands-on cybersecurity and networking training platform: a 152-lab c
 state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
 timers, attempt history, mastery tracking and spaced review.
 
-> **Status: 0.26.1.** The academy has 152 functional labs, 14 practical exams and 324 practice questions, study guides, flashcards, projects, and an AI tutor on every page when opened through Claude.
+> **Status: 0.27.0.** The academy has 152 functional labs, 14 practical exams and 339 practice questions, study guides, flashcards, projects, and an AI tutor on every page when opened through Claude.
 >
 > **Study notes (0.26.0):** in the Study Guide, tap **Write notes** to open a notepad beside the lesson (below it on iPad portrait) and write while you read, **Publish** to save to the **My notes** tab (also in the Knowledge Base), or **Erase** to clear what you wrote.
 >
