@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.1 – Notepad beside the lesson
+- The Study Guide notepad no longer covers the screen. On desktop and iPad landscape it docks on the right and the lesson moves over to stay fully visible; on iPad portrait and narrow windows it docks along the bottom and the lesson scrolls above it. The lesson stays readable, scrollable and selectable while you write.
+- The notepad stays open, with your draft, while you move between topics or certifications.
+- Publish saves to My notes and keeps the notepad open (it shows "Saved to My notes"), so you can keep studying; editing a published note still closes it after saving.
+
 ## 0.26.0 – Study Guide notes
 - Adds a **Write notes** button to the Study Guide. It opens a pop-up with a title and a large writing area, labelled with the certification and the topic you are reading.
 - **Publish** saves the note to the new **My notes** tab (per certification, newest first, with Edit and Delete). Published notes are Knowledge Base notes tagged `study-guide` and the certification, so they are also searchable and exportable there, and included in backups and sync.

@@ -10,10 +10,14 @@ import { MyStudyNotes, StudyNotesDialog } from './StudyNotes';
 import { studyNotesFor } from '../../core/studyNotes';
 import type { Note } from '../../core/model';
 
+// Keeps the notepad open while moving between topics (the Study Guide remounts on each route).
+let notesPanelOpen = false;
+
 export function StudyGuide({ certification, topic, missedQuestion }: { certification?: string; topic?: string; missedQuestion?: string }) {
   const cert = STUDY_ORDER.find((id) => id === certification) ?? STUDY_ORDER[0];
   const [view, setView] = useState<'lessons' | 'plan' | 'notes'>(topic === 'plan' ? 'plan' : topic === 'notes' ? 'notes' : 'lessons');
-  const [notesOpen, setNotesOpen] = useState(false);
+  const [notesOpen, setNotesOpenState] = useState(() => notesPanelOpen);
+  const setNotesOpen = (v: boolean) => { notesPanelOpen = v; setNotesOpenState(v); };
   const [editing, setEditing] = useState<Note | null>(null);
   const data = useData();
   const plan = useMemo(() => studyPlan(cert, data), [cert, data]);
@@ -42,7 +46,7 @@ export function StudyGuide({ certification, topic, missedQuestion }: { certifica
         </div>
       </div>
       <StudyNotesDialog cert={cert} certName={name} open={notesOpen} editing={editing}
-        onClose={() => { setNotesOpen(false); setEditing(null); }} onPublished={() => { setNotesOpen(false); setEditing(null); setView('notes'); }} />
+        onClose={() => { setNotesOpen(false); setEditing(null); }} onPublished={(wasEditing) => { if (wasEditing) { setNotesOpen(false); setEditing(null); } }} />
       {view === 'notes' ? <MyStudyNotes cert={cert} certName={name} onWrite={write} onEdit={(n) => { setEditing(n); setNotesOpen(true); }} />
         : view === 'lessons' ? (cert === 'NETP' ? <NetworkCourse objectiveId={topic} missedQuestion={missedQuestion} />
         : <CertificationCourse cert={cert} name={name} selected={topic} missedQuestion={missedQuestion} />) : <>
