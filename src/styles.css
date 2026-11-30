@@ -308,3 +308,22 @@ table.t tr:hover td { background: var(--panel2); }
 .net-recall-response textarea { font: inherit; color: var(--text); resize: vertical; }
 .net-answer { border-inline-start: 3px solid var(--accent); padding-inline-start: 12px; }
 .net-course .btn { min-height: 38px; white-space: normal; text-decoration: none; }
+
+/* Academy-wide AI tutor (0.25.0) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.tutor-fab { position: fixed; z-index: 20; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); min-height: 44px; border-radius: 22px; padding-inline: 16px; background: var(--panel); border-color: var(--accent); color: var(--text); box-shadow: 0 4px 14px rgb(0 0 0 / 25%); }
+.tutor-fab:hover { background: var(--panel2); }
+.tutor-dock { position: fixed; margin: 0; inset: 0 0 0 auto; width: min(460px, 100vw); height: 100%; max-width: none; max-height: none; padding: 0; border: 0; border-inline-start: 1px solid var(--border); background: var(--bg2); color: var(--text); }
+.tutor-dock::backdrop { background: rgb(0 0 0 / 45%); }
+.tutor-dock-panel { display: flex; flex-direction: column; height: 100%; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.tutor-dock-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.tutor-dock-head .btn { min-height: 40px; }
+.tutor-dock-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+.tutor-dock-foot { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--border); }
+.tutor-dock-foot textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); resize: vertical; }
+.tutor-dock-foot .btn { min-height: 40px; }
+.tutor-turn { gap: 6px; }
+.tutor-answer { border-inline-start: 3px solid var(--accent2); padding-inline-start: 10px; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .tutor-dock { width: 100vw; border: 0; } }
+@media print { .tutor-fab { display: none; } }
+.content:not(.flush) { padding-bottom: 84px; }

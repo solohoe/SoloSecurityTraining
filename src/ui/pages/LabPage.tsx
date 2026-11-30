@@ -15,6 +15,7 @@ import { Bar, fmtDate, fmtDateTime, fmtMin, LineChart, MasteryBar, Modal, naviga
 import type { CliEvent } from '../../cli/types';
 import type { Topology as Topo } from '../../engine/types';
 import { ask } from '../components/dialogs';
+import { TutorPanel } from '../components/TutorPanel';
 
 const MODE_INFO: Record<LearningMode, string> = {
   guided: 'Step-by-step walkthrough with explanations of every command.',
@@ -451,7 +452,7 @@ function Workspace({ attempt }: { attempt: Attempt }) {
                   </div>
                 );
               })}
-              <div className="tiny muted">AI tutor: planned (optional, requires a server-side API key). Built-in hints are always available.</div>
+              {ended ? <div className="tiny muted">Debrief with the AI tutor in the Results tab.</div> : <TutorPanel attempt={a} scenario={sc} />}
             </div>
           )}
           {tab === 'notes' && (
@@ -463,7 +464,12 @@ function Workspace({ attempt }: { attempt: Attempt }) {
               <textarea rows={6} value={progressFor(data, a.labId).notes} onChange={(e) => setLabProgress(a.labId, (p) => ({ ...p, notes: e.target.value }))} />
             </div>
           )}
-          {tab === 'results' && ended && <Results a={a} />}
+          {tab === 'results' && ended && (
+            <div className="col" style={{ gap: 10 }}>
+              <Results a={a} />
+              <div className="pane"><TutorPanel attempt={a} scenario={sc} /></div>
+            </div>
+          )}
         </div>
         <div className="split-v" onPointerDown={dragSplit('v')} role="separator" aria-label="Resize panels" />
         <div className="ws-right" ref={rightRef} style={{ ['--top' as any]: `${top}%` }}>

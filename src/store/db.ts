@@ -7,7 +7,7 @@ import { QUESTION_BY_ID } from '../data/questions';
 
 const DB_NAME = 'cyber-academy';
 const DB_VERSION = 1;
-const KV_KEYS = ['labs', 'settings', 'notes', 'sandboxes', 'mistakes', 'customCards', 'flash', 'activity', 'exams', 'quiz', 'projects'] as const;
+const KV_KEYS = ['labs', 'settings', 'notes', 'sandboxes', 'mistakes', 'customCards', 'flash', 'activity', 'exams', 'quiz', 'projects', 'tutor'] as const;
 export type KvKey = (typeof KV_KEYS)[number];
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -168,6 +168,8 @@ export function parseBackup(text: string): AppData {
     validTopology(sandbox.topo) && listOfRecords(sandbox.snapshots)))) throw new Error('Backup has an incomplete sandbox.');
   if (d.labs && (!isRecord(d.labs) || !Object.values(d.labs).every((lab) =>
     isRecord(lab) && listOfRecords(lab.external)))) throw new Error('Backup has invalid lab progress.');
+  if (d.tutor !== undefined && (!isRecord(d.tutor) || !listOfRecords(d.tutor.turns) || !d.tutor.turns.every((turn) =>
+    typeof turn.q === 'string' && typeof turn.a === 'string' && isFiniteNumber(turn.t)))) throw new Error('Backup has an invalid tutor conversation.');
   if (d.projects !== undefined && (!listOfRecords(d.projects) || !d.projects.every((project) => {
     const report = project.report;
     return typeof project.id === 'string' && isFiniteNumber(project.seed) && isFiniteNumber(project.startedAt)
@@ -206,8 +208,8 @@ function csvCell(v: unknown) {
 }
 
 export function attemptsCsv(attempts: Attempt[]): string {
-  const head = ['attempt_id', 'lab_id', 'lab_version', 'attempt_no', 'started', 'ended', 'mode', 'timer_mode', 'seed', 'randomized', 'status', 'score', 'active_minutes', 'elapsed_minutes', 'objectives_passed', 'validations', 'hint_level', 'solution_viewed', 'commands', 'config_changes'];
-  const rows = attempts.map((a) => [a.id, a.labId, a.labVersion, a.attemptNo, new Date(a.startedAt).toISOString(), a.endedAt ? new Date(a.endedAt).toISOString() : '', a.mode, a.timerMode, a.seed, a.randomized, a.status, a.score ?? '', (a.activeMs / 60000).toFixed(2), (a.elapsedMs / 60000).toFixed(2), a.objectivesPassed.join(' '), a.validations.length, a.hintLevel, a.solutionViewed, a.commands.length, a.configChanges.length].map(csvCell).join(','));
+  const head = ['attempt_id', 'lab_id', 'lab_version', 'attempt_no', 'started', 'ended', 'mode', 'timer_mode', 'seed', 'randomized', 'status', 'score', 'active_minutes', 'elapsed_minutes', 'objectives_passed', 'validations', 'hint_level', 'solution_viewed', 'commands', 'config_changes', 'tutor_questions'];
+  const rows = attempts.map((a) => [a.id, a.labId, a.labVersion, a.attemptNo, new Date(a.startedAt).toISOString(), a.endedAt ? new Date(a.endedAt).toISOString() : '', a.mode, a.timerMode, a.seed, a.randomized, a.status, a.score ?? '', (a.activeMs / 60000).toFixed(2), (a.elapsedMs / 60000).toFixed(2), a.objectivesPassed.join(' '), a.validations.length, a.hintLevel, a.solutionViewed, a.commands.length, a.configChanges.length, a.tutor?.length ?? 0].map(csvCell).join(','));
   return [head.join(','), ...rows].join('\n');
 }
 

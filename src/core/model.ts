@@ -43,6 +43,8 @@ export interface Attempt {
   events: SessionEvent[];
   reflection: string;
   summary?: string;
+  /** AI tutor conversation for this attempt (0.24.0; absent on older attempts). */
+  tutor?: { t: number; q: string; a: string; phase: 'during' | 'after' }[];
 }
 
 export interface ExternalCompletion {
@@ -181,6 +183,17 @@ export interface AppData {
   exams: ExamSession[]; // practical exam sessions (each section is a normal exam-mode lab attempt)
   projects: SocProjectRun[];
   quiz: QuizData; // question bank: practice answers and mock exam sittings
+  tutor: TutorData; // academy-wide AI tutor conversation (0.25.0)
+}
+
+export interface TutorChatTurn {
+  t: number;
+  q: string;
+  a: string;
+  page: string; // where the question was asked (page title)
+}
+export interface TutorData {
+  turns: TutorChatTurn[];
 }
 
 export interface QuizAnswer {
@@ -229,7 +242,7 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export function emptyData(): AppData {
-  return { schema: SCHEMA_VERSION, attempts: [], labs: {}, settings: structuredClone(DEFAULT_SETTINGS), notes: [], sandboxes: [], mistakes: [], customCards: [], flash: {}, activity: {}, exams: [], projects: [], quiz: { answers: [], mocks: [] } };
+  return { schema: SCHEMA_VERSION, attempts: [], labs: {}, settings: structuredClone(DEFAULT_SETTINGS), notes: [], sandboxes: [], mistakes: [], customCards: [], flash: {}, activity: {}, exams: [], projects: [], quiz: { answers: [], mocks: [] }, tutor: { turns: [] } };
 }
 
 export function uid(prefix = 'id') {

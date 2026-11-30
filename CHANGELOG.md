@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.25.0 – AI tutor everywhere
+- Adds an "Ask the tutor" button to every page. It opens a chat panel (a side panel on desktop, full width on small screens) that reads the page you are on and a summary of your progress for all five certifications: question-bank readiness, weakest objectives, recent mocks, mapped labs, due reviews and recent lab mistakes.
+- Page-aware suggestions: explain a lesson, a memory trick for a flashcard, the idea behind a question, what to study this week.
+- Fairness: off while a timed mock or practical exam is running; on an unanswered Question Bank practice question it helps you reason but does not reveal the answer. Inside a lab workspace the lab tutor (Hints and Results tabs, with its hint-level rule) is used instead.
+- One saved conversation (the newest 60 turns), included in backups and sync; older backups load with an empty conversation.
+- Adds 8 tests in `tests/assistant.test.ts`.
+
+## 0.24.0 – AI tutor
+- Adds an AI tutor to every lab. Ask questions in the Hints tab during an attempt, or in the Results tab for a debrief after it ends.
+- The tutor reads the lab's tasks, the live check results, the current device configuration and recent commands. During an attempt it coaches without giving the exact fix; asking counts as hint level 3, like "Area to investigate". After the attempt it may explain the full solution, with no effect on the score. It is off while an exam is running.
+- Uses the viewer's own Claude account through the published Claude artifact (no API key). In the offline file and Home Screen app it shows as unavailable, and the built-in hints keep working.
+- Saves the conversation with the attempt (backups and sync include it) and adds a `tutor_questions` column to the attempts CSV.
+- Adds 11 tests in `tests/tutor.test.ts`.
+
 ## 0.23.15 – Touch-friendly lab workspace
 - Adds Tasks, Topology and Terminal tabs in narrow lab windows, with a Tools tab for the Network Sandbox.
 - Adds a larger command input, a Run button, command history and punctuation shortcuts for touch-sized layouts.

@@ -4,7 +4,9 @@ A personal, hands-on cybersecurity and networking training platform: a 152-lab c
 state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
 timers, attempt history, mastery tracking and spaced review.
 
-> **Status: Phase 16 complete (0.21.0).** The academy has 152 functional labs, 14 practical exams and 324 practice questions, plus Network+ Review Coach, unseen troubleshooting drills and device handoff.
+> **Status: 0.25.0.** The academy has 152 functional labs, 14 practical exams and 324 practice questions, study guides, flashcards, projects, and an AI tutor on every page when opened through Claude.
+>
+> **AI tutor (0.24.0 labs, 0.25.0 everywhere):** open the academy through its published Claude artifact link. Use **Ask the tutor** on any page (it reads the page and a summary of your progress; off during timed mocks and practical exams; it will not reveal an unanswered practice question), or in a lab ask in the Hints tab (coaching, counts as hint level 3) or Results tab (debrief). It uses your own Claude account; there is no API key. In the offline file or Home Screen app it shows as unavailable. Answers can be wrong; the automatic checks stay the source of truth.
 >
 > **Phase 7 milestone:** Networking (NET-001 – NET-020,
 > ADV-001 – ADV-015), Linux administration (LNX-001 – LNX-015), Windows / Active Directory (WIN-001 – WIN-015),
@@ -50,7 +52,7 @@ Use Node.js 24 LTS for local development.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 817 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
+npm test           # 836 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
 npm run build      # type-check + single self-contained dist/index.html
 ```
 
