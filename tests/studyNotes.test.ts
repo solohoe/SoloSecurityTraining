@@ -1,10 +1,11 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { emptyData } from '../src/core/model';
-import { makeStudyNote, studyNotesFor, studyNoteTitle, studyNoteTopic, STUDY_NOTE_TAG } from '../src/core/studyNotes';
+import { FLASH_NOTE_TAG, makeNote, makeStudyNote, noteTopic, notesFor, studyNotesFor, studyNoteTitle, studyNoteTopic, STUDY_NOTE_TAG } from '../src/core/studyNotes';
+import { STUDY_ORDER } from '../src/core/study';
 import { exportJson, parseBackup } from '../src/store/db';
 import * as S from '../src/store/store';
-import { deleteStudyNote, publishStudyNote } from '../src/store/studyNotes';
+import { deleteStudyNote, publishNote, publishStudyNote } from '../src/store/studyNotes';
 
 describe('Study Guide notes', () => {
   it('builds tagged notes and filters them per certification, newest first', () => {
@@ -36,5 +37,24 @@ describe('Study Guide notes', () => {
     expect(parseBackup(exportJson(S.getData())).notes).toEqual(S.getData().notes);
     deleteStudyNote(n.id);
     expect(S.getData().notes).toEqual([]);
+  });
+
+  it('keeps flashcard notes separate from Study Guide notes, with or without a certification', async () => {
+    const f1 = makeNote(FLASH_NOTE_TAG, 'NETP', '', 'PoE+ is 30 W', 'Layer 1', 10);
+    const f2 = makeNote(FLASH_NOTE_TAG, undefined, 'Mixed deck', 'Port 3389 = RDP', undefined, 20);
+    const s1 = makeStudyNote('NETP', 'Lesson', 'OSI layers', '1.1 OSI', 30);
+    expect(f1.title).toBe('Flashcard notes');
+    expect(f1.tags).toEqual([FLASH_NOTE_TAG, 'NETP', 'Layer 1']);
+    expect(f2.tags).toEqual([FLASH_NOTE_TAG]);
+    expect(notesFor([f1, f2, s1], FLASH_NOTE_TAG).map((n) => n.id)).toEqual([f2.id, f1.id]);
+    expect(notesFor([f1, f2, s1], FLASH_NOTE_TAG, 'NETP').map((n) => n.id)).toEqual([f1.id]);
+    expect(studyNotesFor([f1, f2, s1], 'NETP').map((n) => n.id)).toEqual([s1.id]);
+    expect(noteTopic(f1, FLASH_NOTE_TAG, STUDY_ORDER)).toBe('Layer 1');
+    expect(noteTopic(f2, FLASH_NOTE_TAG, STUDY_ORDER)).toBeUndefined();
+    await S.init();
+    S.update(() => emptyData());
+    const saved = publishNote(FLASH_NOTE_TAG, 'SECP', '', 'CIA = confidentiality, integrity, availability', 'CIA', undefined, 5);
+    expect(S.getData().notes).toEqual([saved]);
+    expect(notesFor(S.getData().notes, STUDY_NOTE_TAG)).toEqual([]);
   });
 });

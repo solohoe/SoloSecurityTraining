@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.28.0 – Flashcard notes
+- Adds **✎ Write notes** to Flashcards: the same docked notepad as the Study Guide (beside the cards on desktop and iPad landscape, below them on iPad portrait), labelled with the selected certification and the current deck, with **Publish** and **Erase**.
+- Adds a **My notes** tab next to Study list and Flashcard practice. It lists flashcard notes for the selected certification (or all), with Edit and Delete.
+- Flashcard notes are Knowledge Base notes tagged `flashcards`, so they stay separate from Study Guide notes but are searchable and exportable in the Knowledge Base and included in backups and sync.
+- The notepad code is now shared (`NotesDialog`, `NotesList` in `StudyNotes.tsx`); Study Guide notes behave as before.
+- Adds 1 test in `tests/studyNotes.test.ts`.
+
 ## 0.27.0 – Network+ exam coverage check
 - Audited the Network+ Study Guide against the N10-009 exam outline (all 25 objectives were already taught) and added the specific facts the exam asks for that were missing:
   - the 7 troubleshooting steps in exact exam order with their sub-steps (5.1)
