@@ -29,6 +29,65 @@ function saveDraft(key: string, title: string, body: string) {
   }
 }
 
+// Notepad size, remembered on this device: small leaves the most room for the lesson or cards.
+type NoteSize = 's' | 'm' | 'l';
+const SIZES: NoteSize[] = ['s', 'm', 'l'];
+function loadSize(): NoteSize {
+  try {
+    const v = localStorage.getItem('cta-notes-size');
+    if (v === 's' || v === 'm' || v === 'l') return v;
+  } catch {
+    /* storage unavailable */
+  }
+  return 'm';
+}
+function applySize(size: NoteSize) {
+  document.body.dataset.notesSize = size;
+  try {
+    localStorage.setItem('cta-notes-size', size);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/**
+ * On iPad and phones the on-screen keyboard covers the bottom of the screen. Track the visible area so the
+ * notepad sits just above the keyboard in a compact form, leaving the lesson or cards visible above it.
+ */
+function trackKeyboard(): () => void {
+  const vv = window.visualViewport;
+  if (!vv) return () => {};
+  const root = document.documentElement;
+  const update = () => {
+    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    root.style.setProperty('--notes-kb', `${Math.round(kb)}px`);
+    root.style.setProperty('--notes-vvh', `${Math.round(vv.height)}px`);
+    const open = kb > 80;
+    // When the keyboard appears while practising, bring the current flashcard back into view above the notepad.
+    if (open && !document.body.classList.contains('notes-kb')) {
+      document.body.classList.add('notes-kb');
+      try {
+        document.querySelector('.flash-study .flash')?.closest('.card')?.scrollIntoView({ block: 'start' });
+      } catch {
+        /* best effort */
+      }
+    }
+    document.body.classList.toggle('notes-kb', open);
+  };
+  update();
+  vv.addEventListener('resize', update);
+  vv.addEventListener('scroll', update);
+  return () => {
+    vv.removeEventListener('resize', update);
+    vv.removeEventListener('scroll', update);
+    document.body.classList.remove('notes-kb');
+    root.style.removeProperty('--notes-kb');
+    root.style.removeProperty('--notes-vvh');
+  };
+}
+
+const finePointer = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
+
 /** The topic heading currently shown in the Study Guide, if any. */
 function currentStudyTopic(): string | undefined {
   const h = document.querySelector('.study-guide .net-course h1, .study-guide .net-course h2');
@@ -54,6 +113,7 @@ export function NotesDialog({ source, cert, label, topic: topicProp, open, editi
   const [topic, setTopic] = useState<string | undefined>();
   const [confirmErase, setConfirmErase] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [size, setSize] = useState<NoteSize>(loadSize);
   const key = draftKey(source, source === FLASH_NOTE_TAG ? 'all' : cert ?? 'all');
   const flash = source === FLASH_NOTE_TAG;
 
@@ -75,10 +135,17 @@ export function NotesDialog({ source, cert, label, topic: topicProp, open, editi
       // Non-modal: the page stays visible and scrollable beside / above the notepad.
       d.show();
       document.body.classList.add('notes-open');
+      applySize(size);
     } else if (!open && d.open) d.close();
     if (!open) document.body.classList.remove('notes-open');
   }, [open]);
   useEffect(() => () => document.body.classList.remove('notes-open'), []);
+  useEffect(() => (open ? trackKeyboard() : undefined), [open]);
+  const resize = (step: number) => {
+    const next = SIZES[Math.min(SIZES.length - 1, Math.max(0, SIZES.indexOf(size) + step))];
+    setSize(next);
+    applySize(next);
+  };
   // Flashcards: follow the deck you switch to while the notepad is open.
   useEffect(() => {
     if (flash && open && !editing) setTopic(topicProp);
@@ -116,17 +183,19 @@ export function NotesDialog({ source, cert, label, topic: topicProp, open, editi
             <b id="notes-dialog-title">{editing ? 'Edit note' : flash ? 'Flashcard notes' : 'Study notes'}</b>
             <div className="tiny muted">{label}{topic ? ` · ${topic}` : ''}</div>
           </div>
+          <button className="btn notes-size" aria-label="Make the notepad smaller" title="Smaller notepad" disabled={size === 's'} onClick={() => resize(-1)}>−</button>
+          <button className="btn notes-size" aria-label="Make the notepad larger" title="Larger notepad" disabled={size === 'l'} onClick={() => resize(1)}>+</button>
           <button className="btn" onClick={() => dlg.current?.close()}>Close</button>
         </div>
-        <label className="small" htmlFor="study-note-title">Title (optional)</label>
-        <input id="study-note-title" value={title} placeholder={studyNoteTitle(label, topic, Date.now())} onChange={(e) => change(e.target.value, body)} />
-        <label className="small" htmlFor="study-note-body">Your notes</label>
-        <textarea id="study-note-body" className="notes-body" value={body} autoFocus
+        <label className="small notes-extra" htmlFor="study-note-title">Title (optional)</label>
+        <input id="study-note-title" className="notes-extra" value={title} placeholder={studyNoteTitle(label, topic, Date.now())} onChange={(e) => change(e.target.value, body)} />
+        <label className="small notes-extra" htmlFor="study-note-body">Your notes</label>
+        <textarea id="study-note-body" className="notes-body" value={body} autoFocus={finePointer()} aria-label="Your notes"
           placeholder={flash ? 'Write the cards you keep missing, memory tricks, or the definition in your own words…'
             : 'Write it in your own words: key terms, port numbers, a diagram in words, what confused you…'}
           onChange={(e) => change(title, e.target.value)} />
         {saved ? <div className="tiny" style={{ color: 'var(--accent)' }}>Saved to My notes. Keep writing for a new note.</div>
-          : <div className="tiny muted">{editing ? 'Editing a published note.' : 'Your draft is kept on this device until you publish or erase it.'}</div>}
+          : <div className="tiny muted notes-extra">{editing ? 'Editing a published note.' : 'Your draft is kept on this device until you publish or erase it.'}</div>}
         {confirmErase ? (
           <div className="row notes-confirm" role="alert" style={{ gap: 8, flexWrap: 'wrap' }}>
             <span className="small grow">Erase everything you have written in this note? This cannot be undone.</span>
