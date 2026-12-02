@@ -112,7 +112,8 @@ Build output is one self-contained file: `dist/index.html`.
   - 0.25.0 academy-wide AI tutor: `src/core/assistant.ts`, `src/ui/components/TutorDock.tsx` (every page except a lab workspace), `src/store/assistant.ts`, `AppData.tutor`. Off during running mocks/practical exams; `data-tutor-unanswered="true"` marks content it must not give away. Tests: `tests/assistant.test.ts`.
   - 0.26.0 Study Guide notes: `src/core/studyNotes.ts`, `src/store/studyNotes.ts`, `src/ui/pages/StudyNotes.tsx` (Write notes pop-up with Publish/Erase, My notes tab; notes are Knowledge Base notes tagged `study-guide`). Never call `ask()` from inside a modal `<dialog>` (it opens underneath); confirm inline. Tests: `tests/studyNotes.test.ts`.
   - 0.27.0 Network+ coverage audit: extra lesson sections in `src/data/networkCourse.ts`, terms in `networkTerms.ts`, 30 flashcards appended (card IDs are index-based: always append), 15 NETP questions appended (IDs are per-objective counters in file order: always append). Exam-at-a-glance card in `NetworkCourse.tsx`.
-- 152 functional labs (all), 14 practical exams, 339 questions. The full suite contains 838 tests.
+  - 0.28.0 Flashcard notes: shared `NotesDialog`/`NotesList` in `src/ui/pages/StudyNotes.tsx` with a `source` (`study-guide` or `flashcards`); `publishNote`/`notesFor`/`noteTopic` in core/store `studyNotes.ts`.
+- 152 functional labs (all), 14 practical exams, 339 questions. The full suite contains 839 tests.
 
 ## Remaining
 - Phases 1–18 of the agreed roadmap are complete. Future scope is listed in `AGENTS.md` and awaits direction.

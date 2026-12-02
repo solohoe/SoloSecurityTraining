@@ -17,6 +17,8 @@ import { certReadiness, readiness } from '../../core/quiz';
 import { abandonExam, examResults, openSection, settleExams, startExam } from '../../store/exams';
 import { ask, tell } from '../components/dialogs';
 import { renderMd } from '../components/markdown';
+import { NotesDialog, NotesList } from './StudyNotes';
+import { FLASH_NOTE_TAG, notesFor } from '../../core/studyNotes';
 import { Handoff } from './Handoff';
 import { Bar, ConfirmDanger, fmtDate, MasteryBar, Modal, navigate, Planned, toast } from '../components/common';
 
@@ -339,6 +341,9 @@ export function CommandLibrary() {
 // ---------------------------------------------------------------- Flashcards
 const BOX_DAYS = [0, 1, 3, 7, 14, 30];
 
+// Keeps the flashcard notepad open across Flashcards routes (the page remounts on each route).
+let flashNotesOpen = false;
+
 export function Flashcards({ initialTopic, initialCert }: { initialTopic?: string; initialCert?: string }) {
   const data = useData();
   const now = Date.now();
@@ -348,7 +353,10 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
   const certCards = decks ? all.filter((card) => decks.has(card.topic)) : all;
   const topics = [...new Set(certCards.map((card) => card.topic))].sort((a, b) => a.localeCompare(b));
   const [topic, setTopic] = useState(() => initialTopic === 'cert' ? '' : topics.find((name) => encodeURIComponent(name) === initialTopic) ?? '');
-  const [view, setView] = useState<'practice' | 'terms'>(topic ? 'practice' : 'terms');
+  const [view, setView] = useState<'practice' | 'terms' | 'notes'>(topic ? 'practice' : 'terms');
+  const [notesOpen, setNotesOpenState] = useState(() => flashNotesOpen);
+  const setNotesOpen = (v: boolean) => { flashNotesOpen = v; setNotesOpenState(v); };
+  const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [search, setSearch] = useState('');
   const [showDefinitions, setShowDefinitions] = useState(true);
   const [revealed, setRevealed] = useState(() => new Set<string>());
@@ -372,13 +380,18 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
     const staysInPool = mode === 'all' || !ok || (mode === 'missed' && box <= 1);
     setIdx(position + (staysInPool ? 1 : 0));
   };
+  const certLabel = cert ? CERTS.find((entry) => entry.id === cert)?.name ?? cert : 'All certifications';
+  const noteDeck = view === 'practice' && card ? card.topic : topic || undefined;
+  const noteCount = notesFor(data.notes, FLASH_NOTE_TAG, cert || undefined).length;
+  const writeNote = () => { setEditingNote(null); setNotesOpen(true); };
   const seen = Object.entries(data.flash).filter(([key]) => !isLessonRecall(key)).map(([, progress]) => progress);
   return (
     <div className="col flash-study">
-      <div className="row"><h1 className="grow">Flashcards</h1><button className="btn" onClick={() => setEditing({ id: uid('card'), topic: topic || 'Custom', front: '', back: '', custom: true })}>+ Custom card</button></div>
+      <div className="row" style={{ flexWrap: 'wrap' }}><h1 className="grow">Flashcards</h1><button className="btn primary" onClick={writeNote}>✎ Write notes</button><button className="btn" onClick={() => setEditing({ id: uid('card'), topic: topic || 'Custom', front: '', back: '', custom: true })}>+ Custom card</button></div>
       <div className="row flash-tabs" aria-label="Flashcard views">
         <button className="btn" aria-pressed={view === 'terms'} onClick={() => { setView('terms'); setFlip(false); }}>Study list</button>
         <button className="btn" aria-pressed={view === 'practice'} onClick={() => { setView('practice'); setFlip(false); }}>Flashcard practice</button>
+        <button className="btn" aria-pressed={view === 'notes'} onClick={() => { setView('notes'); setFlip(false); }}>My notes{noteCount ? ` (${noteCount})` : ''}</button>
       </div>
       <div className="row flash-filters">
         <label className="f">Certification<select value={cert} onChange={(event) => {
@@ -389,7 +402,12 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
           <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
         </label>}
       </div>
-      {view === 'terms' ? <>
+      <NotesDialog source={FLASH_NOTE_TAG} cert={cert || undefined} label={certLabel} topic={noteDeck} open={notesOpen} editing={editingNote}
+        onClose={() => { setNotesOpen(false); setEditingNote(null); }} onPublished={(wasEditing) => { if (wasEditing) { setNotesOpen(false); setEditingNote(null); } }} />
+      {view === 'notes' ? <NotesList source={FLASH_NOTE_TAG} cert={cert || undefined} label={certLabel} onWrite={writeNote}
+        onEdit={(n) => { setEditingNote(n); setNotesOpen(true); }}
+        empty="No flashcard notes yet. Tap “Write notes” while you study cards, then Publish." />
+      : view === 'terms' ? <>
         <div className="row flash-list-tools">
           <span className="small muted grow">{terms.length} {terms.length === 1 ? 'card' : 'cards'}</span>
           <button className="btn" aria-pressed={showDefinitions} onClick={() => setShowDefinitions(true)}>Show all definitions</button>
