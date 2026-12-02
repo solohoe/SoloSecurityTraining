@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.28.1 – See the cards while you type
+- When the iPad on-screen keyboard opens, the notepad (Flashcards and Study Guide) now sits just above the keyboard in a compact form: only the note box and Publish/Erase stay visible, and in Flashcards the current card scrolls back into view above it, so you can read the card and type at the same time.
+- New **−** and **+** buttons size the notepad (small, medium, large); the choice is remembered on that device.
+- On touch screens the notepad no longer opens the keyboard by itself; tap in the note box when you are ready to type.
+
 ## 0.28.0 – Flashcard notes
 - Adds **✎ Write notes** to Flashcards: the same docked notepad as the Study Guide (beside the cards on desktop and iPad landscape, below them on iPad portrait), labelled with the selected certification and the current deck, with **Publish** and **Erase**.
 - Adds a **My notes** tab next to Study list and Flashcard practice. It lists flashcard notes for the selected certification (or all), with Edit and Delete.

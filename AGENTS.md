@@ -129,6 +129,7 @@ All phases below are implemented, tested and committed. `CHANGELOG.md` has the d
 | 18 | 0.23.0 | Certification flashcard filters and searchable Terms & Definitions view |
 | – | 0.24.0 | AI tutor in every lab (Claude account via the published artifact; coaching during attempts, debrief after) |
 | – | 0.25.0 | Academy-wide AI tutor: "Ask the tutor" on every page, reads the page and a progress summary |
+| – | 0.28.1 | Notepad follows the on-screen keyboard (visualViewport, compact mode) and has −/+ size buttons |
 | – | 0.28.0 | Flashcard notes: Write notes notepad and My notes tab in Flashcards (notes tagged `flashcards`) |
 | – | 0.27.0 | Network+ coverage audit: missing exam facts added to lessons, terms, flashcards and 15 questions; exam-at-a-glance card |
 | – | 0.26.0 | Study Guide notes: Write notes pop-up with Publish/Erase, My notes tab (Knowledge Base notes tagged `study-guide`) |

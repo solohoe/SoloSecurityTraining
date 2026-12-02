@@ -331,17 +331,28 @@ table.t tr:hover td { background: var(--panel2); }
 /* Study Guide notes (0.26.0) */
 /* Notepad: docked, non-modal. Desktop/landscape: a side panel on the right, content keeps a matching right margin.
    Narrow / portrait iPad: a bottom sheet, content keeps room below so the lesson can scroll above it. */
-.notes-dialog { position: fixed; z-index: 30; margin: 0; inset: 0 0 0 auto; width: min(420px, 40vw); height: 100%; max-width: none; max-height: none; padding: 0; border: 0; border-inline-start: 1px solid var(--border); background: var(--bg2); color: var(--text); box-shadow: -6px 0 18px rgb(0 0 0 / 22%); }
+body { --notes-w: min(420px, 40vw); --notes-frac: .46; }
+.notes-dialog { position: fixed; z-index: 30; margin: 0; inset: 0 0 var(--notes-kb, 0px) auto; width: var(--notes-w); height: auto; max-width: none; max-height: none; padding: 0; border: 0; border-inline-start: 1px solid var(--border); background: var(--bg2); color: var(--text); box-shadow: -6px 0 18px rgb(0 0 0 / 22%); }
+body[data-notes-size="s"] { --notes-w: min(320px, 32vw); --notes-frac: .3; }
+body[data-notes-size="m"] { --notes-w: min(420px, 40vw); --notes-frac: .46; }
+body[data-notes-size="l"] { --notes-w: min(560px, 50vw); --notes-frac: .62; }
 .notes-dialog-panel { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 14px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); padding-right: calc(14px + env(safe-area-inset-right, 0px)); }
 .notes-dialog input, .notes-dialog textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); }
-.notes-dialog .notes-body { flex: 1; min-height: 120px; resize: none; line-height: 1.5; }
+.notes-dialog .notes-body { flex: 1; min-height: 72px; resize: none; line-height: 1.5; }
 .notes-dialog .btn { min-height: 40px; }
-body.notes-open .content { padding-right: calc(min(420px, 40vw) + 18px); }
+.notes-dialog .notes-size { min-width: 40px; padding-inline: 0; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
+body.notes-open .content { padding-right: calc(var(--notes-w, min(420px, 40vw)) + 18px); }
 body.notes-open .tutor-fab { display: none; }
+/* Narrow / portrait iPad: a bottom sheet sized from the visible area; content keeps room below so it scrolls above. */
 @media (max-width: 1000px) {
-  .notes-dialog { inset: auto 0 0 0; width: 100%; height: 46dvh; border-inline-start: 0; border-top: 1px solid var(--border); box-shadow: 0 -6px 18px rgb(0 0 0 / 22%); }
+  .notes-dialog { inset: auto 0 var(--notes-kb, 0px) 0; width: 100%; height: calc(var(--notes-vvh, 100dvh) * var(--notes-frac, .46)); border-inline-start: 0; border-top: 1px solid var(--border); box-shadow: 0 -6px 18px rgb(0 0 0 / 22%); }
   .notes-dialog-panel { padding-top: 10px; padding-left: calc(14px + env(safe-area-inset-left, 0px)); }
-  body.notes-open .content { padding-right: 12px; padding-bottom: calc(46dvh + 24px); }
+  body.notes-open .content { padding-right: 12px; padding-bottom: calc(var(--notes-vvh, 100dvh) * var(--notes-frac, .46) + var(--notes-kb, 0px) + 24px); }
 }
+/* On-screen keyboard open: keep only what is needed to type, so more of the lesson or cards stays visible. */
+body.notes-kb .notes-dialog .notes-extra { display: none; }
+body.notes-kb .notes-dialog { height: max(150px, calc(var(--notes-vvh, 100dvh) * min(var(--notes-frac, .46), .4))); }
+body.notes-kb .notes-dialog-panel { padding-bottom: 8px; gap: 6px; }
+@media (min-width: 1001px) { body.notes-kb .notes-dialog { height: auto; } }
 .notes-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
 .notes-confirm { border: 1px solid var(--bad); border-radius: 8px; padding: 8px; background: var(--panel); }
