@@ -356,3 +356,13 @@ body.notes-kb .notes-dialog-panel { padding-bottom: 8px; gap: 6px; }
 @media (min-width: 1001px) { body.notes-kb .notes-dialog { height: auto; } }
 .notes-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
 .notes-confirm { border: 1px solid var(--bad); border-radius: 8px; padding: 8px; background: var(--panel); }
+
+/* Flashcard quiz (0.29.0) */
+.flash-quiz-front { font-size: 20px; font-weight: 600; line-height: 1.4; padding: 6px 0; overflow-wrap: anywhere; }
+.flash-quiz textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); resize: vertical; }
+.flash-quiz-verdict { border-radius: 8px; padding: 8px 10px; border: 1px solid var(--border); }
+.flash-quiz-verdict.v-correct { border-color: var(--ok); color: var(--ok); }
+.flash-quiz-verdict.v-close { border-color: var(--warn); color: var(--warn); }
+.flash-quiz-verdict.v-incorrect { border-color: var(--bad); color: var(--bad); }
+.flash-quiz-answer { border-inline-start: 3px solid var(--accent2); padding-inline-start: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.flash-quiz .btn { min-height: 40px; }
