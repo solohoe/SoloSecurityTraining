@@ -7,7 +7,7 @@ import { QUESTION_BY_ID } from '../data/questions';
 
 const DB_NAME = 'cyber-academy';
 const DB_VERSION = 1;
-const KV_KEYS = ['labs', 'settings', 'notes', 'sandboxes', 'mistakes', 'customCards', 'flash', 'activity', 'exams', 'quiz', 'projects', 'tutor'] as const;
+const KV_KEYS = ['labs', 'settings', 'notes', 'sandboxes', 'mistakes', 'customCards', 'flash', 'activity', 'exams', 'quiz', 'projects', 'tutor', 'cardNotes'] as const;
 export type KvKey = (typeof KV_KEYS)[number];
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -168,6 +168,9 @@ export function parseBackup(text: string): AppData {
     validTopology(sandbox.topo) && listOfRecords(sandbox.snapshots)))) throw new Error('Backup has an incomplete sandbox.');
   if (d.labs && (!isRecord(d.labs) || !Object.values(d.labs).every((lab) =>
     isRecord(lab) && listOfRecords(lab.external)))) throw new Error('Backup has invalid lab progress.');
+  if (d.cardNotes !== undefined && (!isRecord(d.cardNotes) || !Object.values(d.cardNotes).every((v) => typeof v === 'string'))) {
+    throw new Error('Backup has invalid flashcard notes.');
+  }
   if (d.tutor !== undefined && (!isRecord(d.tutor) || !listOfRecords(d.tutor.turns) || !d.tutor.turns.every((turn) =>
     typeof turn.q === 'string' && typeof turn.a === 'string' && isFiniteNumber(turn.t)))) throw new Error('Backup has an invalid tutor conversation.');
   if (d.projects !== undefined && (!listOfRecords(d.projects) || !d.projects.every((project) => {

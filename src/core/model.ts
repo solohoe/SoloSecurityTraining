@@ -184,6 +184,7 @@ export interface AppData {
   projects: SocProjectRun[];
   quiz: QuizData; // question bank: practice answers and mock exam sittings
   tutor: TutorData; // academy-wide AI tutor conversation (0.25.0)
+  cardNotes: Record<string, string>; // flashcard id -> what the learner wrote beside that card (0.30.0)
 }
 
 export interface TutorChatTurn {
@@ -242,7 +243,7 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export function emptyData(): AppData {
-  return { schema: SCHEMA_VERSION, attempts: [], labs: {}, settings: structuredClone(DEFAULT_SETTINGS), notes: [], sandboxes: [], mistakes: [], customCards: [], flash: {}, activity: {}, exams: [], projects: [], quiz: { answers: [], mocks: [] }, tutor: { turns: [] } };
+  return { schema: SCHEMA_VERSION, attempts: [], labs: {}, settings: structuredClone(DEFAULT_SETTINGS), notes: [], sandboxes: [], mistakes: [], customCards: [], flash: {}, activity: {}, exams: [], projects: [], quiz: { answers: [], mocks: [] }, tutor: { turns: [] }, cardNotes: {} };
 }
 
 export function uid(prefix = 'id') {

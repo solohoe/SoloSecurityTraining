@@ -21,6 +21,7 @@ import { NotesDialog, NotesList } from './StudyNotes';
 import { FLASH_NOTE_TAG, notesFor } from '../../core/studyNotes';
 import { shuffleBy } from '../../core/flashQuiz';
 import { FlashQuiz } from './FlashQuiz';
+import { CardNote } from './CardNote';
 import { Handoff } from './Handoff';
 import { Bar, ConfirmDanger, fmtDate, MasteryBar, Modal, navigate, Planned, toast } from '../components/common';
 
@@ -361,6 +362,21 @@ function saveShuffle(on: boolean) {
   }
 }
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
+// "Write your answer" boxes beside each card: on by default, the choice is remembered on this device.
+function loadAnswerBoxes() {
+  try {
+    return localStorage.getItem('cta-flash-answer-boxes') !== '0';
+  } catch {
+    return true;
+  }
+}
+function saveAnswerBoxes(on: boolean) {
+  try {
+    localStorage.setItem('cta-flash-answer-boxes', on ? '1' : '0');
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 export function Flashcards({ initialTopic, initialCert }: { initialTopic?: string; initialCert?: string }) {
   const data = useData();
@@ -373,6 +389,8 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
   const [topic, setTopic] = useState(() => initialTopic === 'cert' ? '' : topics.find((name) => encodeURIComponent(name) === initialTopic) ?? '');
   const [view, setView] = useState<'practice' | 'quiz' | 'terms' | 'notes'>(topic ? 'practice' : 'terms');
   const [shuffled, setShuffled] = useState(loadShuffle);
+  const [answerBoxes, setAnswerBoxes] = useState(loadAnswerBoxes);
+  const toggleAnswerBoxes = () => { const on = !answerBoxes; setAnswerBoxes(on); saveAnswerBoxes(on); };
   const [seed, setSeed] = useState(newSeed);
   const [notesOpen, setNotesOpenState] = useState(() => flashNotesOpen);
   const setNotesOpen = (v: boolean) => { flashNotesOpen = v; setNotesOpenState(v); };
@@ -441,12 +459,13 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
         <div className="row flash-list-tools">
           <span className="small muted grow">{terms.length} {terms.length === 1 ? 'card' : 'cards'}</span>
           {shuffleControls}
+          <button className="btn sm" aria-pressed={answerBoxes} onClick={toggleAnswerBoxes} title="Show or hide a box beside each card to write the answer">✎ Answer boxes {answerBoxes ? 'on' : 'off'}</button>
           <button className="btn" aria-pressed={showDefinitions} onClick={() => setShowDefinitions(true)}>Show all definitions</button>
           <button className="btn" aria-pressed={!showDefinitions} onClick={() => {
             setShowDefinitions(false); setRevealed(new Set());
           }}>Hide all definitions</button>
         </div>
-        {terms.length ? <ul className="flash-pairs" aria-label="Terms and definitions">
+        {terms.length ? <ul className={`flash-pairs${answerBoxes ? ' with-notes' : ''}`} aria-label="Terms and definitions">
           {terms.map((entry) => {
             const open = revealed.has(entry.id);
             return <li className="flash-pair" key={entry.id}>
@@ -470,6 +489,7 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
                 {open && <span className="flash-pair-text">{entry.back}</span>}
                 <span className="flash-reveal-action">{open ? 'Hide definition' : 'Reveal definition'}</span>
               </button>}
+              {answerBoxes && <CardNote cardId={entry.id} saved={data.cardNotes?.[entry.id] ?? ''} />}
             </li>;
           })}
         </ul> : <div className="card small muted" role="status">No terms match the current filters.</div>}
@@ -479,6 +499,7 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
         {(['due', 'missed', 'all'] as const).map((m) => <button key={m} className={`btn sm ${mode === m ? 'primary' : ''}`} aria-pressed={mode === m} onClick={() => { setMode(m); setIdx(0); setFlip(false); }}>{m === 'due' ? 'Due' : m === 'missed' ? 'Missed' : 'All cards'}</button>)}
         <span className="small muted grow">{pool.length} in this set</span>
         {shuffleControls}
+        <button className="btn sm" aria-pressed={answerBoxes} onClick={toggleAnswerBoxes} title="Show or hide a box under the card to write the answer">✎ Answer box {answerBoxes ? 'on' : 'off'}</button>
       </div>
       {view === 'quiz' ? (card ? <FlashQuiz card={card} box={data.flash[card.id]?.box ?? 0} autoFocus={!notesOpen}
         onGrade={grade} onSkip={mode === 'all' ? () => { setIdx(position + 1); } : undefined} />
@@ -493,6 +514,7 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
           </div>
         </div>
       ) : <div className="card small muted">No cards in this set. {mode === 'due' ? 'Try All cards or open the Study list.' : ''}</div>}
+      {view === 'practice' && card && answerBoxes && <CardNote key={card.id} cardId={card.id} saved={data.cardNotes?.[card.id] ?? ''} compact />}
       </>}
       {editing && <CardEditor card={editing} onClose={() => setEditing(null)} />}
       <div className="small muted">Scenario-style exam questions with explanations are in the <a href="#questions">Question Bank</a>.</div>

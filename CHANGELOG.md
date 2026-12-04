@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.30.0 – Answer boxes beside flashcards
+- The Flashcards Study list now shows an empty **Your answer** box beside each term and definition, so you can write the answer in your own words while you look at the card. Flashcard practice shows the same box under the current card.
+- **✎ Answer boxes on/off** turns the boxes on or off; the choice is remembered on that device.
+- What you write is saved per card shortly after you stop typing, and is included in backups and sync (`AppData.cardNotes`, new KV key `cardNotes`, validated on restore; older backups load with no answers).
+- Adds 1 test in `tests/cardNotes.test.ts`.
+
 ## 0.29.0 – Shuffle and type-the-answer quiz
 - **Shuffle** in Flashcards: a 🔀 Shuffle on/off button in the Study list, Flashcard practice and the new quiz shows cards in a random order, and **Reshuffle** deals a new order. The choice is remembered on that device; the order stays steady while you work through a set.
 - **Quiz (type the answer)**: a new Flashcards tab shows the front of a card, you type the answer and press Check (or Enter). The quiz compares your key words and every number (ports, wattages, layers) with the card, shows the real answer, and you decide with **I got it** / **I missed it**, which updates the card's review box like flashcard practice. It works with Due / Missed / All cards, topic and certification filters, keeps a session score, and has an "I don't know – show answer" button.
