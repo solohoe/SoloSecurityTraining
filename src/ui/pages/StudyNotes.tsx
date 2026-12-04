@@ -67,7 +67,7 @@ function trackKeyboard(): () => void {
     if (open && !document.body.classList.contains('notes-kb')) {
       document.body.classList.add('notes-kb');
       try {
-        document.querySelector('.flash-study .flash')?.closest('.card')?.scrollIntoView({ block: 'start' });
+        (document.querySelector('.flash-study .flash')?.closest('.card') ?? document.querySelector('.flash-quiz'))?.scrollIntoView({ block: 'start' });
       } catch {
         /* best effort */
       }

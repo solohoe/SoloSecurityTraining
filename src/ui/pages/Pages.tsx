@@ -19,6 +19,9 @@ import { ask, tell } from '../components/dialogs';
 import { renderMd } from '../components/markdown';
 import { NotesDialog, NotesList } from './StudyNotes';
 import { FLASH_NOTE_TAG, notesFor } from '../../core/studyNotes';
+import { shuffleBy } from '../../core/flashQuiz';
+import { FlashQuiz } from './FlashQuiz';
+import { CardNote } from './CardNote';
 import { Handoff } from './Handoff';
 import { Bar, ConfirmDanger, fmtDate, MasteryBar, Modal, navigate, Planned, toast } from '../components/common';
 
@@ -343,6 +346,37 @@ const BOX_DAYS = [0, 1, 3, 7, 14, 30];
 
 // Keeps the flashcard notepad open across Flashcards routes (the page remounts on each route).
 let flashNotesOpen = false;
+// Shuffle preference, remembered on this device; the order itself is reshuffled per visit.
+function loadShuffle() {
+  try {
+    return localStorage.getItem('cta-flash-shuffle') === '1';
+  } catch {
+    return false;
+  }
+}
+function saveShuffle(on: boolean) {
+  try {
+    localStorage.setItem('cta-flash-shuffle', on ? '1' : '0');
+  } catch {
+    /* storage unavailable */
+  }
+}
+const newSeed = () => Math.floor(Math.random() * 2 ** 31);
+// "Write your answer" boxes beside each card: on by default, the choice is remembered on this device.
+function loadAnswerBoxes() {
+  try {
+    return localStorage.getItem('cta-flash-answer-boxes') !== '0';
+  } catch {
+    return true;
+  }
+}
+function saveAnswerBoxes(on: boolean) {
+  try {
+    localStorage.setItem('cta-flash-answer-boxes', on ? '1' : '0');
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 export function Flashcards({ initialTopic, initialCert }: { initialTopic?: string; initialCert?: string }) {
   const data = useData();
@@ -353,7 +387,11 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
   const certCards = decks ? all.filter((card) => decks.has(card.topic)) : all;
   const topics = [...new Set(certCards.map((card) => card.topic))].sort((a, b) => a.localeCompare(b));
   const [topic, setTopic] = useState(() => initialTopic === 'cert' ? '' : topics.find((name) => encodeURIComponent(name) === initialTopic) ?? '');
-  const [view, setView] = useState<'practice' | 'terms' | 'notes'>(topic ? 'practice' : 'terms');
+  const [view, setView] = useState<'practice' | 'quiz' | 'terms' | 'notes'>(topic ? 'practice' : 'terms');
+  const [shuffled, setShuffled] = useState(loadShuffle);
+  const [answerBoxes, setAnswerBoxes] = useState(loadAnswerBoxes);
+  const toggleAnswerBoxes = () => { const on = !answerBoxes; setAnswerBoxes(on); saveAnswerBoxes(on); };
+  const [seed, setSeed] = useState(newSeed);
   const [notesOpen, setNotesOpenState] = useState(() => flashNotesOpen);
   const setNotesOpen = (v: boolean) => { flashNotesOpen = v; setNotesOpenState(v); };
   const [editingNote, setEditingNote] = useState<Note | null>(null);
@@ -366,8 +404,9 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
   const [editing, setEditing] = useState<FlashCard | null>(null);
   const deck = certCards.filter((card) => !topic || card.topic === topic);
   const query = search.trim().toLowerCase();
-  const terms = deck.filter((card) => !query || `${card.front} ${card.back}`.toLowerCase().includes(query));
-  const pool = deck.filter((c) => mode === 'all' || (mode === 'due' ? (data.flash[c.id]?.due ?? 0) <= now : (data.flash[c.id]?.wrong ?? 0) > 0 && (data.flash[c.id]?.box ?? 0) <= 1));
+  const ordered = shuffled ? shuffleBy(deck, seed, (c) => c.id) : deck;
+  const terms = ordered.filter((card) => !query || `${card.front} ${card.back}`.toLowerCase().includes(query));
+  const pool = ordered.filter((c) => mode === 'all' || (mode === 'due' ? (data.flash[c.id]?.due ?? 0) <= now : (data.flash[c.id]?.wrong ?? 0) > 0 && (data.flash[c.id]?.box ?? 0) <= 1));
   const position = idx % Math.max(1, pool.length);
   const card = pool[position];
   const grade = (ok: boolean) => {
@@ -380,8 +419,16 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
     const staysInPool = mode === 'all' || !ok || (mode === 'missed' && box <= 1);
     setIdx(position + (staysInPool ? 1 : 0));
   };
+  const toggleShuffle = () => { const on = !shuffled; setShuffled(on); saveShuffle(on); setSeed(newSeed()); setIdx(0); setFlip(false); };
+  const reshuffle = () => { setSeed(newSeed()); setIdx(0); setFlip(false); };
+  const shuffleControls = (
+    <span className="row" style={{ gap: 6 }}>
+      <button className="btn sm" aria-pressed={shuffled} onClick={toggleShuffle} title="Show cards in a random order">🔀 Shuffle {shuffled ? 'on' : 'off'}</button>
+      {shuffled && <button className="btn sm ghost" onClick={reshuffle}>Reshuffle</button>}
+    </span>
+  );
   const certLabel = cert ? CERTS.find((entry) => entry.id === cert)?.name ?? cert : 'All certifications';
-  const noteDeck = view === 'practice' && card ? card.topic : topic || undefined;
+  const noteDeck = (view === 'practice' || view === 'quiz') && card ? card.topic : topic || undefined;
   const noteCount = notesFor(data.notes, FLASH_NOTE_TAG, cert || undefined).length;
   const writeNote = () => { setEditingNote(null); setNotesOpen(true); };
   const seen = Object.entries(data.flash).filter(([key]) => !isLessonRecall(key)).map(([, progress]) => progress);
@@ -391,6 +438,7 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
       <div className="row flash-tabs" aria-label="Flashcard views">
         <button className="btn" aria-pressed={view === 'terms'} onClick={() => { setView('terms'); setFlip(false); }}>Study list</button>
         <button className="btn" aria-pressed={view === 'practice'} onClick={() => { setView('practice'); setFlip(false); }}>Flashcard practice</button>
+        <button className="btn" aria-pressed={view === 'quiz'} onClick={() => { setView('quiz'); setFlip(false); }}>Quiz (type the answer)</button>
         <button className="btn" aria-pressed={view === 'notes'} onClick={() => { setView('notes'); setFlip(false); }}>My notes{noteCount ? ` (${noteCount})` : ''}</button>
       </div>
       <div className="row flash-filters">
@@ -410,12 +458,14 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
       : view === 'terms' ? <>
         <div className="row flash-list-tools">
           <span className="small muted grow">{terms.length} {terms.length === 1 ? 'card' : 'cards'}</span>
+          {shuffleControls}
+          <button className="btn sm" aria-pressed={answerBoxes} onClick={toggleAnswerBoxes} title="Show or hide a box beside each card to write the answer">✎ Answer boxes {answerBoxes ? 'on' : 'off'}</button>
           <button className="btn" aria-pressed={showDefinitions} onClick={() => setShowDefinitions(true)}>Show all definitions</button>
           <button className="btn" aria-pressed={!showDefinitions} onClick={() => {
             setShowDefinitions(false); setRevealed(new Set());
           }}>Hide all definitions</button>
         </div>
-        {terms.length ? <ul className="flash-pairs" aria-label="Terms and definitions">
+        {terms.length ? <ul className={`flash-pairs${answerBoxes ? ' with-notes' : ''}`} aria-label="Terms and definitions">
           {terms.map((entry) => {
             const open = revealed.has(entry.id);
             return <li className="flash-pair" key={entry.id}>
@@ -439,6 +489,7 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
                 {open && <span className="flash-pair-text">{entry.back}</span>}
                 <span className="flash-reveal-action">{open ? 'Hide definition' : 'Reveal definition'}</span>
               </button>}
+              {answerBoxes && <CardNote cardId={entry.id} saved={data.cardNotes?.[entry.id] ?? ''} />}
             </li>;
           })}
         </ul> : <div className="card small muted" role="status">No terms match the current filters.</div>}
@@ -446,9 +497,14 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
       <div className="small muted">{seen.reduce((x, p) => x + p.correct, 0)} correct · {seen.reduce((x, p) => x + p.wrong, 0)} missed</div>
       <div className="row" style={{ flexWrap: 'wrap' }}>
         {(['due', 'missed', 'all'] as const).map((m) => <button key={m} className={`btn sm ${mode === m ? 'primary' : ''}`} aria-pressed={mode === m} onClick={() => { setMode(m); setIdx(0); setFlip(false); }}>{m === 'due' ? 'Due' : m === 'missed' ? 'Missed' : 'All cards'}</button>)}
-        <span className="small muted">{pool.length} in this set</span>
+        <span className="small muted grow">{pool.length} in this set</span>
+        {shuffleControls}
+        <button className="btn sm" aria-pressed={answerBoxes} onClick={toggleAnswerBoxes} title="Show or hide a box under the card to write the answer">✎ Answer box {answerBoxes ? 'on' : 'off'}</button>
       </div>
-      {card ? (
+      {view === 'quiz' ? (card ? <FlashQuiz card={card} box={data.flash[card.id]?.box ?? 0} autoFocus={!notesOpen}
+        onGrade={grade} onSkip={mode === 'all' ? () => { setIdx(position + 1); } : undefined} />
+        : <div className="card small muted">No cards in this set. {mode === 'due' ? 'Try All cards or Missed.' : ''}</div>)
+      : card ? (
         <div className="card">
           <div className="row tiny muted"><span className="grow">{card.topic}{card.custom ? ' · custom' : ''}</span><span>box {data.flash[card.id]?.box ?? 0}</span>{card.custom && <button className="btn sm" onClick={() => setEditing(card)}>Edit</button>}</div>
           <div className="flash" onClick={() => setFlip(!flip)}>{flip ? <div><div className="tiny muted">{card.front}</div><div style={{ marginTop: 8 }}>{card.back}</div></div> : card.front}</div>
@@ -458,6 +514,7 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
           </div>
         </div>
       ) : <div className="card small muted">No cards in this set. {mode === 'due' ? 'Try All cards or open the Study list.' : ''}</div>}
+      {view === 'practice' && card && answerBoxes && <CardNote key={card.id} cardId={card.id} saved={data.cardNotes?.[card.id] ?? ''} compact />}
       </>}
       {editing && <CardEditor card={editing} onClose={() => setEditing(null)} />}
       <div className="small muted">Scenario-style exam questions with explanations are in the <a href="#questions">Question Bank</a>.</div>

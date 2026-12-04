@@ -356,3 +356,22 @@ body.notes-kb .notes-dialog-panel { padding-bottom: 8px; gap: 6px; }
 @media (min-width: 1001px) { body.notes-kb .notes-dialog { height: auto; } }
 .notes-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
 .notes-confirm { border: 1px solid var(--bad); border-radius: 8px; padding: 8px; background: var(--panel); }
+
+/* Flashcard quiz (0.29.0) */
+.flash-quiz-front { font-size: 20px; font-weight: 600; line-height: 1.4; padding: 6px 0; overflow-wrap: anywhere; }
+.flash-quiz textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); resize: vertical; }
+.flash-quiz-verdict { border-radius: 8px; padding: 8px 10px; border: 1px solid var(--border); }
+.flash-quiz-verdict.v-correct { border-color: var(--ok); color: var(--ok); }
+.flash-quiz-verdict.v-close { border-color: var(--warn); color: var(--warn); }
+.flash-quiz-verdict.v-incorrect { border-color: var(--bad); color: var(--bad); }
+.flash-quiz-answer { border-inline-start: 3px solid var(--accent2); padding-inline-start: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.flash-quiz .btn { min-height: 40px; }
+
+/* Answer boxes beside flashcards (0.30.0) */
+.flash-pairs.with-notes .flash-pair { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr); }
+.flash-note-panel { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: clamp(11px, 2.4vw, 18px); border: 1px dashed var(--border); border-radius: 9px; background: var(--bg2); }
+.flash-note-panel textarea { flex: 1; width: 100%; min-height: 64px; font: inherit; font-size: 16px; line-height: 1.5; color: var(--text); background: transparent; border: 0; padding: 0; resize: vertical; outline: none; }
+.flash-note-panel:focus-within { border-style: solid; border-color: var(--accent2); }
+.flash-note-panel.compact { margin-top: 10px; }
+@media (max-width: 700px) { .flash-pairs.with-notes .flash-pair { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .flash-pairs.with-notes .flash-note-panel { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .flash-pairs.with-notes .flash-pair { grid-template-columns: minmax(0, 1fr); } }
