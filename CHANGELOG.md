@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.1 – Erase answers
+- Each flashcard **Your answer** box shows an **Erase** button once it has text, which clears that card's answer.
+- **Erase all answers (N)** in the Study list clears the answers on the cards currently shown (respecting the certification, topic and search filters), after a confirmation.
+- Adds 1 test in `tests/cardNotes.test.ts`.
+
 ## 0.30.0 – Answer boxes beside flashcards
 - The Flashcards Study list now shows an empty **Your answer** box beside each term and definition, so you can write the answer in your own words while you look at the card. Flashcard practice shows the same box under the current card.
 - **✎ Answer boxes on/off** turns the boxes on or off; the choice is remembered on that device.

@@ -22,6 +22,7 @@ import { FLASH_NOTE_TAG, notesFor } from '../../core/studyNotes';
 import { shuffleBy } from '../../core/flashQuiz';
 import { FlashQuiz } from './FlashQuiz';
 import { CardNote } from './CardNote';
+import { eraseCardNotes } from '../../store/cardNotes';
 import { Handoff } from './Handoff';
 import { Bar, ConfirmDanger, fmtDate, MasteryBar, Modal, navigate, Planned, toast } from '../components/common';
 
@@ -460,6 +461,14 @@ export function Flashcards({ initialTopic, initialCert }: { initialTopic?: strin
           <span className="small muted grow">{terms.length} {terms.length === 1 ? 'card' : 'cards'}</span>
           {shuffleControls}
           <button className="btn sm" aria-pressed={answerBoxes} onClick={toggleAnswerBoxes} title="Show or hide a box beside each card to write the answer">✎ Answer boxes {answerBoxes ? 'on' : 'off'}</button>
+          {answerBoxes && (() => {
+            const written = terms.filter((c) => data.cardNotes?.[c.id]).map((c) => c.id);
+            return <button className="btn sm danger" disabled={!written.length} onClick={async () => {
+              if (!(await ask(`Erase your answers on the ${written.length} card${written.length === 1 ? '' : 's'} shown${topic || query ? ' (current filter)' : ''}? This cannot be undone.`, { title: 'Erase answers', ok: 'Erase', danger: true }))) return;
+              const n = eraseCardNotes(written);
+              toast(`Erased ${n} answer${n === 1 ? '' : 's'}`);
+            }}>Erase all answers{written.length ? ` (${written.length})` : ''}</button>;
+          })()}
           <button className="btn" aria-pressed={showDefinitions} onClick={() => setShowDefinitions(true)}>Show all definitions</button>
           <button className="btn" aria-pressed={!showDefinitions} onClick={() => {
             setShowDefinitions(false); setRevealed(new Set());

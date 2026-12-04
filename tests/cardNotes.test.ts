@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyData } from '../src/core/model';
 import { exportJson, parseBackup } from '../src/store/db';
 import * as S from '../src/store/store';
-import { setCardNote } from '../src/store/cardNotes';
+import { eraseCardNotes, setCardNote } from '../src/store/cardNotes';
 
 describe('flashcard answer boxes', () => {
   it('saves per card, removes empty boxes, and survives backups (old backups load empty)', async () => {
@@ -19,5 +19,16 @@ describe('flashcard answer boxes', () => {
     expect(parseBackup(JSON.stringify(old)).cardNotes).toEqual({});
     old.data.cardNotes = { b1: 5 };
     expect(() => parseBackup(JSON.stringify(old))).toThrow(/flashcard notes/);
+  });
+
+  it('erases only the given cards', async () => {
+    await S.init();
+    S.update(() => emptyData());
+    setCardNote('b1', 'one');
+    setCardNote('b2', 'two');
+    setCardNote('b3', 'three');
+    expect(eraseCardNotes(['b1', 'b3', 'b9'])).toBe(2);
+    expect(S.getData().cardNotes).toEqual({ b2: 'two' });
+    expect(eraseCardNotes([])).toBe(0);
   });
 });

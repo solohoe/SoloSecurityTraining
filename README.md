@@ -4,7 +4,7 @@ A personal, hands-on cybersecurity and networking training platform: a 152-lab c
 state-based network simulator with an interactive terminal, automatic lab validation, unlimited replay,
 timers, attempt history, mastery tracking and spaced review.
 
-> **Status: 0.30.0.** The academy has 152 functional labs, 14 practical exams and 339 practice questions, study guides, flashcards, projects, and an AI tutor on every page when opened through Claude.
+> **Status: 0.30.1.** The academy has 152 functional labs, 14 practical exams and 339 practice questions, study guides, flashcards, projects, and an AI tutor on every page when opened through Claude.
 >
 > **Study notes (0.26.0):** in the Study Guide, tap **Write notes** to open a notepad beside the lesson (below it on iPad portrait) and write while you read, **Publish** to save to the **My notes** tab (also in the Knowledge Base), or **Erase** to clear what you wrote. Flashcards has the same **Write notes** notepad and its own **My notes** tab (0.28.0).
 >
@@ -54,7 +54,7 @@ Use Node.js 24 LTS for local development.
 ```bash
 npm install
 npm run dev        # http://localhost:5173 – development server
-npm test           # 846 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
+npm test           # 847 automated tests (engine, CLI, labs, timer, mastery, persistence, sync) – about 32 min on the Windows verification host
 npm run build      # type-check + single self-contained dist/index.html
 ```
 

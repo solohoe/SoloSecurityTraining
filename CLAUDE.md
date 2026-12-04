@@ -115,7 +115,7 @@ Build output is one self-contained file: `dist/index.html`.
   - 0.28.0 Flashcard notes: shared `NotesDialog`/`NotesList` in `src/ui/pages/StudyNotes.tsx` with a `source` (`study-guide` or `flashcards`); `publishNote`/`notesFor`/`noteTopic` in core/store `studyNotes.ts`.
   - 0.29.0 Flashcards shuffle and typed-answer quiz: `src/core/flashQuiz.ts` (`shuffleBy`, `checkAnswer`), `src/ui/pages/FlashQuiz.tsx`. Tests: `tests/flashQuiz.test.ts`.
   - 0.30.0 Flashcard answer boxes: `src/ui/pages/CardNote.tsx`, `src/store/cardNotes.ts`, `AppData.cardNotes` (KV key `cardNotes`). Tests: `tests/cardNotes.test.ts`.
-- 152 functional labs (all), 14 practical exams, 339 questions. The full suite contains 846 tests.
+- 152 functional labs (all), 14 practical exams, 339 questions. The full suite contains 847 tests.
 
 ## Remaining
 - Phases 1–18 of the agreed roadmap are complete. Future scope is listed in `AGENTS.md` and awaits direction.
