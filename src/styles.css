@@ -375,3 +375,5 @@ body.notes-kb .notes-dialog-panel { padding-bottom: 8px; gap: 6px; }
 .flash-note-panel.compact { margin-top: 10px; }
 @media (max-width: 700px) { .flash-pairs.with-notes .flash-pair { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .flash-pairs.with-notes .flash-note-panel { grid-column: 1 / -1; } }
 @media (max-width: 560px) { .flash-pairs.with-notes .flash-pair { grid-template-columns: minmax(0, 1fr); } }
+.flash-note-head { gap: 6px; align-items: center; }
+.flash-note-erase { min-height: 28px; padding: 2px 10px; }

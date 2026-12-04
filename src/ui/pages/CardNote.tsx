@@ -32,7 +32,10 @@ export function CardNote({ cardId, saved, label = 'Your answer', compact }: { ca
   const id = `card-note-${cardId}`;
   return (
     <div className={`flash-note-panel${compact ? ' compact' : ''}`}>
-      <label className="flash-panel-label" htmlFor={id}>{label}</label>
+      <div className="row flash-note-head">
+        <label className="flash-panel-label grow" htmlFor={id}>{label}</label>
+        {text && <button type="button" className="btn sm ghost flash-note-erase" aria-label={`Erase your answer`} onClick={() => { setText(''); flush(''); }}>Erase</button>}
+      </div>
       <textarea id={id} rows={compact ? 2 : 3} value={text} placeholder="Write it here in your own words…"
         onChange={(e) => change(e.target.value)} onBlur={(e) => flush(e.target.value)} />
     </div>

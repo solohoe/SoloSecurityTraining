@@ -9,3 +9,14 @@ export function setCardNote(cardId: string, text: string) {
     return { ...d, cardNotes: next };
   });
 }
+
+/** Erase the answers for the given cards (the cards currently shown). Returns how many were erased. */
+export function eraseCardNotes(cardIds: string[]): number {
+  let n = 0;
+  update((d) => {
+    const next = { ...(d.cardNotes ?? {}) };
+    for (const id of cardIds) if (id in next) { delete next[id]; n++; }
+    return n ? { ...d, cardNotes: next } : d;
+  });
+  return n;
+}
